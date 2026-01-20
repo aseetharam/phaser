@@ -1,4 +1,4 @@
-# Phaser
+# Phaser 🔫
 
 **Haplotype analysis toolkit for complex genomes with full polyploid support.**
 
