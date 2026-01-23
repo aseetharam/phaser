@@ -13,7 +13,6 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 from phaser.core.models import Variant
 
@@ -83,7 +82,7 @@ class FilterChainStats:
     def summary(self) -> str:
         """Generate human-readable summary."""
         lines = [
-            f"Filter Chain Summary:",
+            "Filter Chain Summary:",
             f"  Input variants: {self.input_count:,}",
             f"  Output variants: {self.output_count:,}",
             f"  Overall pass rate: {self.overall_pass_rate:.1%}",
@@ -321,10 +320,7 @@ class MinDepthFilter(VariantFilter):
 
         if self.per_sample and sample_depths:
             # All samples must meet threshold
-            for dp in sample_depths.values():
-                if dp is not None and dp < self.min_dp:
-                    return False
-            return True
+            return all(not (dp is not None and dp < self.min_dp) for dp in sample_depths.values())
 
         # Fall back to total/mean DP
         if sample_depths:
@@ -456,9 +452,7 @@ class BiallelicFilter(VariantFilter):
         n_alleles = variant.n_alleles
         if n_alleles == 2:
             return True
-        if self.include_monomorphic and n_alleles == 1:
-            return True
-        return False
+        return bool(self.include_monomorphic and n_alleles == 1)
 
 
 class SNPFilter(VariantFilter):

@@ -238,7 +238,7 @@ class HaplotypeContinuityScorer:
         founders = contig_painting.marker_founders
 
         # Sort by position
-        sorted_data = sorted(zip(positions, founders), key=lambda x: x[0])
+        sorted_data = sorted(zip(positions, founders, strict=False), key=lambda x: x[0])
 
         # Determine which end to use
         # Note: orientation affects which physical end corresponds to which boundary
@@ -387,7 +387,7 @@ def find_problematic_joins(
     scorer = HaplotypeContinuityScorer()
     all_joins = []
 
-    for chrom, ordering in orderings.items():
+    for _chrom, ordering in orderings.items():
         score = scorer.score(ordering, painting)
         all_joins.extend(score.problematic_joins)
 

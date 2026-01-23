@@ -566,12 +566,11 @@ class ProportionQC:
         # Check genotype quality
         if self.marker_genotypes is not None:
             genos = self.marker_genotypes.get(sample_name)
-            if genos is not None:
-                if genos.missing_rate > 0.2:
-                    recommendations.append(
-                        "Consider using lower quality thresholds or imputation "
-                        "to reduce missing data rate"
-                    )
+            if genos is not None and genos.missing_rate > 0.2:
+                recommendations.append(
+                    "Consider using lower quality thresholds or imputation "
+                    "to reduce missing data rate"
+                )
 
         # Check window coverage
         if len(sample.windows) < 10:

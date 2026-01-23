@@ -125,7 +125,7 @@ def load_populations_tsv(path: Path | str) -> list[Population]:
 
         # Validate header
         required = {"sample", "population", "role"}
-        header_set = set(h.lower() for h in header)
+        header_set = {h.lower() for h in header}
         missing = required - header_set
         if missing:
             raise ValueError(f"Missing required columns: {missing}")
@@ -378,7 +378,7 @@ def write_populations_yaml(
             pop_dict["ploidy"] = ploidies.pop()
 
         # Check if samples have subgenomes
-        has_subgenomes = any(s.subgenomes for s in pop.samples)
+        any(s.subgenomes for s in pop.samples)
 
         # Build sample list
         sample_list: list[Any] = []

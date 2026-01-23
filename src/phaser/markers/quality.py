@@ -438,7 +438,7 @@ class MarkerQualityAssessment:
 
             n_full = sum(1 for m in markers if m.is_fully_diagnostic)
 
-            chroms = sorted(set(m.chrom for m in markers))
+            chroms = sorted({m.chrom for m in markers})
 
             # Calculate average density
             total_density = 0

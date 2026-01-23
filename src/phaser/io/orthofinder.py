@@ -8,9 +8,9 @@ for subgenome assignment in allopolyploid assemblies.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator
 
 logger = logging.getLogger(__name__)
 
@@ -539,8 +539,7 @@ class OrthoFinderResults:
         Orthogroup
             Each orthogroup.
         """
-        for og in self.orthogroups.values():
-            yield og
+        yield from self.orthogroups.values()
 
     def summary(self) -> dict:
         """Generate summary of OrthoFinder results.

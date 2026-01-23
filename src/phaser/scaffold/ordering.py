@@ -151,7 +151,6 @@ class ScaffoldOrdering:
         tuple[str, str]
             (header, sequence) tuple.
         """
-        from phaser.io.assembly import get_contig_sequence
 
         sequences = []
 

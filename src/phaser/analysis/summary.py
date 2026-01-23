@@ -190,7 +190,7 @@ class GenomeSummary:
                 continue
 
             chrom_markers = sum(w.n_markers for w in chrom_windows)
-            chrom_props = {f: 0.0 for f in self.founders}
+            chrom_props = dict.fromkeys(self.founders, 0.0)
 
             if chrom_markers > 0:
                 for window in chrom_windows:
@@ -204,7 +204,7 @@ class GenomeSummary:
         # Block statistics
         n_blocks = 0
         mean_block_size = 0.0
-        max_block_size = {f: 0 for f in self.founders}
+        max_block_size = dict.fromkeys(self.founders, 0)
 
         if self.blocks is not None:
             sample_blocks = self.blocks.get_sample(sample_name)

@@ -18,8 +18,6 @@ from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import numpy as np
-
 from phaser.core.filters import FilterChain, VariantFilter
 from phaser.core.models import Variant
 
@@ -343,7 +341,7 @@ class VCFReader:
                     continue
                 elif self.multiallelic == MultiallelicMode.SPLIT:
                     # Split into multiple biallelic records
-                    for i, alt in enumerate(record.ALT):
+                    for i, _alt in enumerate(record.ALT):
                         variant = self._convert_record(record, alt_index=i)
                         if variant is not None:
                             yield from self._apply_filters(variant)

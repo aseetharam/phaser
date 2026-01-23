@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from phaser.subgenome.models import (
-    EvidenceSource,
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
     SubgenomeConfig,
@@ -25,7 +24,7 @@ from phaser.subgenome.models import (
 )
 
 if TYPE_CHECKING:
-    from phaser.io.assembly import Assembly
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -383,7 +382,7 @@ class SyntenySubgenomeAssigner:
 
         merged = []
 
-        for chrom, chrom_assignments in by_chrom.items():
+        for _chrom, chrom_assignments in by_chrom.items():
             # Sort by position
             sorted_assignments = sorted(chrom_assignments, key=lambda x: x.start)
 

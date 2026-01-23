@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import gzip
 import logging
-import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from phaser.assembly.mapping import MarkerHit
@@ -716,7 +716,7 @@ def write_fasta(
         Path to written file.
     """
     path = Path(path)
-    if compress and not path.suffix == ".gz":
+    if compress and path.suffix != ".gz":
         path = Path(str(path) + ".gz")
 
     logger.info(f"Writing FASTA to {path}")

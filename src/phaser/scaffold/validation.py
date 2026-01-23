@@ -169,10 +169,7 @@ class ValidationReport:
             return False
 
         # Check for errors
-        if self.errors:
-            return False
-
-        return True
+        return not self.errors
 
 
 class ScaffoldValidator:

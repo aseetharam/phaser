@@ -535,9 +535,9 @@ class MarkerMapper:
                     continue
 
                 query_name = fields[0]  # Marker ID
-                query_len = int(fields[1])
+                int(fields[1])
                 target_name = fields[5]  # Contig
-                target_len = int(fields[6])
+                int(fields[6])
                 target_start = int(fields[7])  # 0-based
                 target_end = int(fields[8])
                 strand = fields[4]

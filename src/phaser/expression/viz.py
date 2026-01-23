@@ -8,19 +8,19 @@ plotly, or export to visualization tools.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from phaser.expression.condition_bias import ConditionComparisonResult
 from phaser.expression.models import (
     BiasCategory,
+    DominanceResult,
     ExpressionBiasResult,
     HomeologExpressionResult,
-    DominanceResult,
 )
-from phaser.expression.condition_bias import ConditionComparisonResult
 
 logger = logging.getLogger(__name__)
 

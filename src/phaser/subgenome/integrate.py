@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 from collections import defaultdict
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -241,7 +240,7 @@ class SubgenomeIntegrator:
         # Collect all breakpoints by chromosome
         breakpoints: dict[str, set[int]] = defaultdict(set)
 
-        for source, assignments in all_assignments.items():
+        for _source, assignments in all_assignments.items():
             for a in assignments:
                 breakpoints[a.chrom].add(a.start)
                 breakpoints[a.chrom].add(a.end)
@@ -293,9 +292,7 @@ class SubgenomeIntegrator:
                     region_len = end - start
 
                     if overlap_len / region_len >= 0.5:  # At least 50% overlap
-                        if source not in source_calls:
-                            source_calls[source] = (a.subgenome, a.confidence)
-                        elif a.confidence > source_calls[source][1]:
+                        if source not in source_calls or a.confidence > source_calls[source][1]:
                             source_calls[source] = (a.subgenome, a.confidence)
 
         if not source_calls:
@@ -483,7 +480,7 @@ class SubgenomeIntegrator:
 
         merged = []
 
-        for chrom, chrom_assignments in by_chrom.items():
+        for _chrom, chrom_assignments in by_chrom.items():
             sorted_assignments = sorted(chrom_assignments, key=lambda x: x.start)
 
             current = sorted_assignments[0]

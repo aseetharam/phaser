@@ -13,13 +13,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from phaser.expression.condition_bias import ConditionComparisonResult
 from phaser.expression.models import (
-    BiasCategory,
     DominanceResult,
     ExpressionBiasResult,
     HomeologExpressionResult,
 )
-from phaser.expression.condition_bias import ConditionComparisonResult
 
 logger = logging.getLogger(__name__)
 

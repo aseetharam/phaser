@@ -10,7 +10,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 from scipy import stats
@@ -123,7 +122,7 @@ class ExpressionBiasCalculator:
 
         # Update biases with FDR
         corrected_biases = []
-        for bias, fdr in zip(biases, fdrs):
+        for bias, fdr in zip(biases, fdrs, strict=False):
             corrected_biases.append(ExpressionBias(
                 pair_id=bias.pair_id,
                 gene1_id=bias.gene1_id,

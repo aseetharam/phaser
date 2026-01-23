@@ -452,7 +452,7 @@ class ContigPainter:
         n_markers = len(hits)
 
         # Count founder assignments from markers
-        founder_counts: dict[str, int] = {f: 0 for f in founders}
+        founder_counts: dict[str, int] = dict.fromkeys(founders, 0)
         marker_positions: list[int] = []
         marker_founders: list[str] = []
 
@@ -533,10 +533,7 @@ class ContigPainter:
         size_score = 1 / (1 + np.exp(-(n_assigned - self.min_markers) / 2))
 
         # 3. Assignment rate (what fraction of markers had assignments)
-        if n_markers > 0:
-            assignment_rate = n_assigned / n_markers
-        else:
-            assignment_rate = 0.0
+        assignment_rate = n_assigned / n_markers if n_markers > 0 else 0.0
 
         # Weighted combination
         confidence = (

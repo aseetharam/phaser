@@ -17,7 +17,6 @@ from typing import TYPE_CHECKING
 from phaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerSet,
-    MarkerClassification,
 )
 from phaser.markers.quality import MarkerQualityAssessment
 

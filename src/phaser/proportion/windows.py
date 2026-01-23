@@ -285,10 +285,10 @@ class WindowProportionEstimator:
             return {f: 1.0 / len(founders) for f in founders}
 
         # Accumulate founder contributions
-        founder_contributions = {f: 0.0 for f in founders}
+        founder_contributions = dict.fromkeys(founders, 0.0)
         total_weight = 0.0
 
-        for geno, marker in zip(genotypes, markers):
+        for geno, marker in zip(genotypes, markers, strict=False):
             if marker is None:
                 continue
 
@@ -349,7 +349,7 @@ class WindowProportionEstimator:
         n_markers = len(genotypes)
         log_likes = np.zeros((n_markers, n_founders))
 
-        for i, (geno, marker) in enumerate(zip(genotypes, markers)):
+        for i, (geno, marker) in enumerate(zip(genotypes, markers, strict=False)):
             if marker is None:
                 continue
 
@@ -408,7 +408,7 @@ class WindowProportionEstimator:
         alpha = np.ones(n_founders) * self.prior_weight
 
         # Update prior with evidence from each marker
-        for geno, marker in zip(genotypes, markers):
+        for geno, marker in zip(genotypes, markers, strict=False):
             if marker is None:
                 continue
 

@@ -8,6 +8,22 @@ analysis, and subgenome dominance testing.
 
 from __future__ import annotations
 
+from phaser.expression.bias import (
+    ExpressionBiasCalculator,
+    calculate_expression_bias,
+)
+from phaser.expression.condition_bias import (
+    ConditionBiasAnalyzer,
+    analyze_condition_bias,
+)
+from phaser.expression.dominance import (
+    SubgenomeDominanceAnalyzer,
+    test_subgenome_dominance,
+)
+from phaser.expression.homeolog_expression import (
+    HomeologExpressionExtractor,
+    extract_homeolog_expression,
+)
 from phaser.expression.models import (
     ConditionBiasResult,
     DominanceResult,
@@ -18,27 +34,6 @@ from phaser.expression.models import (
     HomeologExpression,
     HomeologExpressionResult,
 )
-
-from phaser.expression.homeolog_expression import (
-    HomeologExpressionExtractor,
-    extract_homeolog_expression,
-)
-
-from phaser.expression.bias import (
-    ExpressionBiasCalculator,
-    calculate_expression_bias,
-)
-
-from phaser.expression.condition_bias import (
-    ConditionBiasAnalyzer,
-    analyze_condition_bias,
-)
-
-from phaser.expression.dominance import (
-    SubgenomeDominanceAnalyzer,
-    test_subgenome_dominance,
-)
-
 
 __all__ = [
     # Models

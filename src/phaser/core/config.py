@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 logger = logging.getLogger(__name__)
 
@@ -332,10 +332,7 @@ def load_config_with_overrides(
     ...     overrides={"n_threads": 8},
     ... )
     """
-    if path is not None:
-        config = load_config(path)
-    else:
-        config = PhaserConfig()
+    config = load_config(path) if path is not None else PhaserConfig()
 
     # Apply environment variables
     env_overrides: dict[str, Any] = {}

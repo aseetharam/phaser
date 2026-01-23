@@ -12,8 +12,6 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 if TYPE_CHECKING:
     from phaser.analysis.comparison import ClusterResult, SampleComparison, SharedBlock
     from phaser.analysis.painting import AncestryPainting
@@ -64,7 +62,7 @@ def export_hmm_posteriors(
 
         for i, pos in enumerate(result.positions):
             row = [sample, chrom, str(pos)]
-            for j, state in enumerate(states):
+            for j, _state in enumerate(states):
                 row.append(f"{result.posteriors[i, j]:.6f}")
             lines.append("\t".join(row))
 
@@ -111,7 +109,6 @@ def export_viterbi_path(
         sample = result.sample
         chrom = result.chrom
         positions = result.positions
-        states = result.states
         path = result.viterbi_path
 
         # Identify contiguous segments
@@ -364,10 +361,7 @@ def export_painting_matrix(
 
     # Auto-detect format
     if format == "auto":
-        if str(output_path).endswith((".h5", ".hdf5")):
-            format = "hdf5"
-        else:
-            format = "tsv"
+        format = "hdf5" if str(output_path).endswith((".h5", ".hdf5")) else "tsv"
 
     logger.info(f"Exporting painting matrix to {output_path} (format={format})")
 
@@ -533,7 +527,7 @@ def export_cluster_results(
         "sample\tcluster",
     ]
 
-    for sample, label in zip(clusters.sample_names, clusters.labels):
+    for sample, label in zip(clusters.sample_names, clusters.labels, strict=False):
         lines.append(f"{sample}\t{label}")
 
     output_path.write_text("\n".join(lines) + "\n")

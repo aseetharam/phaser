@@ -371,10 +371,7 @@ class MarkerGenotypeExtractor:
 
         # Determine samples
         vcf_samples = list(vcf.samples)
-        if samples is None:
-            samples = vcf_samples
-        else:
-            samples = [s for s in samples if s in vcf_samples]
+        samples = vcf_samples if samples is None else [s for s in samples if s in vcf_samples]
 
         if not samples:
             return {}

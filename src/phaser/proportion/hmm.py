@@ -16,9 +16,7 @@ import numpy as np
 if TYPE_CHECKING:
     from phaser.core.genetic_map import GeneticMap
     from phaser.markers.diagnostic import DiagnosticMarkerSet
-    from phaser.proportion.blocks import HaplotypeBlock
     from phaser.proportion.genotypes import SampleMarkerGenotypes
-    from phaser.proportion.results import WindowProportion
 
 logger = logging.getLogger(__name__)
 
@@ -275,12 +273,12 @@ class HMMResults:
     @property
     def samples(self) -> list[str]:
         """Get list of samples."""
-        return list(set(s for s, c in self.results.keys()))
+        return list({s for s, c in self.results})
 
     @property
     def chromosomes(self) -> list[str]:
         """Get list of chromosomes."""
-        return list(set(c for s, c in self.results.keys()))
+        return list({c for s, c in self.results})
 
     @property
     def n_samples(self) -> int:
@@ -396,7 +394,7 @@ class HaplotypeHMM:
             Dict mapping founder names to dosage counts
         """
         parts = state.split("/")
-        dosage = {f: 0 for f in self.founders}
+        dosage = dict.fromkeys(self.founders, 0)
         for p in parts:
             if p in dosage:
                 dosage[p] += 1
@@ -469,8 +467,8 @@ class HaplotypeHMM:
             return emissions
 
         # Get observed allele frequencies
-        obs_ref_freq = genotype.get_allele_frequency(marker.ref)
-        obs_alt_freq = genotype.get_allele_frequency(marker.alt)
+        genotype.get_allele_frequency(marker.ref)
+        genotype.get_allele_frequency(marker.alt)
 
         for i, state in enumerate(self.states):
             # Get founder dosages for this state
@@ -722,7 +720,7 @@ class HaplotypeHMM:
             return None
 
         # Sort by position
-        sorted_data = sorted(zip(valid_genos, valid_markers), key=lambda x: x[0].pos)
+        sorted_data = sorted(zip(valid_genos, valid_markers, strict=False), key=lambda x: x[0].pos)
         valid_genos = [g for g, m in sorted_data]
         valid_markers = [m for g, m in sorted_data]
 
@@ -733,7 +731,7 @@ class HaplotypeHMM:
         n_markers = len(valid_genos)
         emissions = np.zeros((n_markers, self.n_states))
 
-        for i, (geno, marker) in enumerate(zip(valid_genos, valid_markers)):
+        for i, (geno, marker) in enumerate(zip(valid_genos, valid_markers, strict=False)):
             emissions[i] = self._compute_emission_probs(geno, marker)
 
         # Compute transitions
@@ -764,7 +762,7 @@ class HaplotypeHMM:
         # Compute smoothed proportions from posteriors
         smoothed_proportions = []
         for i in range(n_markers):
-            founder_probs = {f: 0.0 for f in self.founders}
+            founder_probs = dict.fromkeys(self.founders, 0.0)
             for j, state in enumerate(self.states):
                 dosages = self._get_state_founder_dosage(state)
                 total_dosage = sum(dosages.values())
@@ -857,7 +855,7 @@ class HaplotypeHMM:
                 if len(valid_genos) >= 2:
                     positions = [g.pos for g in valid_genos]
                     emissions = np.zeros((len(valid_genos), self.n_states))
-                    for i, (geno, marker) in enumerate(zip(valid_genos, valid_markers)):
+                    for i, (geno, marker) in enumerate(zip(valid_genos, valid_markers, strict=False)):
                         emissions[i] = self._compute_emission_probs(geno, marker)
                     all_data.append((emissions, positions, chrom))
 

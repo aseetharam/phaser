@@ -7,7 +7,7 @@ in heatmaps and chromosome painting plots.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -223,7 +223,7 @@ class AncestryPainting:
 
             bins = [
                 GenomicBin(chrom=c, start=int(s), end=int(e), index=i)
-                for i, (c, s, e) in enumerate(zip(chroms, starts, ends))
+                for i, (c, s, e) in enumerate(zip(chroms, starts, ends, strict=False))
             ]
 
             matrix = f["matrix"][:]
@@ -339,7 +339,7 @@ class AncestryPainter:
         Returns:
             AncestryPainting object
         """
-        logger.info(f"Creating ancestry painting from HMM results")
+        logger.info("Creating ancestry painting from HMM results")
 
         samples = hmm_results.samples
         founders = hmm_results.founders
@@ -369,7 +369,7 @@ class AncestryPainter:
         probabilities = np.zeros((len(samples), n_bins, n_founders))
 
         # State to founder mapping
-        state_to_idx = {s: i for i, s in enumerate(states)}
+        {s: i for i, s in enumerate(states)}
 
         for i, sample_name in enumerate(samples):
             for bin_idx, bin in enumerate(bins):
@@ -522,7 +522,7 @@ class AncestryPainter:
 
             # Weighted average of proportions
             total_overlap = sum(o for _, o in overlapping)
-            founder_probs = {f: 0.0 for f in founders}
+            founder_probs = dict.fromkeys(founders, 0.0)
 
             for window, overlap in overlapping:
                 weight = overlap / total_overlap

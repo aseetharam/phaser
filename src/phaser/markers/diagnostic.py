@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from phaser.core.frequencies import AlleleFrequencies, VariantAlleleFrequencies
 
 if TYPE_CHECKING:
-    from phaser.core.models import Population
+    pass
 
 logger = logging.getLogger(__name__)
 
@@ -197,7 +197,7 @@ class DiagnosticMarkerSet:
 
     def get_chromosomes(self) -> list[str]:
         """Return sorted list of chromosomes with markers."""
-        return sorted(set(m.chrom for m in self.markers))
+        return sorted({m.chrom for m in self.markers})
 
     def summary(self) -> dict:
         """Generate summary statistics."""
@@ -348,11 +348,10 @@ class DiagnosticMarkerFinder:
         for var_freq in frequencies:
             marker = self._evaluate_variant(var_freq, founders)
 
-            if marker is not None:
-                if marker.is_informative or self.allow_partial:
-                    result.add(marker)
-                    if marker.is_fully_diagnostic:
-                        n_diagnostic += 1
+            if marker is not None and (marker.is_informative or self.allow_partial):
+                result.add(marker)
+                if marker.is_fully_diagnostic:
+                    n_diagnostic += 1
 
             n_processed += 1
             if n_processed % 100000 == 0:
@@ -431,7 +430,6 @@ class DiagnosticMarkerFinder:
         # Find best pairwise comparison
         best_diff = 0.0
         best_pair: tuple[str, str] | None = None
-        best_classification = MarkerClassification.NON_INFORMATIVE
 
         for i, f1 in enumerate(valid_founders):
             for f2 in valid_founders[i + 1:]:
@@ -589,10 +587,7 @@ class DiagnosticMarkerFinder:
                 total_missing += pop_freq.n_missing
 
         total_possible = total_samples + total_missing
-        if total_possible > 0:
-            completeness = total_samples / total_possible
-        else:
-            completeness = 0.0
+        completeness = total_samples / total_possible if total_possible > 0 else 0.0
 
         # Weighted combination
         confidence = (

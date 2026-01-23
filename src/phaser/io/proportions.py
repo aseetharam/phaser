@@ -191,8 +191,8 @@ def export_blocks_bed(
     logger.info(f"Exporting blocks to {output_path}")
 
     lines = [
-        f'track name="haplotype_blocks" description="Haplotype blocks" '
-        f'itemRgb="On"'
+        'track name="haplotype_blocks" description="Haplotype blocks" '
+        'itemRgb="On"'
     ]
 
     # Define colors for founders
@@ -301,7 +301,7 @@ def export_breakpoints_bed(
     output_path = Path(output_path)
     logger.info(f"Exporting breakpoints to {output_path}")
 
-    lines = [f'track name="breakpoints" description="Ancestry breakpoints"']
+    lines = ['track name="breakpoints" description="Ancestry breakpoints"']
 
     for sample_bps in breakpoints.samples.values():
         for bp in sample_bps.breakpoints:

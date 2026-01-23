@@ -11,8 +11,6 @@ import logging
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 if TYPE_CHECKING:
     from phaser.assembly.mapping import MarkerHit
     from phaser.assembly.paint import AssemblyPainting
@@ -166,7 +164,7 @@ class ChimeraReport:
         list[str]
             Unique contig names with chimeras.
         """
-        return sorted(set(s.contig for s in self.switches))
+        return sorted({s.contig for s in self.switches})
 
     def summary(self) -> str:
         """Generate summary text.
@@ -178,7 +176,7 @@ class ChimeraReport:
         """
         lines = [
             f"Chimera Detection Report: {self.assembly}",
-            f"=" * 50,
+            "=" * 50,
             f"Contigs analyzed: {self.contigs_analyzed}",
             f"Chimeric contigs: {self.chimeric_contigs} ({self.chimera_rate:.1%})",
             f"Total switches: {self.total_switches}",
@@ -433,7 +431,7 @@ class ChimeraDetector:
                 continue
 
             # Count founders
-            founder_counts = {f: 0 for f in founders}
+            founder_counts = dict.fromkeys(founders, 0)
             for hit in window_hits:
                 inferred = hit.inferred_founder()
                 if inferred and inferred in founder_counts:

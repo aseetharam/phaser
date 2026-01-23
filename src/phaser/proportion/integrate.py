@@ -11,8 +11,6 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from phaser.proportion.results import (
     ProportionResults,
     SampleProportions,
@@ -116,7 +114,6 @@ class ResultsIntegrator:
         )
 
         for sample in window_proportions:
-            sample_name = sample.sample_name
             integrated_sample = self._integrate_sample(
                 sample, hmm_results, founders
             )
@@ -196,7 +193,7 @@ class ResultsIntegrator:
             return result.get_posterior_at(mid) or {f: 1.0 / len(founders) for f in founders}
 
         # Average smoothed proportions within window
-        avg_props = {f: 0.0 for f in founders}
+        avg_props = dict.fromkeys(founders, 0.0)
         for idx in window_indices:
             for f in founders:
                 avg_props[f] += result.smoothed_proportions[idx].get(f, 0.0)
@@ -247,7 +244,7 @@ class ResultsIntegrator:
             source = "weighted"
 
         # Calculate confidence
-        confidence = self._calculate_confidence(integrated, agreement)
+        self._calculate_confidence(integrated, agreement)
 
         return WindowProportion(
             chrom=window.chrom,
@@ -379,7 +376,7 @@ class ResultsIntegrator:
         else:
             # Poor agreement - mark as uncertain (use uniform)
             n = len(founders)
-            return {f: 1.0 / n for f in founders}, "uncertain"
+            return dict.fromkeys(founders, 1.0 / n), "uncertain"
 
     def _integrate_weighted(
         self,

@@ -38,6 +38,10 @@ Example usage:
     ... )
 """
 
+from phaser.subgenome.fractionation import FractionationAnalyzer, FractionationReport
+from phaser.subgenome.homeologs import HomeologFinder
+from phaser.subgenome.integrate import SubgenomeIntegrator
+from phaser.subgenome.markers import SubgenomeMarkerFinder
 from phaser.subgenome.models import (
     GeneSubgenomeCall,
     HomeologPair,
@@ -48,12 +52,8 @@ from phaser.subgenome.models import (
     SubgenomeMarker,
     SyntenyBlock,
 )
-from phaser.subgenome.synteny import SyntenySubgenomeAssigner
 from phaser.subgenome.orthologs import OrthologSubgenomeAssigner
-from phaser.subgenome.markers import SubgenomeMarkerFinder
-from phaser.subgenome.integrate import SubgenomeIntegrator
-from phaser.subgenome.fractionation import FractionationAnalyzer, FractionationReport
-from phaser.subgenome.homeologs import HomeologFinder
+from phaser.subgenome.synteny import SyntenySubgenomeAssigner
 
 __all__ = [
     # Models

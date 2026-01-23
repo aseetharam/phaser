@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated
 
 import typer
 from rich.console import Console
@@ -18,7 +18,6 @@ from rich.table import Table
 
 from phaser import __version__
 from phaser.core.config import (
-    PhaserConfig,
     get_default_config,
     load_config_with_overrides,
     write_config_template,
@@ -54,7 +53,7 @@ def version_callback(value: bool) -> None:
 @app.callback()
 def main(
     version: Annotated[
-        Optional[bool],
+        bool | None,
         typer.Option(
             "--version",
             "-V",
@@ -120,7 +119,7 @@ def proportion(
         typer.Option("--window-size", "-w", help="Analysis window size (bp)."),
     ] = 1_000_000,
     step_size: Annotated[
-        Optional[int],
+        int | None,
         typer.Option("--step-size", help="Window step size (default: window_size/2)."),
     ] = None,
     min_markers: Annotated[
@@ -132,7 +131,7 @@ def proportion(
         typer.Option("--method", help="Estimation method: frequency, likelihood, bayesian."),
     ] = "frequency",
     confidence_method: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--ci-method", help="Confidence interval method: bootstrap, binomial, likelihood_ratio."),
     ] = None,
     confidence_level: Annotated[
@@ -160,7 +159,7 @@ def proportion(
         typer.Option("--output-formats", help="Comma-separated formats: tsv,json,genome_wide,blocks_bed,breakpoints_bed."),
     ] = "tsv,genome_wide",
     samples: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--samples", "-s", help="Comma-separated list of samples to analyze (default: all derived)."),
     ] = None,
     use_hmm: Annotated[
@@ -176,7 +175,7 @@ def proportion(
         typer.Option("--hmm-error-rate", help="HMM genotyping error rate."),
     ] = 0.01,
     genetic_map: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genetic-map", "-g", help="Genetic map file for HMM."),
     ] = None,
     integrate_results: Annotated[
@@ -209,7 +208,6 @@ def proportion(
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
     from phaser.io.proportions import export_all_proportion_formats
-    from phaser.markers.diagnostic import DiagnosticMarkerSet
     from phaser.proportion.blocks import HaplotypeBlockCaller
     from phaser.proportion.breakpoints import BreakpointFinder
     from phaser.proportion.confidence import ConfidenceEstimator
@@ -417,7 +415,7 @@ def proportion(
 def _load_markers_from_file(
     path: Path,
     founders: list[str],
-) -> "DiagnosticMarkerSet":
+) -> DiagnosticMarkerSet:
     """Load markers from TSV or BED file.
 
     Args:
@@ -528,11 +526,11 @@ def summarize(
         typer.Option("--output", "-o", help="Output file prefix."),
     ] = Path("summary"),
     blocks_file: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--blocks", "-b", help="Haplotype blocks file (TSV)."),
     ] = None,
     breakpoints_file: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--breakpoints", help="Breakpoints file (TSV)."),
     ] = None,
     population_name: Annotated[
@@ -669,7 +667,7 @@ def compare(
         typer.Option("--output", "-o", help="Output file prefix."),
     ] = Path("comparison"),
     blocks_file: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--blocks", "-b", help="Haplotype blocks file (TSV)."),
     ] = None,
     similarity_method: Annotated[
@@ -826,7 +824,7 @@ def compare(
     raise typer.Exit(code=0)
 
 
-def _load_proportions_from_file(path: Path) -> "ProportionResults":
+def _load_proportions_from_file(path: Path) -> ProportionResults:
     """Load proportions from TSV or JSON file."""
     from phaser.proportion.results import ProportionResults, SampleProportions, WindowProportion
 
@@ -898,7 +896,7 @@ def _load_proportions_from_file(path: Path) -> "ProportionResults":
     return results
 
 
-def _load_blocks_from_file(path: Path) -> "BlockResults":
+def _load_blocks_from_file(path: Path) -> BlockResults:
     """Load blocks from TSV file."""
     from phaser.proportion.blocks import BlockResults, HaplotypeBlock, SampleBlocks
 
@@ -954,7 +952,7 @@ def _load_blocks_from_file(path: Path) -> "BlockResults":
     return results
 
 
-def _load_breakpoints_from_file(path: Path) -> "BreakpointResults":
+def _load_breakpoints_from_file(path: Path) -> BreakpointResults:
     """Load breakpoints from TSV file."""
     from phaser.proportion.breakpoints import (
         AncestryBreakpoint,
@@ -1035,11 +1033,11 @@ def paint(
         typer.Option("--format", "-f", help="Output format: tsv, h5, both."),
     ] = "tsv",
     sample: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--sample", "-s", help="Paint only this sample."),
     ] = None,
     chromosome: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--chromosome", "--chrom", help="Paint only this chromosome."),
     ] = None,
 ) -> None:
@@ -1144,7 +1142,7 @@ def scaffold(
         typer.Option("--output", "-o", help="Output directory."),
     ] = Path("phaser_output"),
     genetic_map: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genetic-map", "-g", help="Genetic map file."),
     ] = None,
     min_markers: Annotated[
@@ -1193,7 +1191,7 @@ def qc(
         typer.Argument(help="Input proportions file (from 'phaser proportion' command)."),
     ],
     markers: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--markers", "-m", help="Diagnostic markers file (for additional QC)."),
     ] = None,
     output_prefix: Annotated[
@@ -1422,7 +1420,7 @@ def check_input(
 
         for pop in pops:
             role_color = "blue" if pop.role == PopulationRole.FOUNDER else "yellow"
-            ploidy_values = set(s.ploidy for s in pop.samples)
+            ploidy_values = {s.ploidy for s in pop.samples}
             ploidy_str = ", ".join(str(p) for p in sorted(ploidy_values))
             detail_table.add_row(
                 pop.name,
@@ -1653,10 +1651,6 @@ def find_markers(
     console.print("[bold]Exporting files:[/bold]")
 
     # Include summary if requested
-    if "summary" in formats:
-        formats_with_assessment = formats
-    else:
-        formats_with_assessment = formats
 
     outputs = export_all_marker_formats(
         markers,
@@ -1716,7 +1710,7 @@ def init_config(
 @app.command("show-config")
 def show_config(
     config: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--config", "-c", help="Configuration file to display."),
     ] = None,
 ) -> None:
@@ -1816,15 +1810,15 @@ def map_markers(
         typer.Option("--output", "-o", help="Output marker hits TSV file."),
     ] = Path("marker_hits.tsv"),
     vcf: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--vcf", "-v", help="VCF file called against assembly (alternative to mapping)."),
     ] = None,
     marker_sequences: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--marker-sequences", help="FASTA with marker flank sequences."),
     ] = None,
     reference_fasta: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--reference", "-r", help="Reference FASTA for extracting marker flanks."),
     ] = None,
     method: Annotated[
@@ -1836,7 +1830,7 @@ def map_markers(
         typer.Option("--min-identity", help="Minimum alignment identity (0-1)."),
     ] = 0.95,
     populations: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--populations", "-p", help="Population file for loading marker founder info."),
     ] = None,
 ) -> None:
@@ -1944,7 +1938,7 @@ def paint_assembly_cmd(
         typer.Option("--marker-hits", "-h", help="Marker hits TSV from map-markers."),
     ],
     markers: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--markers", "-m", help="Original diagnostic markers TSV."),
     ] = None,
     output_prefix: Annotated[
@@ -1972,7 +1966,7 @@ def paint_assembly_cmd(
         typer.Option("--output-formats", help="Comma-separated formats: tsv,bed,json."),
     ] = "tsv,bed",
     populations: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--populations", "-p", help="Population file for founder names."),
     ] = None,
 ) -> None:
@@ -2147,7 +2141,7 @@ def detect_chimeras_cmd(
         typer.Option("--switch-threshold", help="Proportion change for switch calling."),
     ] = 0.5,
     populations: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--populations", "-p", help="Population file for founder names."),
     ] = None,
 ) -> None:
@@ -2245,7 +2239,7 @@ def assign_subgenomes_cmd(
         typer.Option("--assembly", "-a", help="Assembly FASTA or FAI file."),
     ],
     marker_hits: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--marker-hits", "-h", help="Marker hits TSV from map-markers."),
     ] = None,
     output: Annotated[
@@ -2261,15 +2255,15 @@ def assign_subgenomes_cmd(
         typer.Option("--method", "-m", help="Assignment method: markers, orthologs, combined."),
     ] = "markers",
     orthofinder_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--orthofinder-dir", help="OrthoFinder Results directory."),
     ] = None,
     gene_mapping: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--gene-mapping", help="Gene-to-contig mapping (GFF or TSV)."),
     ] = None,
     subgenome_representatives: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--subgenome-reps", help="Subgenome:species mappings (e.g., 'A:Triticum_urartu,B:Aegilops_speltoides')."),
     ] = None,
     min_markers: Annotated[
@@ -2442,7 +2436,7 @@ def map_to_genetic_cmd(
         typer.Option("--max-conflict-rate", help="Maximum marker conflict rate."),
     ] = 0.1,
     map_format: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--format", help="Genetic map format: plink, mstmap, custom."),
     ] = None,
 ) -> None:
@@ -2556,15 +2550,15 @@ def scaffold_cmd(
         typer.Option("--output", "-o", help="Output file prefix."),
     ] = Path("scaffolded"),
     painting: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--painting", "-p", help="Assembly painting TSV for haplotype continuity."),
     ] = None,
     genetic_map: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genetic-map", "-g", help="Genetic map for gap estimation."),
     ] = None,
     marker_hits: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--marker-hits", "-h", help="Marker hits TSV for contig map."),
     ] = None,
     method: Annotated[
@@ -2609,12 +2603,9 @@ def scaffold_cmd(
     """
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
-    from phaser.assembly.mapping import load_marker_hits
-    from phaser.assembly.paint import AssemblyPainting
     from phaser.core.genetic_map import GeneticMap
     from phaser.io.agp import AGPWriter, export_ordering_tsv
     from phaser.io.assembly import Assembly
-    from phaser.scaffold.contig_markers import ContigMarkerMap, ContigPlacement
     from phaser.scaffold.gaps import GapEstimator
     from phaser.scaffold.ordering import ScaffoldOrderer
     from phaser.scaffold.validation import ScaffoldValidator
@@ -2760,15 +2751,15 @@ def validate_scaffold_cmd(
         typer.Argument(help="AGP file to validate."),
     ],
     genetic_map: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genetic-map", "-g", help="Genetic map file."),
     ] = None,
     marker_hits: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--marker-hits", "-h", help="Marker hits TSV."),
     ] = None,
     painting: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--painting", "-p", help="Assembly painting TSV."),
     ] = None,
     output: Annotated[
@@ -2949,7 +2940,7 @@ def subgenome_markers(
         typer.Option("--output", "-o", help="Output markers file."),
     ] = Path("subgenome_markers.tsv"),
     config: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
     ] = "maize",
     min_divergence: Annotated[
@@ -2957,7 +2948,7 @@ def subgenome_markers(
         typer.Option("--min-divergence", help="Minimum sequence divergence for marker."),
     ] = 0.05,
     synteny_blocks: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--synteny", help="Synteny blocks file for context."),
     ] = None,
 ) -> None:
@@ -3038,31 +3029,31 @@ def subgenome_assign(
         typer.Option("--output", "-o", help="Output file prefix."),
     ] = Path("subgenome"),
     assembly: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--assembly", "-a", help="Query assembly FASTA."),
     ] = None,
     synteny: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--synteny", "-s", help="Synteny blocks file (PAF, TSV, etc.)."),
     ] = None,
     reference_assignments: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--reference-assignments", "-r", help="Known subgenome assignments BED."),
     ] = None,
     genes: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genes", "-g", help="Gene annotations GFF3."),
     ] = None,
     proteins: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--proteins", "-p", help="Protein sequences FASTA."),
     ] = None,
     orthofinder_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--orthofinder-dir", help="OrthoFinder results directory."),
     ] = None,
     outgroup: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--outgroup", help="Outgroup species name."),
     ] = None,
     config: Annotated[
@@ -3120,10 +3111,9 @@ def subgenome_assign(
         if not genes:
             console.print("[red]Error:[/red] Orthologs method requires --genes")
             raise typer.Exit(code=1)
-    elif method == "combined":
-        if not genes:
-            console.print("[red]Error:[/red] Combined method requires --genes")
-            raise typer.Exit(code=1)
+    elif method == "combined" and not genes:
+        console.print("[red]Error:[/red] Combined method requires --genes")
+        raise typer.Exit(code=1)
 
     with Progress(
         SpinnerColumn(),
@@ -3227,7 +3217,7 @@ def subgenome_fractionation(
         typer.Option("--output", "-o", help="Output report file."),
     ] = Path("fractionation_report.tsv"),
     homeolog_pairs: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--homeologs", "-H", help="Homeolog pairs TSV file."),
     ] = None,
     config: Annotated[
@@ -3314,11 +3304,11 @@ def subgenome_homeologs(
         typer.Option("--output", "-o", help="Output homeolog pairs file."),
     ] = Path("homeolog_pairs.tsv"),
     synteny_blocks: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--synteny", "-s", help="Synteny blocks file."),
     ] = None,
     proteins: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--proteins", "-p", help="Protein sequences for Ks calculation."),
     ] = None,
     method: Annotated[
@@ -3417,31 +3407,31 @@ def subgenome_pipeline(
         typer.Option("--output-dir", "-o", help="Output directory."),
     ] = Path("subgenome_analysis"),
     genes: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--genes", "-g", help="Gene annotations GFF3."),
     ] = None,
     proteins: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--proteins", "-p", help="Protein sequences FASTA."),
     ] = None,
     reference: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--reference", help="Reference assembly FASTA."),
     ] = None,
     reference_genes: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--reference-genes", help="Reference gene annotations."),
     ] = None,
     reference_assignments: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--reference-assignments", "-r", help="Known subgenome assignments."),
     ] = None,
     orthofinder_dir: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option("--orthofinder-dir", help="OrthoFinder results directory."),
     ] = None,
     outgroup: Annotated[
-        Optional[str],
+        str | None,
         typer.Option("--outgroup", help="Outgroup species name."),
     ] = None,
     config: Annotated[
@@ -3466,7 +3456,6 @@ def subgenome_pipeline(
             --orthofinder-dir OrthoFinder/Results/
     """
     import subprocess
-    import tempfile
 
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
@@ -3680,7 +3669,7 @@ def _build_contig_map_from_placements(assembly, placements, genetic_map_path, ma
     else:
         # Create uniform map from chromosome lengths
         chrom_lengths = {}
-        for contig, placement in placements.items():
+        for _contig, placement in placements.items():
             if placement.chromosome:
                 if placement.chromosome not in chrom_lengths:
                     chrom_lengths[placement.chromosome] = 0
@@ -3781,7 +3770,7 @@ def expression_bias(
         ),
     ] = Path("expression_bias.tsv"),
     metadata: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--metadata", "-m",
             help="Sample metadata TSV with condition, tissue columns.",
@@ -3816,13 +3805,13 @@ def expression_bias(
     """
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
+    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
+    from phaser.expression.homeolog_expression import extract_homeolog_expression
     from phaser.io.expression import (
         load_expression_matrix,
         load_multiple_samples,
         parse_sample_metadata,
     )
-    from phaser.expression.homeolog_expression import extract_homeolog_expression
-    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
 
     console.print("[bold]Expression Bias Analysis[/bold]")
     console.print()
@@ -3912,8 +3901,8 @@ def expression_dominance(
     Determines if one subgenome has significantly more highly expressed
     copies across all homeolog pairs.
     """
-    from phaser.expression.models import BiasCategory, ExpressionBias, ExpressionBiasResult
     from phaser.expression.dominance import test_subgenome_dominance, write_dominance_result
+    from phaser.expression.models import BiasCategory, ExpressionBias, ExpressionBiasResult
 
     console.print("[bold]Subgenome Dominance Analysis[/bold]")
     console.print()
@@ -4011,14 +4000,14 @@ def expression_condition(
         ),
     ] = Path("condition_bias"),
     condition1: Annotated[
-        Optional[str],
+        str | None,
         typer.Option(
             "--condition1", "-c1",
             help="First condition for comparison (optional).",
         ),
     ] = None,
     condition2: Annotated[
-        Optional[str],
+        str | None,
         typer.Option(
             "--condition2", "-c2",
             help="Second condition for comparison (optional).",
@@ -4032,16 +4021,16 @@ def expression_condition(
     """
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
+    from phaser.expression.bias import write_expression_bias
+    from phaser.expression.condition_bias import (
+        ConditionBiasAnalyzer,
+        write_condition_comparison,
+    )
     from phaser.io.expression import (
         load_expression_matrix,
         load_multiple_samples,
         parse_sample_metadata,
     )
-    from phaser.expression.condition_bias import (
-        ConditionBiasAnalyzer,
-        write_condition_comparison,
-    )
-    from phaser.expression.bias import write_expression_bias
 
     console.print("[bold]Condition-Specific Bias Analysis[/bold]")
     console.print()
@@ -4135,7 +4124,7 @@ def expression_report_cmd(
         ),
     ] = Path("expression_report"),
     metadata: Annotated[
-        Optional[Path],
+        Path | None,
         typer.Option(
             "--metadata", "-m",
             help="Sample metadata TSV.",
@@ -4149,15 +4138,15 @@ def expression_report_cmd(
     """
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
+    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
+    from phaser.expression.dominance import test_subgenome_dominance
+    from phaser.expression.homeolog_expression import extract_homeolog_expression
+    from phaser.expression.report import generate_expression_report
     from phaser.io.expression import (
         load_expression_matrix,
         load_multiple_samples,
         parse_sample_metadata,
     )
-    from phaser.expression.homeolog_expression import extract_homeolog_expression
-    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
-    from phaser.expression.dominance import test_subgenome_dominance
-    from phaser.expression.report import generate_expression_report
 
     console.print("[bold]Expression Analysis Report[/bold]")
     console.print()
@@ -4195,7 +4184,7 @@ def expression_report_cmd(
 
         # Generate report
         task = progress.add_task("Generating reports...", total=None)
-        report = generate_expression_report(
+        generate_expression_report(
             homeolog_expr=homeolog_expr,
             bias_result=bias_result,
             output_dir=output_dir,

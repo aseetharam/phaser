@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -177,7 +176,7 @@ class ExpressionMatrix:
         except ValueError:
             raise KeyError(f"Sample {sample_id} not found in matrix")
 
-    def subset_samples(self, sample_ids: list[str]) -> "ExpressionMatrix":
+    def subset_samples(self, sample_ids: list[str]) -> ExpressionMatrix:
         """Create subset matrix with specific samples.
 
         Parameters
@@ -198,7 +197,7 @@ class ExpressionMatrix:
             unit=self.unit,
         )
 
-    def subset_genes(self, gene_ids: list[str]) -> "ExpressionMatrix":
+    def subset_genes(self, gene_ids: list[str]) -> ExpressionMatrix:
         """Create subset matrix with specific genes.
 
         Parameters
@@ -236,7 +235,7 @@ class ExpressionMatrix:
 
     def conditions(self) -> list[str]:
         """Return unique conditions in the matrix."""
-        conds = set(s.condition for s in self.samples if s.condition)
+        conds = {s.condition for s in self.samples if s.condition}
         return sorted(conds)
 
     def mean_expression(self, gene_id: str, condition: str | None = None) -> float:

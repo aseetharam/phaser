@@ -392,7 +392,7 @@ class SubgenomeAssigner:
         evidence: dict[str, dict[str, int]] = {}
 
         for contig_name in assembly.contigs:
-            evidence[contig_name] = {sg: 0 for sg in self.subgenomes}
+            evidence[contig_name] = dict.fromkeys(self.subgenomes, 0)
 
         for hit in hits:
             if hit.contig not in evidence:
@@ -430,7 +430,7 @@ class SubgenomeAssigner:
         evidence: dict[str, dict[str, int]] = {}
 
         for contig_name in assembly.contigs:
-            evidence[contig_name] = {sg: 0 for sg in self.subgenomes}
+            evidence[contig_name] = dict.fromkeys(self.subgenomes, 0)
 
         for hit in hits:
             if hit.contig not in evidence:
@@ -469,7 +469,7 @@ class SubgenomeAssigner:
         gene_counts: dict[str, int] = {}
 
         for contig_name in assembly.contigs:
-            evidence[contig_name] = {sg: 0 for sg in self.subgenomes}
+            evidence[contig_name] = dict.fromkeys(self.subgenomes, 0)
             gene_counts[contig_name] = 0
 
         # Get genes per contig and their subgenome placement
@@ -631,7 +631,7 @@ class SubgenomeAssigner:
             return None, 0.0, EvidenceType.MARKERS
 
         # Combine proportions
-        combined_props: dict[str, float] = {sg: 0.0 for sg in self.subgenomes}
+        combined_props: dict[str, float] = dict.fromkeys(self.subgenomes, 0.0)
 
         if has_markers and has_orthologs:
             for sg in self.subgenomes:

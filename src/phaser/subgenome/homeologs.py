@@ -11,11 +11,8 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-
-import numpy as np
 
 from phaser.subgenome.models import (
     HomeologPair,
@@ -496,7 +493,7 @@ class HomeologFinder:
             # Use orthogroups to find pairs
             og_members = self._parse_orthogroups(orthogroups)
 
-            for og_id, members in og_members.items():
+            for _og_id, members in og_members.items():
                 # Find genes from this genome in the orthogroup
                 our_genes = [gene_dict[m] for m in members if m in gene_dict]
 

@@ -151,24 +151,22 @@ class ContigOrienter:
         n_markers = 0
 
         # Method 1: Marker order correlation
-        if self.method in ("marker_order", "combined"):
-            if placement and placement.markers:
-                marker_score = self._marker_order_score(placement.markers)
-                n_markers = len(placement.markers)
-                if marker_score is not None:
-                    evidence.append("marker_order")
+        if self.method in ("marker_order", "combined") and placement and placement.markers:
+            marker_score = self._marker_order_score(placement.markers)
+            n_markers = len(placement.markers)
+            if marker_score is not None:
+                evidence.append("marker_order")
 
         # Method 2: Haplotype gradient
-        if self.method in ("haplotype_gradient", "combined"):
-            if painting:
-                contig_painting = painting.get_contig(contig_name)
-                if contig_painting and contig_painting.marker_positions:
-                    haplotype_score = self._haplotype_gradient_score(
-                        contig_painting.marker_positions,
-                        contig_painting.marker_founders,
-                    )
-                    if haplotype_score is not None:
-                        evidence.append("haplotype_gradient")
+        if self.method in ("haplotype_gradient", "combined") and painting:
+            contig_painting = painting.get_contig(contig_name)
+            if contig_painting and contig_painting.marker_positions:
+                haplotype_score = self._haplotype_gradient_score(
+                    contig_painting.marker_positions,
+                    contig_painting.marker_founders,
+                )
+                if haplotype_score is not None:
+                    evidence.append("haplotype_gradient")
 
         # Combine scores
         orientation, confidence = self._combine_scores(
@@ -257,7 +255,7 @@ class ContigOrienter:
             return None
 
         # Sort by position
-        sorted_data = sorted(zip(positions, founders), key=lambda x: x[0])
+        sorted_data = sorted(zip(positions, founders, strict=False), key=lambda x: x[0])
 
         # Calculate running proportion of majority founder
         majority_founder = max(set(founders), key=founders.count)
@@ -322,7 +320,7 @@ class ContigOrienter:
 
         # Weighted average
         total_weight = sum(weights)
-        weighted_score = sum(s * w for s, w in zip(scores, weights)) / total_weight
+        weighted_score = sum(s * w for s, w in zip(scores, weights, strict=False)) / total_weight
 
         # Determine orientation
         if weighted_score > self.min_correlation:
@@ -393,7 +391,7 @@ class ContigOrienter:
             )
 
         # Sort by position
-        sorted_data = sorted(zip(positions, founders), key=lambda x: x[0])
+        sorted_data = sorted(zip(positions, founders, strict=False), key=lambda x: x[0])
 
         # Get end haplotypes (using first/last few markers)
         n_end = min(3, len(sorted_data))

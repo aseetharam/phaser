@@ -11,14 +11,11 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Iterator
-
-import numpy as np
+from typing import TYPE_CHECKING
 
 from phaser.subgenome.models import (
-    SubgenomeAssignment,
     SubgenomeConfig,
     SubgenomeMarker,
 )
@@ -241,7 +238,7 @@ class SubgenomeMarkerFinder:
                     header = [h.lower() for h in fields]
                     continue
 
-                row = dict(zip(header, fields))
+                row = dict(zip(header, fields, strict=False))
 
                 chrom = row.get("chrom", row.get("chr", ""))
                 pos = int(row.get("pos", row.get("position", 0)))
@@ -381,7 +378,7 @@ class SubgenomeMarkerFinder:
         if outgroup_sample and outgroup_sample in variant.genotypes:
             gt = variant.genotypes[outgroup_sample]
             if gt and gt[0] >= 0:
-                outgroup_allele = variant.ref if gt[0] == 0 else variant.alt[gt[0] - 1]
+                variant.ref if gt[0] == 0 else variant.alt[gt[0] - 1]
                 # Boost confidence if ancestral state is clear
                 confidence = 0.9
 
@@ -541,9 +538,9 @@ def write_markers(
                 f.write(f"{m.chrom}\t{m.pos}\t{m.pos + 1}\t{name}\t{score}\t.\n")
         else:
             # TSV format
-            sg_names = sorted(set(
-                sg for m in markers for sg in m.subgenome_alleles.keys()
-            ))
+            sg_names = sorted({
+                sg for m in markers for sg in m.subgenome_alleles
+            })
             header = ["marker_id", "chrom", "pos", "ref", "alt"]
             header.extend([f"{sg}_allele" for sg in sg_names])
             header.extend(["divergence", "synteny_block", "confidence"])
@@ -597,7 +594,7 @@ def load_markers(path: Path | str) -> list[SubgenomeMarker]:
                 header = fields
                 continue
 
-            row = dict(zip(header, fields))
+            row = dict(zip(header, fields, strict=False))
 
             # Extract subgenome alleles
             subgenome_alleles = {}

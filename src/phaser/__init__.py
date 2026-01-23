@@ -20,6 +20,9 @@ Example:
 __version__ = "0.1.0"
 __author__ = "Phaser Development Team"
 
+from phaser.assembly.chimera import ChimeraReport, ChimericRegion
+from phaser.assembly.paint import AssemblyPainting, ContigPainting
+from phaser.assembly.subgenome import SubgenomeAssignment
 from phaser.core.models import (
     HaplotypeBlock,
     Population,
@@ -32,9 +35,6 @@ from phaser.core.models import (
 
 # Assembly painting classes
 from phaser.io.assembly import Assembly, Contig
-from phaser.assembly.paint import AssemblyPainting, ContigPainting
-from phaser.assembly.chimera import ChimeraReport, ChimericRegion
-from phaser.assembly.subgenome import SubgenomeAssignment
 
 __all__ = [
     "__version__",

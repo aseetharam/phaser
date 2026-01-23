@@ -112,7 +112,7 @@ class SampleBlocks:
 
     def get_founder_coverage(self) -> dict[str, int]:
         """Get total base pairs covered by each founder."""
-        coverage = {f: 0 for f in self.founders}
+        coverage = dict.fromkeys(self.founders, 0)
         for block in self.blocks:
             if block.dominant_founder in coverage:
                 coverage[block.dominant_founder] += block.length

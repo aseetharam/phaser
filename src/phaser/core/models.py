@@ -13,7 +13,6 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any
 
-import numpy as np
 from pydantic import (
     BaseModel,
     ConfigDict,

@@ -13,6 +13,7 @@ All coordinates are converted to 0-based, half-open intervals.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -408,10 +409,8 @@ def _parse_mcscanx(path: Path) -> Iterator[SyntenyBlock]:
                 # Extract N (number of genes) if present
                 for part in parts:
                     if part.startswith("N="):
-                        try:
+                        with contextlib.suppress(ValueError):
                             block_info["n_genes"] = int(part[2:])
-                        except ValueError:
-                            pass
 
             # Gene pair line
             elif current_block_id and "\t" in line:
@@ -524,7 +523,7 @@ def _parse_genespace(path: Path) -> Iterator[SyntenyBlock]:
                 continue
 
             try:
-                row = dict(zip(header, fields))
+                row = dict(zip(header, fields, strict=False))
 
                 # Look for expected columns
                 query_chrom = row.get("chr2", row.get("qchr", ""))
@@ -597,7 +596,7 @@ def _parse_tsv(path: Path) -> Iterator[SyntenyBlock]:
                 continue
 
             try:
-                row = dict(zip(header, fields))
+                row = dict(zip(header, fields, strict=False))
 
                 query_chrom = row.get("query_chrom", row.get("qchrom", row.get("chr1", "")))
                 ref_chrom = row.get("ref_chrom", row.get("rchrom", row.get("chr2", "")))
@@ -610,7 +609,7 @@ def _parse_tsv(path: Path) -> Iterator[SyntenyBlock]:
                 orientation = row.get("orientation", row.get("strand", row.get("orient", "+")))
                 n_anchors = int(row.get("n_anchors", row.get("anchors", row.get("n_genes", 0))))
                 identity = float(row.get("identity", row.get("pident", 0)))
-                block_id = row.get("block_id", row.get("id", None))
+                block_id = row.get("block_id", row.get("id"))
 
                 # Normalize identity to 0-1 range if percentage
                 if identity > 1:

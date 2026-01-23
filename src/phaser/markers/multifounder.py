@@ -9,7 +9,6 @@ unique markers, and hierarchical classification.
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import Enum
 from itertools import combinations
@@ -269,7 +268,7 @@ class MultiFounderMarkerSet:
 
     def founder_coverage(self) -> dict[str, int]:
         """Return unique marker counts for each founder."""
-        counts = {f: 0 for f in self.founders}
+        counts = dict.fromkeys(self.founders, 0)
         for m in self.unique:
             counts[m.unique_founder] = counts.get(m.unique_founder, 0) + 1
         return counts
@@ -475,7 +474,7 @@ class MultiFounderMarkerFinder:
             )
 
             # Create base diagnostic marker
-            founder_alleles = {f: founder_freqs[f] for f in founders}
+            {f: founder_freqs[f] for f in founders}
             marker = DiagnosticMarker(
                 variant_id=var_freq.variant_id,
                 chrom=var_freq.chrom,

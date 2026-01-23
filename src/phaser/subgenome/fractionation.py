@@ -10,11 +10,9 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
-import numpy as np
 from scipy import stats
 
 from phaser.subgenome.models import (
@@ -463,7 +461,7 @@ class FractionationAnalyzer:
                     header = fields
                     continue
 
-                row = dict(zip(header, fields))
+                row = dict(zip(header, fields, strict=False))
 
                 pair = HomeologPair(
                     gene1_id=row.get("gene1_id", row.get("gene1", "")),

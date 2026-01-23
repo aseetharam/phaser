@@ -15,7 +15,7 @@ import numpy as np
 if TYPE_CHECKING:
     from phaser.markers.diagnostic import DiagnosticMarkerSet
     from phaser.proportion.genotypes import SampleMarkerGenotypes
-    from phaser.proportion.results import ProportionResults, WindowProportion
+    from phaser.proportion.results import ProportionResults
 
 logger = logging.getLogger(__name__)
 
@@ -146,7 +146,7 @@ class ConfidenceEstimator:
         """
         n_markers = len(genotypes)
         if n_markers == 0:
-            return {f: (0.0, 1.0) for f in founders}
+            return dict.fromkeys(founders, (0.0, 1.0))
 
         # Bootstrap samples
         bootstrap_estimates = {f: [] for f in founders}
@@ -202,7 +202,7 @@ class ConfidenceEstimator:
         n_alleles = sum(len(g.genotype) for g in genotypes if not g.is_missing)
 
         if n_alleles == 0:
-            return {f: (0.0, 1.0) for f in founders}
+            return dict.fromkeys(founders, (0.0, 1.0))
 
         z = stats.norm.ppf(1 - (1 - self.confidence_level) / 2)
 
@@ -249,7 +249,7 @@ class ConfidenceEstimator:
 
         n_markers = len(genotypes)
         if n_markers == 0:
-            return {f: (0.0, 1.0) for f in founders}
+            return dict.fromkeys(founders, (0.0, 1.0))
 
         # Chi-squared critical value for 1 df
         chi2_crit = stats.chi2.ppf(self.confidence_level, df=1)
@@ -298,7 +298,7 @@ class ConfidenceEstimator:
         """
         ll = 0.0
 
-        for geno, marker in zip(genotypes, markers):
+        for geno, marker in zip(genotypes, markers, strict=False):
             if marker is None:
                 continue
 
@@ -398,10 +398,10 @@ class ConfidenceEstimator:
         if not genotypes or not markers:
             return {f: 1.0 / len(founders) for f in founders}
 
-        founder_contributions = {f: 0.0 for f in founders}
+        founder_contributions = dict.fromkeys(founders, 0.0)
         total_weight = 0.0
 
-        for geno, marker in zip(genotypes, markers):
+        for geno, marker in zip(genotypes, markers, strict=False):
             if marker is None:
                 continue
 

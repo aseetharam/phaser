@@ -13,8 +13,6 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import numpy as np
-
 from phaser.core.models import Population, PopulationRole, Variant
 
 if TYPE_CHECKING:
@@ -324,8 +322,8 @@ class AlleleFrequencyCalculator:
 
         # Initialize per-population counts
         pop_counts: dict[str, dict[str, int]] = {p: {} for p in pop_names}
-        pop_samples: dict[str, int] = {p: 0 for p in pop_names}
-        pop_missing: dict[str, int] = {p: 0 for p in pop_names}
+        pop_samples: dict[str, int] = dict.fromkeys(pop_names, 0)
+        pop_missing: dict[str, int] = dict.fromkeys(pop_names, 0)
 
         # Get alleles
         alleles = [variant.ref] + variant.alt

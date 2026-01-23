@@ -8,7 +8,7 @@ clustering, and shared block identification.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -98,7 +98,7 @@ class ClusterResult:
 
     def get_cluster_samples(self, cluster_id: int) -> list[str]:
         """Get samples in a specific cluster."""
-        return [s for s, l in zip(self.sample_names, self.labels) if l == cluster_id]
+        return [s for s, l in zip(self.sample_names, self.labels, strict=False) if l == cluster_id]
 
     def to_dict(self) -> dict:
         """Convert to dictionary."""

@@ -9,9 +9,7 @@ from __future__ import annotations
 
 import gzip
 import logging
-import re
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
@@ -121,7 +119,7 @@ def load_salmon_quant(
     opener = gzip.open if str(quant_file).endswith(".gz") else open
 
     with opener(quant_file, "rt") as f:
-        header = f.readline()  # Skip header
+        f.readline()  # Skip header
         for line in f:
             fields = line.strip().split("\t")
             if len(fields) >= 5:
@@ -165,7 +163,7 @@ def load_kallisto_abundance(
     opener = gzip.open if str(abundance_file).endswith(".gz") else open
 
     with opener(abundance_file, "rt") as f:
-        header = f.readline()  # Skip header
+        f.readline()  # Skip header
         for line in f:
             fields = line.strip().split("\t")
             if len(fields) >= 5:

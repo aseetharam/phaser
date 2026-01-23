@@ -8,24 +8,22 @@ identifying homeolog pairs with condition-dependent bias patterns.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy import stats
 
+from phaser.expression.bias import ExpressionBiasCalculator
+from phaser.expression.homeolog_expression import HomeologExpressionExtractor
 from phaser.expression.models import (
     BiasCategory,
-    ConditionBiasResult,
-    ExpressionBias,
     ExpressionBiasResult,
     ExpressionMatrix,
     HomeologExpression,
     HomeologExpressionResult,
 )
-from phaser.expression.bias import ExpressionBiasCalculator
-from phaser.expression.homeolog_expression import HomeologExpressionExtractor
 
 logger = logging.getLogger(__name__)
 
@@ -438,7 +436,7 @@ class ConditionBiasAnalyzer:
 
         # Update with FDR
         result = []
-        for diff, fdr in zip(differential, fdrs):
+        for diff, fdr in zip(differential, fdrs, strict=False):
             result.append(DifferentialBias(
                 pair_id=diff.pair_id,
                 gene1_id=diff.gene1_id,

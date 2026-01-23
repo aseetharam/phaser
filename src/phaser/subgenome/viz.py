@@ -10,17 +10,16 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
+from phaser.subgenome.fractionation import FractionationReport
 from phaser.subgenome.models import (
     HomeologResult,
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
     SubgenomeConfig,
 )
-from phaser.subgenome.fractionation import FractionationReport
 
 logger = logging.getLogger(__name__)
 

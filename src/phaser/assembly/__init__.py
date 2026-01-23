@@ -2,15 +2,15 @@
 
 from phaser.assembly.chimera import (
     ChimeraDetector,
-    ChimericRegion,
     ChimeraReport,
+    ChimericRegion,
     detect_chimeras,
 )
 from phaser.assembly.mapping import (
+    MappingMethod,
     MarkerHit,
     MarkerMapper,
     MarkerMappingResult,
-    MappingMethod,
     export_marker_hits_bed,
     export_marker_hits_tsv,
     load_marker_hits,

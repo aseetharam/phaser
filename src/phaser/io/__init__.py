@@ -25,27 +25,6 @@ from phaser.io.assembly_export import (
     export_qc_report_txt,
     export_subgenome_assignments_tsv,
 )
-from phaser.io.markers import (
-    export_all_marker_formats,
-    export_density_bedgraph,
-    export_founder_matrix_tsv,
-    export_gaps_bed,
-    export_markers_bed,
-    export_markers_tsv,
-    export_markers_vcf,
-    export_quality_report,
-)
-from phaser.io.proportions import (
-    export_all_proportion_formats,
-    export_blocks_bed,
-    export_blocks_tsv,
-    export_breakpoints_bed,
-    export_breakpoints_tsv,
-    export_genome_wide_tsv,
-    export_proportions_bedgraph,
-    export_proportions_json,
-    export_proportions_tsv,
-)
 from phaser.io.exports import (
     export_all_analysis_formats,
     export_cluster_results,
@@ -62,6 +41,22 @@ from phaser.io.exports import (
     export_summary_json,
     export_viterbi_path,
 )
+from phaser.io.markers import (
+    export_all_marker_formats,
+    export_density_bedgraph,
+    export_founder_matrix_tsv,
+    export_gaps_bed,
+    export_markers_bed,
+    export_markers_tsv,
+    export_markers_vcf,
+    export_quality_report,
+)
+from phaser.io.orthofinder import (
+    OrthoFinderResults,
+    Orthogroup,
+    PhylogeneticPlacement,
+    load_gene_to_contig_mapping,
+)
 from phaser.io.populations import (
     PopulationSpec,
     PopulationValidationResult,
@@ -77,11 +72,16 @@ from phaser.io.populations import (
     write_populations_tsv,
     write_populations_yaml,
 )
-from phaser.io.orthofinder import (
-    OrthoFinderResults,
-    Orthogroup,
-    PhylogeneticPlacement,
-    load_gene_to_contig_mapping,
+from phaser.io.proportions import (
+    export_all_proportion_formats,
+    export_blocks_bed,
+    export_blocks_tsv,
+    export_breakpoints_bed,
+    export_breakpoints_tsv,
+    export_genome_wide_tsv,
+    export_proportions_bedgraph,
+    export_proportions_json,
+    export_proportions_tsv,
 )
 from phaser.io.vcf import (
     MultiallelicMode,
