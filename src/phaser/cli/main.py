@@ -2930,6 +2930,701 @@ def compare_scaffolds_cmd(
 
 
 # ============================================================================
+# Subgenome commands
+# ============================================================================
+
+
+@app.command("subgenome-markers")
+def subgenome_markers(
+    vcf: Annotated[
+        Path,
+        typer.Argument(help="VCF file with variants."),
+    ],
+    reference_assignments: Annotated[
+        Path,
+        typer.Option("--reference-assignments", "-r", help="BED file with known subgenome assignments."),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Output markers file."),
+    ] = Path("subgenome_markers.tsv"),
+    config: Annotated[
+        Optional[str],
+        typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
+    ] = "maize",
+    min_divergence: Annotated[
+        float,
+        typer.Option("--min-divergence", help="Minimum sequence divergence for marker."),
+    ] = 0.05,
+    synteny_blocks: Annotated[
+        Optional[Path],
+        typer.Option("--synteny", help="Synteny blocks file for context."),
+    ] = None,
+) -> None:
+    """Find subgenome-diagnostic markers from VCF.
+
+    Identifies markers that distinguish between subgenomes based on
+    fixed differences in homeologous regions.
+
+    [bold]Example:[/bold]
+
+        phaser subgenome-markers variants.vcf.gz -r B73_subgenomes.bed -o markers.tsv
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.subgenome.markers import SubgenomeMarkerFinder, write_markers
+    from phaser.subgenome.models import SubgenomeConfig
+
+    console.print(f"[bold blue]Phaser[/bold blue] v{__version__}")
+    console.print()
+
+    # Validate inputs
+    if not vcf.exists():
+        console.print(f"[red]Error:[/red] VCF file not found: {vcf}")
+        raise typer.Exit(code=1)
+
+    if not reference_assignments.exists():
+        console.print(f"[red]Error:[/red] Reference assignments not found: {reference_assignments}")
+        raise typer.Exit(code=1)
+
+    # Get config
+    if config == "maize":
+        sg_config = SubgenomeConfig.maize_default()
+    elif config == "wheat":
+        sg_config = SubgenomeConfig.wheat_default()
+    elif config == "brassica":
+        sg_config = SubgenomeConfig.brassica_default()
+    else:
+        console.print(f"[red]Error:[/red] Unknown config: {config}")
+        raise typer.Exit(code=1)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Finding subgenome markers...", total=None)
+
+        finder = SubgenomeMarkerFinder(
+            config=sg_config,
+            min_divergence=min_divergence,
+        )
+
+        markers = finder.from_vcf(
+            vcf=vcf,
+            reference_assignments=reference_assignments,
+            synteny_blocks=synteny_blocks,
+        )
+
+        progress.update(task, completed=True)
+
+    console.print(f"Found {len(markers)} subgenome-diagnostic markers")
+
+    # Write output
+    write_markers(markers, output)
+    console.print(f"[green]Written:[/green] {output}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("subgenome-assign")
+def subgenome_assign(
+    method: Annotated[
+        str,
+        typer.Argument(help="Assignment method: synteny, orthologs, or combined."),
+    ],
+    output_prefix: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Output file prefix."),
+    ] = Path("subgenome"),
+    assembly: Annotated[
+        Optional[Path],
+        typer.Option("--assembly", "-a", help="Query assembly FASTA."),
+    ] = None,
+    synteny: Annotated[
+        Optional[Path],
+        typer.Option("--synteny", "-s", help="Synteny blocks file (PAF, TSV, etc.)."),
+    ] = None,
+    reference_assignments: Annotated[
+        Optional[Path],
+        typer.Option("--reference-assignments", "-r", help="Known subgenome assignments BED."),
+    ] = None,
+    genes: Annotated[
+        Optional[Path],
+        typer.Option("--genes", "-g", help="Gene annotations GFF3."),
+    ] = None,
+    proteins: Annotated[
+        Optional[Path],
+        typer.Option("--proteins", "-p", help="Protein sequences FASTA."),
+    ] = None,
+    orthofinder_dir: Annotated[
+        Optional[Path],
+        typer.Option("--orthofinder-dir", help="OrthoFinder results directory."),
+    ] = None,
+    outgroup: Annotated[
+        Optional[str],
+        typer.Option("--outgroup", help="Outgroup species name."),
+    ] = None,
+    config: Annotated[
+        str,
+        typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
+    ] = "maize",
+    min_block_size: Annotated[
+        int,
+        typer.Option("--min-block-size", help="Minimum synteny block size."),
+    ] = 50_000,
+) -> None:
+    """Assign genomic regions to subgenomes.
+
+    Uses synteny and/or ortholog evidence to assign regions to subgenomes.
+
+    [bold]Methods:[/bold]
+
+        - synteny: Use synteny blocks to transfer known assignments
+        - orthologs: Use gene phylogenetic placement
+        - combined: Integrate both evidence sources
+
+    [bold]Examples:[/bold]
+
+        phaser subgenome-assign synteny -s synteny.paf -r B73_subgenomes.bed
+
+        phaser subgenome-assign orthologs -g genes.gff3 --orthofinder-dir OrthoFinder/
+
+        phaser subgenome-assign combined -s synteny.paf -r B73_subgenomes.bed \\
+            -g genes.gff3 --orthofinder-dir OrthoFinder/
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.subgenome.models import SubgenomeConfig
+
+    console.print(f"[bold blue]Phaser[/bold blue] v{__version__}")
+    console.print()
+
+    # Get config
+    if config == "maize":
+        sg_config = SubgenomeConfig.maize_default()
+    elif config == "wheat":
+        sg_config = SubgenomeConfig.wheat_default()
+    elif config == "brassica":
+        sg_config = SubgenomeConfig.brassica_default()
+    else:
+        console.print(f"[red]Error:[/red] Unknown config: {config}")
+        raise typer.Exit(code=1)
+
+    # Validate method-specific requirements
+    if method == "synteny":
+        if not synteny or not reference_assignments:
+            console.print("[red]Error:[/red] Synteny method requires --synteny and --reference-assignments")
+            raise typer.Exit(code=1)
+    elif method == "orthologs":
+        if not genes:
+            console.print("[red]Error:[/red] Orthologs method requires --genes")
+            raise typer.Exit(code=1)
+    elif method == "combined":
+        if not genes:
+            console.print("[red]Error:[/red] Combined method requires --genes")
+            raise typer.Exit(code=1)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        result = None
+
+        if method in ("synteny", "combined"):
+            task = progress.add_task("Assigning by synteny...", total=None)
+
+            from phaser.subgenome.synteny import SyntenySubgenomeAssigner
+
+            assigner = SyntenySubgenomeAssigner(
+                config=sg_config,
+                min_block_size=min_block_size,
+            )
+
+            synteny_result = assigner.assign(
+                synteny_blocks=synteny,
+                reference_assignments=reference_assignments,
+                query_name=assembly.stem if assembly else "query",
+            )
+            progress.update(task, completed=True)
+
+            console.print(f"Synteny: {len(synteny_result.assignments)} assignments")
+            result = synteny_result
+
+        if method in ("orthologs", "combined"):
+            task = progress.add_task("Assigning by orthologs...", total=None)
+
+            from phaser.subgenome.orthologs import OrthologSubgenomeAssigner
+
+            assigner = OrthologSubgenomeAssigner(
+                config=sg_config,
+            )
+
+            ortholog_result = assigner.assign(
+                query_genes=genes,
+                query_proteins=proteins,
+                orthofinder_dir=orthofinder_dir,
+                outgroup=outgroup,
+                reference_assignments=reference_assignments,
+            )
+            progress.update(task, completed=True)
+
+            console.print(f"Orthologs: {len(ortholog_result.assignments)} assignments")
+
+            if method == "orthologs":
+                result = ortholog_result
+
+        if method == "combined" and result:
+            task = progress.add_task("Integrating evidence...", total=None)
+
+            from phaser.subgenome.integrate import SubgenomeIntegrator
+
+            integrator = SubgenomeIntegrator()
+            result = integrator.integrate(
+                synteny_assignments=synteny_result,
+                ortholog_assignments=ortholog_result,
+                config=sg_config,
+            )
+            progress.update(task, completed=True)
+
+            console.print(f"Combined: {len(result.assignments)} assignments")
+
+    # Export results
+    if result:
+        bed_path = Path(f"{output_prefix}_assignments.bed")
+        result.to_bed(bed_path)
+        console.print(f"[green]Written:[/green] {bed_path}")
+
+        tsv_path = Path(f"{output_prefix}_assignments.tsv")
+        df = result.to_dataframe()
+        df.to_csv(tsv_path, sep="\t", index=False)
+        console.print(f"[green]Written:[/green] {tsv_path}")
+
+        # Summary
+        console.print()
+        console.print("[bold]Summary:[/bold]")
+        summary = result.summary()
+        for sg, sg_data in summary.get("by_subgenome", {}).items():
+            bp_mb = sg_data["total_bp"] / 1_000_000
+            console.print(f"  {sg}: {sg_data['n_regions']} regions, {bp_mb:.1f} Mb")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("subgenome-fractionation")
+def subgenome_fractionation(
+    genes: Annotated[
+        Path,
+        typer.Argument(help="Gene annotations GFF3 file."),
+    ],
+    assignments: Annotated[
+        Path,
+        typer.Option("--assignments", "-a", help="Subgenome assignments BED file."),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Output report file."),
+    ] = Path("fractionation_report.tsv"),
+    homeolog_pairs: Annotated[
+        Optional[Path],
+        typer.Option("--homeologs", "-H", help="Homeolog pairs TSV file."),
+    ] = None,
+    config: Annotated[
+        str,
+        typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
+    ] = "maize",
+) -> None:
+    """Analyze fractionation patterns between subgenomes.
+
+    Examines biased gene loss following whole-genome duplication.
+
+    [bold]Example:[/bold]
+
+        phaser subgenome-fractionation genes.gff3 -a subgenomes.bed -o fractionation.tsv
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.subgenome.fractionation import FractionationAnalyzer, write_fractionation_report
+    from phaser.subgenome.models import SubgenomeConfig
+
+    console.print(f"[bold blue]Phaser[/bold blue] v{__version__}")
+    console.print()
+
+    # Validate inputs
+    if not genes.exists():
+        console.print(f"[red]Error:[/red] Genes file not found: {genes}")
+        raise typer.Exit(code=1)
+
+    if not assignments.exists():
+        console.print(f"[red]Error:[/red] Assignments file not found: {assignments}")
+        raise typer.Exit(code=1)
+
+    # Get config
+    if config == "maize":
+        sg_config = SubgenomeConfig.maize_default()
+    elif config == "wheat":
+        sg_config = SubgenomeConfig.wheat_default()
+    elif config == "brassica":
+        sg_config = SubgenomeConfig.brassica_default()
+    else:
+        console.print(f"[red]Error:[/red] Unknown config: {config}")
+        raise typer.Exit(code=1)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Analyzing fractionation...", total=None)
+
+        analyzer = FractionationAnalyzer(sg_config)
+        report = analyzer.analyze(
+            genes=genes,
+            subgenome_assignments=assignments,
+            homeolog_pairs=homeolog_pairs,
+        )
+
+        progress.update(task, completed=True)
+
+    # Display summary
+    console.print()
+    console.print(report.summary())
+
+    # Write report
+    write_fractionation_report(report, output)
+    console.print()
+    console.print(f"[green]Written:[/green] {output}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("subgenome-homeologs")
+def subgenome_homeologs(
+    genes: Annotated[
+        Path,
+        typer.Argument(help="Gene annotations GFF3 file."),
+    ],
+    assignments: Annotated[
+        Path,
+        typer.Option("--assignments", "-a", help="Subgenome assignments BED file."),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option("--output", "-o", help="Output homeolog pairs file."),
+    ] = Path("homeolog_pairs.tsv"),
+    synteny_blocks: Annotated[
+        Optional[Path],
+        typer.Option("--synteny", "-s", help="Synteny blocks file."),
+    ] = None,
+    proteins: Annotated[
+        Optional[Path],
+        typer.Option("--proteins", "-p", help="Protein sequences for Ks calculation."),
+    ] = None,
+    method: Annotated[
+        str,
+        typer.Option("--method", "-m", help="Detection method: synteny, sequence, combined."),
+    ] = "synteny",
+    max_ks: Annotated[
+        float,
+        typer.Option("--max-ks", help="Maximum Ks for homeologs."),
+    ] = 1.0,
+    config: Annotated[
+        str,
+        typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
+    ] = "maize",
+) -> None:
+    """Find homeologous gene pairs between subgenomes.
+
+    Identifies gene pairs derived from the whole-genome duplication.
+
+    [bold]Example:[/bold]
+
+        phaser subgenome-homeologs genes.gff3 -a subgenomes.bed -s synteny.tsv -o homeologs.tsv
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.subgenome.homeologs import HomeologFinder, write_homeolog_pairs
+    from phaser.subgenome.models import SubgenomeConfig
+
+    console.print(f"[bold blue]Phaser[/bold blue] v{__version__}")
+    console.print()
+
+    # Validate inputs
+    if not genes.exists():
+        console.print(f"[red]Error:[/red] Genes file not found: {genes}")
+        raise typer.Exit(code=1)
+
+    if not assignments.exists():
+        console.print(f"[red]Error:[/red] Assignments file not found: {assignments}")
+        raise typer.Exit(code=1)
+
+    # Get config
+    if config == "maize":
+        sg_config = SubgenomeConfig.maize_default()
+    elif config == "wheat":
+        sg_config = SubgenomeConfig.wheat_default()
+    elif config == "brassica":
+        sg_config = SubgenomeConfig.brassica_default()
+    else:
+        console.print(f"[red]Error:[/red] Unknown config: {config}")
+        raise typer.Exit(code=1)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task = progress.add_task("Finding homeolog pairs...", total=None)
+
+        finder = HomeologFinder(
+            config=sg_config,
+            method=method,
+            max_ks=max_ks,
+        )
+
+        result = finder.find(
+            genes=genes,
+            subgenome_assignments=assignments,
+            synteny_blocks=synteny_blocks,
+            proteins=proteins,
+        )
+
+        progress.update(task, completed=True)
+
+    # Display summary
+    console.print()
+    console.print(f"Found {result.n_pairs} homeolog pairs")
+    console.print(f"Median Ks: {result.median_ks:.3f}")
+    console.print(f"Mean identity: {result.mean_identity:.3f}")
+
+    # Write output
+    write_homeolog_pairs(result, output)
+    console.print()
+    console.print(f"[green]Written:[/green] {output}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("subgenome-pipeline")
+def subgenome_pipeline(
+    assembly: Annotated[
+        Path,
+        typer.Argument(help="Query assembly FASTA."),
+    ],
+    output_dir: Annotated[
+        Path,
+        typer.Option("--output-dir", "-o", help="Output directory."),
+    ] = Path("subgenome_analysis"),
+    genes: Annotated[
+        Optional[Path],
+        typer.Option("--genes", "-g", help="Gene annotations GFF3."),
+    ] = None,
+    proteins: Annotated[
+        Optional[Path],
+        typer.Option("--proteins", "-p", help="Protein sequences FASTA."),
+    ] = None,
+    reference: Annotated[
+        Optional[Path],
+        typer.Option("--reference", help="Reference assembly FASTA."),
+    ] = None,
+    reference_genes: Annotated[
+        Optional[Path],
+        typer.Option("--reference-genes", help="Reference gene annotations."),
+    ] = None,
+    reference_assignments: Annotated[
+        Optional[Path],
+        typer.Option("--reference-assignments", "-r", help="Known subgenome assignments."),
+    ] = None,
+    orthofinder_dir: Annotated[
+        Optional[Path],
+        typer.Option("--orthofinder-dir", help="OrthoFinder results directory."),
+    ] = None,
+    outgroup: Annotated[
+        Optional[str],
+        typer.Option("--outgroup", help="Outgroup species name."),
+    ] = None,
+    config: Annotated[
+        str,
+        typer.Option("--config", "-c", help="Species config: maize, wheat, brassica."),
+    ] = "maize",
+    threads: Annotated[
+        int,
+        typer.Option("--threads", "-t", help="Number of threads."),
+    ] = 4,
+) -> None:
+    """Run complete subgenome deconvolution pipeline.
+
+    Performs synteny-based assignment, ortholog analysis, fractionation
+    analysis, and homeolog detection.
+
+    [bold]Example:[/bold]
+
+        phaser subgenome-pipeline query.fasta -o subgenome_out/ \\
+            -g genes.gff3 -p proteins.faa \\
+            --reference B73.fasta --reference-assignments B73_subgenomes.bed \\
+            --orthofinder-dir OrthoFinder/Results/
+    """
+    import subprocess
+    import tempfile
+
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.subgenome.fractionation import FractionationAnalyzer, write_fractionation_report
+    from phaser.subgenome.homeologs import HomeologFinder, write_homeolog_pairs
+    from phaser.subgenome.integrate import SubgenomeIntegrator
+    from phaser.subgenome.models import SubgenomeConfig
+    from phaser.subgenome.orthologs import OrthologSubgenomeAssigner
+    from phaser.subgenome.synteny import SyntenySubgenomeAssigner
+    from phaser.subgenome.viz import export_subgenome_tracks
+
+    console.print(f"[bold blue]Phaser[/bold blue] v{__version__}")
+    console.print("[bold]Subgenome Deconvolution Pipeline[/bold]")
+    console.print()
+
+    # Validate inputs
+    if not assembly.exists():
+        console.print(f"[red]Error:[/red] Assembly not found: {assembly}")
+        raise typer.Exit(code=1)
+
+    # Get config
+    if config == "maize":
+        sg_config = SubgenomeConfig.maize_default()
+    elif config == "wheat":
+        sg_config = SubgenomeConfig.wheat_default()
+    elif config == "brassica":
+        sg_config = SubgenomeConfig.brassica_default()
+    else:
+        console.print(f"[red]Error:[/red] Unknown config: {config}")
+        raise typer.Exit(code=1)
+
+    # Create output directory
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    synteny_result = None
+    ortholog_result = None
+    final_result = None
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        # Step 1: Compute synteny if reference provided
+        if reference and reference_assignments:
+            task = progress.add_task("Computing synteny...", total=None)
+
+            # Run minimap2
+            paf_path = output_dir / "synteny.paf"
+
+            try:
+                cmd = [
+                    "minimap2",
+                    "-x", "asm5",
+                    "-t", str(threads),
+                    str(reference),
+                    str(assembly),
+                    "-o", str(paf_path),
+                ]
+                subprocess.run(cmd, check=True, capture_output=True)
+
+                # Assign by synteny
+                assigner = SyntenySubgenomeAssigner(config=sg_config)
+                synteny_result = assigner.assign(
+                    synteny_blocks=paf_path,
+                    reference_assignments=reference_assignments,
+                    query_name=assembly.stem,
+                )
+
+                progress.update(task, completed=True)
+                console.print(f"  Synteny: {len(synteny_result.assignments)} assignments")
+
+            except subprocess.CalledProcessError:
+                progress.update(task, completed=True)
+                console.print("[yellow]Warning:[/yellow] minimap2 failed, skipping synteny")
+
+        # Step 2: Ortholog-based assignment
+        if genes and orthofinder_dir:
+            task = progress.add_task("Ortholog-based assignment...", total=None)
+
+            assigner = OrthologSubgenomeAssigner(config=sg_config)
+            ortholog_result = assigner.assign(
+                query_genes=genes,
+                query_proteins=proteins,
+                orthofinder_dir=orthofinder_dir,
+                outgroup=outgroup,
+                reference_assignments=reference_assignments,
+            )
+
+            progress.update(task, completed=True)
+            console.print(f"  Orthologs: {len(ortholog_result.assignments)} assignments")
+
+        # Step 3: Integrate evidence
+        if synteny_result or ortholog_result:
+            task = progress.add_task("Integrating evidence...", total=None)
+
+            integrator = SubgenomeIntegrator()
+            final_result = integrator.integrate(
+                synteny_assignments=synteny_result,
+                ortholog_assignments=ortholog_result,
+                config=sg_config,
+            )
+
+            progress.update(task, completed=True)
+            console.print(f"  Combined: {len(final_result.assignments)} assignments")
+
+            # Export assignments
+            export_subgenome_tracks(final_result, output_dir, prefix="subgenome")
+
+        # Step 4: Fractionation analysis
+        if genes and final_result:
+            task = progress.add_task("Analyzing fractionation...", total=None)
+
+            assignments_bed = output_dir / "subgenome.bed"
+            if assignments_bed.exists():
+                analyzer = FractionationAnalyzer(sg_config)
+                frac_report = analyzer.analyze(
+                    genes=genes,
+                    subgenome_assignments=assignments_bed,
+                )
+
+                write_fractionation_report(frac_report, output_dir / "fractionation_report.tsv")
+                progress.update(task, completed=True)
+                console.print(f"  Fractionation bias: {frac_report.fractionation_bias:.2f}")
+
+        # Step 5: Homeolog detection
+        if genes and final_result:
+            task = progress.add_task("Finding homeologs...", total=None)
+
+            assignments_bed = output_dir / "subgenome.bed"
+            synteny_file = output_dir / "synteny.paf"
+
+            finder = HomeologFinder(config=sg_config, method="synteny")
+            homeolog_result = finder.find(
+                genes=genes,
+                subgenome_assignments=assignments_bed,
+                synteny_blocks=synteny_file if synteny_file.exists() else None,
+                proteins=proteins,
+            )
+
+            write_homeolog_pairs(homeolog_result, output_dir / "homeolog_pairs.tsv")
+            progress.update(task, completed=True)
+            console.print(f"  Homeologs: {homeolog_result.n_pairs} pairs")
+
+    # Summary
+    console.print()
+    console.print("[bold]Pipeline complete![/bold]")
+    console.print()
+    console.print(f"Output directory: {output_dir}")
+    console.print("Files generated:")
+
+    for f in sorted(output_dir.glob("*")):
+        console.print(f"  - {f.name}")
+
+    raise typer.Exit(code=0)
+
+
+# ============================================================================
 # Helper functions for scaffolding
 # ============================================================================
 
@@ -3055,6 +3750,486 @@ def _load_painting(path: Path, assembly):
         founders=sorted(founders),
         contigs=paintings,
     )
+
+
+# ============================================================================
+# Expression analysis commands
+# ============================================================================
+
+
+@app.command("expression-bias")
+def expression_bias(
+    expression: Annotated[
+        Path,
+        typer.Argument(
+            help="Expression matrix (TPM or counts) or directory with Salmon/Kallisto output.",
+            exists=True,
+        ),
+    ],
+    homeologs: Annotated[
+        Path,
+        typer.Argument(
+            help="Homeolog pairs TSV file.",
+            exists=True,
+        ),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option(
+            "--output", "-o",
+            help="Output file path for bias results.",
+        ),
+    ] = Path("expression_bias.tsv"),
+    metadata: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--metadata", "-m",
+            help="Sample metadata TSV with condition, tissue columns.",
+        ),
+    ] = None,
+    min_expr: Annotated[
+        float,
+        typer.Option(
+            "--min-expr",
+            help="Minimum expression (TPM) for 'expressed'.",
+        ),
+    ] = 1.0,
+    log2_threshold: Annotated[
+        float,
+        typer.Option(
+            "--log2-threshold",
+            help="|log2 ratio| threshold for significant bias.",
+        ),
+    ] = 1.0,
+    test_method: Annotated[
+        str,
+        typer.Option(
+            "--test-method",
+            help="Statistical test: paired_t, wilcoxon, bootstrap.",
+        ),
+    ] = "paired_t",
+) -> None:
+    """Analyze expression bias between homeolog pairs.
+
+    Calculates log2 ratios and statistical significance of expression
+    bias for homeologous gene pairs.
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.io.expression import (
+        load_expression_matrix,
+        load_multiple_samples,
+        parse_sample_metadata,
+    )
+    from phaser.expression.homeolog_expression import extract_homeolog_expression
+    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
+
+    console.print("[bold]Expression Bias Analysis[/bold]")
+    console.print()
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        # Load expression data
+        task = progress.add_task("Loading expression data...", total=None)
+
+        sample_meta = None
+        if metadata and metadata.exists():
+            sample_meta = parse_sample_metadata(metadata)
+
+        if expression.is_dir():
+            # Multiple Salmon/Kallisto directories
+            sample_dirs = [d for d in expression.iterdir() if d.is_dir()]
+            expr_matrix = load_multiple_samples(sample_dirs, sample_metadata=sample_meta)
+        else:
+            expr_matrix = load_expression_matrix(expression, sample_metadata=sample_meta)
+
+        progress.update(task, completed=True)
+        console.print(f"  Loaded {expr_matrix.n_genes} genes, {expr_matrix.n_samples} samples")
+
+        # Extract homeolog expression
+        task = progress.add_task("Extracting homeolog expression...", total=None)
+        homeolog_expr = extract_homeolog_expression(expr_matrix, homeologs)
+        progress.update(task, completed=True)
+        console.print(f"  Found {homeolog_expr.n_pairs} homeolog pairs with expression")
+
+        # Calculate bias
+        task = progress.add_task("Calculating expression bias...", total=None)
+        bias_result = calculate_expression_bias(
+            homeolog_expr,
+            min_expr=min_expr,
+            log2_threshold=log2_threshold,
+            test_method=test_method,
+        )
+        progress.update(task, completed=True)
+
+    # Write results
+    write_expression_bias(bias_result, output)
+
+    # Summary
+    console.print()
+    summary = bias_result.summary()
+    console.print("[bold]Summary:[/bold]")
+    console.print(f"  Pairs analyzed: {summary['n_pairs']}")
+    console.print(f"  Significantly biased: {summary['n_significant']} ({summary['n_significant']/max(summary['n_pairs'],1)*100:.1f}%)")
+    console.print(f"  Subgenome 1 dominant: {summary['n_sg1_dominant']}")
+    console.print(f"  Subgenome 2 dominant: {summary['n_sg2_dominant']}")
+    console.print(f"  Balanced: {summary['n_balanced']}")
+    console.print()
+    console.print(f"Output: {output}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("expression-dominance")
+def expression_dominance(
+    bias_file: Annotated[
+        Path,
+        typer.Argument(
+            help="Expression bias results from expression-bias command.",
+            exists=True,
+        ),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option(
+            "--output", "-o",
+            help="Output file path for dominance results.",
+        ),
+    ] = Path("dominance_result.txt"),
+    min_significant: Annotated[
+        int,
+        typer.Option(
+            "--min-significant",
+            help="Minimum number of significant pairs for testing.",
+        ),
+    ] = 10,
+) -> None:
+    """Test for genome-wide subgenome expression dominance.
+
+    Determines if one subgenome has significantly more highly expressed
+    copies across all homeolog pairs.
+    """
+    from phaser.expression.models import BiasCategory, ExpressionBias, ExpressionBiasResult
+    from phaser.expression.dominance import test_subgenome_dominance, write_dominance_result
+
+    console.print("[bold]Subgenome Dominance Analysis[/bold]")
+    console.print()
+
+    # Load bias results
+    biases = []
+    with open(bias_file) as f:
+        header = f.readline().strip().split("\t")
+        cols = {col: i for i, col in enumerate(header)}
+
+        for line in f:
+            fields = line.strip().split("\t")
+            if len(fields) < 10:
+                continue
+
+            cat_str = fields[cols.get("category", 9)]
+            try:
+                category = BiasCategory(cat_str)
+            except ValueError:
+                category = BiasCategory.BALANCED
+
+            biases.append(ExpressionBias(
+                pair_id=fields[cols.get("pair_id", 0)],
+                gene1_id=fields[cols.get("gene1_id", 1)],
+                gene2_id=fields[cols.get("gene2_id", 2)],
+                gene1_subgenome=fields[cols.get("gene1_subgenome", 3)],
+                gene2_subgenome=fields[cols.get("gene2_subgenome", 4)],
+                mean_gene1=float(fields[cols.get("mean_gene1", 5)]),
+                mean_gene2=float(fields[cols.get("mean_gene2", 6)]),
+                log2_ratio=float(fields[cols.get("log2_ratio", 7)]),
+                fold_change=float(fields[cols.get("fold_change", 8)]),
+                category=category,
+                pvalue=float(fields[cols.get("pvalue", 10)]),
+                fdr=float(fields[cols.get("fdr", 11)]),
+            ))
+
+    bias_result = ExpressionBiasResult(biases=biases)
+    console.print(f"Loaded {len(biases)} bias results")
+
+    # Test dominance
+    result = test_subgenome_dominance(bias_result, min_significant=min_significant)
+
+    # Write result
+    write_dominance_result(result, output)
+
+    # Summary
+    console.print()
+    console.print("[bold]Results:[/bold]")
+    console.print(f"  Total biased pairs: {result.total_pairs}")
+    for sg, count in result.subgenome_counts.items():
+        prop = count / result.total_pairs if result.total_pairs > 0 else 0
+        console.print(f"  {sg}: {count} ({prop:.1%})")
+    console.print(f"  Chi-square: {result.chi2_statistic:.2f}")
+    console.print(f"  P-value: {result.pvalue:.2e}")
+
+    if result.dominant_subgenome:
+        console.print(f"  [bold green]Dominant subgenome: {result.dominant_subgenome}[/bold green]")
+    else:
+        console.print("  [yellow]No significant dominance detected[/yellow]")
+
+    console.print()
+    console.print(f"Output: {output}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("expression-condition")
+def expression_condition(
+    expression: Annotated[
+        Path,
+        typer.Argument(
+            help="Expression matrix or directory with sample outputs.",
+            exists=True,
+        ),
+    ],
+    homeologs: Annotated[
+        Path,
+        typer.Argument(
+            help="Homeolog pairs TSV file.",
+            exists=True,
+        ),
+    ],
+    metadata: Annotated[
+        Path,
+        typer.Argument(
+            help="Sample metadata TSV with condition column.",
+            exists=True,
+        ),
+    ],
+    output_dir: Annotated[
+        Path,
+        typer.Option(
+            "--output-dir", "-o",
+            help="Output directory.",
+        ),
+    ] = Path("condition_bias"),
+    condition1: Annotated[
+        Optional[str],
+        typer.Option(
+            "--condition1", "-c1",
+            help="First condition for comparison (optional).",
+        ),
+    ] = None,
+    condition2: Annotated[
+        Optional[str],
+        typer.Option(
+            "--condition2", "-c2",
+            help="Second condition for comparison (optional).",
+        ),
+    ] = None,
+) -> None:
+    """Analyze condition-specific expression bias.
+
+    Compare expression bias between experimental conditions to identify
+    homeolog pairs with condition-dependent bias patterns.
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.io.expression import (
+        load_expression_matrix,
+        load_multiple_samples,
+        parse_sample_metadata,
+    )
+    from phaser.expression.condition_bias import (
+        ConditionBiasAnalyzer,
+        write_condition_comparison,
+    )
+    from phaser.expression.bias import write_expression_bias
+
+    console.print("[bold]Condition-Specific Bias Analysis[/bold]")
+    console.print()
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        # Load data
+        task = progress.add_task("Loading expression data...", total=None)
+        sample_meta = parse_sample_metadata(metadata)
+
+        if expression.is_dir():
+            sample_dirs = [d for d in expression.iterdir() if d.is_dir()]
+            expr_matrix = load_multiple_samples(sample_dirs, sample_metadata=sample_meta)
+        else:
+            expr_matrix = load_expression_matrix(expression, sample_metadata=sample_meta)
+
+        progress.update(task, completed=True)
+
+        conditions = expr_matrix.conditions()
+        console.print(f"  Conditions found: {', '.join(conditions)}")
+
+        # Analyze
+        analyzer = ConditionBiasAnalyzer()
+
+        if condition1 and condition2:
+            # Compare two conditions
+            task = progress.add_task(f"Comparing {condition1} vs {condition2}...", total=None)
+            result = analyzer.compare_conditions(
+                expr_matrix, homeologs, condition1, condition2
+            )
+            progress.update(task, completed=True)
+
+            # Write results
+            write_condition_comparison(result, output_dir / "condition_comparison.tsv")
+            write_expression_bias(result.condition1_result, output_dir / f"bias_{condition1}.tsv")
+            write_expression_bias(result.condition2_result, output_dir / f"bias_{condition2}.tsv")
+
+            console.print()
+            console.print("[bold]Comparison Results:[/bold]")
+            console.print(f"  Pairs compared: {len(result.differential_biases)}")
+            console.print(f"  Differentially biased: {result.n_differential}")
+            console.print(f"  Category changed: {result.n_category_changed}")
+
+        else:
+            # Analyze all conditions
+            task = progress.add_task("Analyzing all conditions...", total=None)
+            results = analyzer.analyze_all_conditions(expr_matrix, homeologs)
+            progress.update(task, completed=True)
+
+            # Write results for each condition
+            for cond, bias_result in results.items():
+                write_expression_bias(bias_result, output_dir / f"bias_{cond}.tsv")
+
+            console.print()
+            console.print("[bold]Per-Condition Results:[/bold]")
+            for cond, bias_result in results.items():
+                console.print(f"  {cond}: {bias_result.n_significant} significant pairs")
+
+    console.print()
+    console.print(f"Output directory: {output_dir}")
+
+    raise typer.Exit(code=0)
+
+
+@app.command("expression-report")
+def expression_report_cmd(
+    expression: Annotated[
+        Path,
+        typer.Argument(
+            help="Expression matrix or directory.",
+            exists=True,
+        ),
+    ],
+    homeologs: Annotated[
+        Path,
+        typer.Argument(
+            help="Homeolog pairs TSV file.",
+            exists=True,
+        ),
+    ],
+    output_dir: Annotated[
+        Path,
+        typer.Option(
+            "--output-dir", "-o",
+            help="Output directory for reports.",
+        ),
+    ] = Path("expression_report"),
+    metadata: Annotated[
+        Optional[Path],
+        typer.Option(
+            "--metadata", "-m",
+            help="Sample metadata TSV.",
+        ),
+    ] = None,
+) -> None:
+    """Generate comprehensive expression analysis report.
+
+    Runs full expression bias analysis and generates reports in multiple
+    formats (Markdown, JSON, TSV).
+    """
+    from rich.progress import Progress, SpinnerColumn, TextColumn
+
+    from phaser.io.expression import (
+        load_expression_matrix,
+        load_multiple_samples,
+        parse_sample_metadata,
+    )
+    from phaser.expression.homeolog_expression import extract_homeolog_expression
+    from phaser.expression.bias import calculate_expression_bias, write_expression_bias
+    from phaser.expression.dominance import test_subgenome_dominance
+    from phaser.expression.report import generate_expression_report
+
+    console.print("[bold]Expression Analysis Report[/bold]")
+    console.print()
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        # Load data
+        task = progress.add_task("Loading expression data...", total=None)
+        sample_meta = parse_sample_metadata(metadata) if metadata else None
+
+        if expression.is_dir():
+            sample_dirs = [d for d in expression.iterdir() if d.is_dir()]
+            expr_matrix = load_multiple_samples(sample_dirs, sample_metadata=sample_meta)
+        else:
+            expr_matrix = load_expression_matrix(expression, sample_metadata=sample_meta)
+        progress.update(task, completed=True)
+
+        # Extract and analyze
+        task = progress.add_task("Extracting homeolog expression...", total=None)
+        homeolog_expr = extract_homeolog_expression(expr_matrix, homeologs)
+        progress.update(task, completed=True)
+
+        task = progress.add_task("Calculating expression bias...", total=None)
+        bias_result = calculate_expression_bias(homeolog_expr)
+        progress.update(task, completed=True)
+
+        task = progress.add_task("Testing subgenome dominance...", total=None)
+        dominance_result = test_subgenome_dominance(bias_result)
+        progress.update(task, completed=True)
+
+        # Generate report
+        task = progress.add_task("Generating reports...", total=None)
+        report = generate_expression_report(
+            homeolog_expr=homeolog_expr,
+            bias_result=bias_result,
+            output_dir=output_dir,
+            dominance_result=dominance_result,
+            parameters={
+                "expression_file": str(expression),
+                "homeologs_file": str(homeologs),
+                "n_samples": expr_matrix.n_samples,
+            },
+        )
+
+        # Also write the detailed bias results
+        write_expression_bias(bias_result, output_dir / "expression_bias.tsv")
+
+        progress.update(task, completed=True)
+
+    console.print()
+    console.print("[bold]Analysis Complete![/bold]")
+    console.print()
+
+    summary = bias_result.summary()
+    console.print(f"  Homeolog pairs: {homeolog_expr.n_pairs}")
+    console.print(f"  Significantly biased: {summary['n_significant']}")
+
+    if dominance_result.dominant_subgenome:
+        console.print(f"  Dominant subgenome: {dominance_result.dominant_subgenome}")
+
+    console.print()
+    console.print(f"Output directory: {output_dir}")
+    console.print("Reports generated:")
+    for f in sorted(output_dir.glob("*")):
+        console.print(f"  - {f.name}")
+
+    raise typer.Exit(code=0)
 
 
 if __name__ == "__main__":

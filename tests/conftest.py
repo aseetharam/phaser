@@ -360,3 +360,50 @@ n_threads: 2
     path = tmp_path / "config.yaml"
     path.write_text(content)
     return path
+
+
+# ============================================================================
+# Integration test data fixtures
+# ============================================================================
+
+
+@pytest.fixture(scope="session")
+def test_data_dir() -> Path:
+    """Return path to test data directory."""
+    return Path(__file__).parent / "data"
+
+
+@pytest.fixture(scope="session")
+def maize_populations(test_data_dir: Path) -> Path:
+    """Population assignments for maize test data."""
+    return test_data_dir / "maize_populations.tsv"
+
+
+@pytest.fixture(scope="session")
+def maize_genetic_map(test_data_dir: Path) -> Path:
+    """Genetic map for maize test region."""
+    return test_data_dir / "maize_genetic_map.tsv"
+
+
+@pytest.fixture(scope="session")
+def maize_subgenomes(test_data_dir: Path) -> Path:
+    """Known subgenome assignments for maize test region."""
+    return test_data_dir / "maize_subgenomes.bed"
+
+
+@pytest.fixture(scope="session")
+def maize_expression(test_data_dir: Path) -> Path:
+    """Expression matrix for maize test genes."""
+    return test_data_dir / "maize_expression.tsv"
+
+
+@pytest.fixture(scope="session")
+def maize_sample_metadata(test_data_dir: Path) -> Path:
+    """Sample metadata for maize expression data."""
+    return test_data_dir / "maize_sample_metadata.tsv"
+
+
+@pytest.fixture(scope="session")
+def maize_homeologs(test_data_dir: Path) -> Path:
+    """Homeolog pairs for maize test genes."""
+    return test_data_dir / "maize_homeologs.tsv"

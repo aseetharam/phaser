@@ -5,12 +5,15 @@ build-backend = "hatchling.build"
 [project]
 name = "phaser"
 version = "0.1.0"
-description = "Haplotype analysis toolkit for complex genomes with polyploid support"
+description = "Polyploid Haplotype Analysis for Sequenced Eukaryotic References - A comprehensive toolkit for haplotype analysis in complex genomes"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
-    { name = "Phaser Development Team" },
+    { name = "Arun Seetharam", email = "arnstrm@iastate.edu" },
+]
+maintainers = [
+    { name = "Arun Seetharam", email = "arnstrm@iastate.edu" },
 ]
 keywords = [
     "bioinformatics",
@@ -18,9 +21,15 @@ keywords = [
     "haplotype",
     "polyploid",
     "genetics",
+    "paleopolyploid",
+    "subgenome",
+    "expression-bias",
+    "homeolog",
+    "maize",
+    "wheat",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
@@ -29,6 +38,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Typing :: Typed",
 ]
 dependencies = [
     "numpy>=1.24.0",
@@ -40,21 +50,42 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+stats = [
+    "scipy>=1.10.0",
+    "pandas>=2.0.0",
+]
+alignment = [
+    "pysam>=0.21.0",
+]
+all = [
+    "scipy>=1.10.0",
+    "pandas>=2.0.0",
+    "pysam>=0.21.0",
+]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
+    "pytest-timeout>=2.0.0",
     "ruff>=0.1.0",
     "mypy>=1.0.0",
+    "scipy>=1.10.0",
+    "pandas>=2.0.0",
+]
+docs = [
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.0.0",
+    "mkdocstrings[python]>=0.24.0",
 ]
 
 [project.scripts]
 phaser = "phaser.cli.main:app"
 
 [project.urls]
-Homepage = "https://github.com/your-org/phaser"
+Homepage = "https://github.com/aseetharam/phaser"
 Documentation = "https://phaser.readthedocs.io"
-Repository = "https://github.com/your-org/phaser"
-Issues = "https://github.com/your-org/phaser/issues"
+Repository = "https://github.com/aseetharam/phaser"
+Issues = "https://github.com/aseetharam/phaser/issues"
+Changelog = "https://github.com/aseetharam/phaser/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/phaser"]
@@ -69,6 +100,7 @@ addopts = [
 ]
 markers = [
     "slow: marks tests as slow",
+    "integration: marks tests as integration tests",
 ]
 
 [tool.ruff]
