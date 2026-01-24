@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from phaser.core.frequencies import (
-    AlleleFrequencies,
     AlleleFrequency,
     AlleleFrequencyCalculator,
     VariantAlleleFrequencies,

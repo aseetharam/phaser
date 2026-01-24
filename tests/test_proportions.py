@@ -33,10 +33,8 @@ from phaser.proportion.results import (
     WindowProportion,
 )
 from phaser.proportion.windows import (
-    EstimationMethod,
     WindowProportionEstimator,
 )
-
 
 # ============================================================================
 # Test Fixtures

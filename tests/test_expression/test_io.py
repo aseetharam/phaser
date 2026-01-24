@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pytest
-
 from phaser.io.expression import (
+    ExpressionFormat,
     detect_expression_format,
     load_expression_matrix,
     load_salmon_quant,
     parse_sample_metadata,
-    ExpressionFormat,
 )
 
 

@@ -18,7 +18,6 @@ from phaser.expression.models import (
 )
 from phaser.subgenome.models import HomeologPair, HomeologResult, SubgenomeConfig
 
-
 # ============================================================================
 # Sample fixtures
 # ============================================================================

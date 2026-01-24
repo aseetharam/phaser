@@ -2,32 +2,27 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pytest
-
-from phaser.io.expression import (
-    load_expression_matrix,
-    parse_sample_metadata,
-)
-from phaser.expression.homeolog_expression import (
-    HomeologExpressionExtractor,
-    extract_homeolog_expression,
-)
 from phaser.expression.bias import (
     ExpressionBiasCalculator,
     calculate_expression_bias,
     write_expression_bias,
 )
+from phaser.expression.condition_bias import (
+    ConditionBiasAnalyzer,
+)
 from phaser.expression.dominance import (
     SubgenomeDominanceAnalyzer,
     test_subgenome_dominance,
 )
-from phaser.expression.condition_bias import (
-    ConditionBiasAnalyzer,
-    analyze_condition_bias,
+from phaser.expression.homeolog_expression import (
+    HomeologExpressionExtractor,
+    extract_homeolog_expression,
 )
 from phaser.expression.report import generate_expression_report
+from phaser.io.expression import (
+    load_expression_matrix,
+    parse_sample_metadata,
+)
 
 
 class TestExpressionPipeline:
@@ -215,6 +210,7 @@ class TestExpressionCLI:
     ):
         """Test expression-bias CLI command."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()
@@ -239,6 +235,7 @@ class TestExpressionCLI:
     ):
         """Test expression-report CLI command."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 
@@ -60,12 +58,11 @@ class TestFullWorkflow:
         tmp_path,
     ):
         """Test workflow from subgenome assignments to expression analysis."""
-        from phaser.io.synteny import load_reference_assignments
-        from phaser.io.expression import load_expression_matrix, parse_sample_metadata
-        from phaser.expression.homeolog_expression import extract_homeolog_expression
         from phaser.expression.bias import calculate_expression_bias
         from phaser.expression.dominance import test_subgenome_dominance
-        from phaser.subgenome.models import SubgenomeConfig
+        from phaser.expression.homeolog_expression import extract_homeolog_expression
+        from phaser.io.expression import load_expression_matrix, parse_sample_metadata
+        from phaser.io.synteny import load_reference_assignments
 
         # Step 1: Load subgenome assignments
         assignments = load_reference_assignments(maize_subgenomes)
@@ -95,12 +92,12 @@ class TestFullWorkflow:
     def test_core_models_integration(self):
         """Test that core models work together correctly."""
         from phaser.core.models import (
-            Sample,
+            HaplotypeBlock,
             Population,
             PopulationRole,
+            Sample,
             Variant,
             Window,
-            HaplotypeBlock,
         )
 
         # Create samples
@@ -171,12 +168,11 @@ class TestFullWorkflow:
     def test_subgenome_models_integration(self):
         """Test that subgenome models work together correctly."""
         from phaser.subgenome.models import (
-            Subgenome,
-            SubgenomeConfig,
-            SubgenomeAssignment,
-            SubgenomeAssignmentResult,
             HomeologPair,
             HomeologResult,
+            SubgenomeAssignment,
+            SubgenomeAssignmentResult,
+            SubgenomeConfig,
         )
 
         # Create config
@@ -242,14 +238,13 @@ class TestFullWorkflow:
     def test_expression_models_integration(self):
         """Test that expression models work together correctly."""
         import numpy as np
+
         from phaser.expression.models import (
-            ExpressionSample,
-            ExpressionMatrix,
-            HomeologExpression,
-            HomeologExpressionResult,
-            ExpressionBias,
-            ExpressionBiasResult,
             BiasCategory,
+            ExpressionBias,
+            ExpressionMatrix,
+            ExpressionSample,
+            HomeologExpression,
         )
 
         # Create samples
@@ -316,6 +311,7 @@ class TestCLIIntegration:
     def test_cli_help(self):
         """Test main CLI help."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()
@@ -327,6 +323,7 @@ class TestCLIIntegration:
     def test_cli_version(self):
         """Test version command."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()
@@ -338,6 +335,7 @@ class TestCLIIntegration:
     def test_cli_commands_available(self):
         """Test that expected CLI commands are available."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()

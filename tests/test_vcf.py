@@ -361,9 +361,8 @@ class TestVCFEdgeCases:
 
     def test_missing_file(self) -> None:
         """Test error on missing file."""
-        with pytest.raises(FileNotFoundError):
-            with VCFReader("/nonexistent/path.vcf") as reader:
-                list(reader)
+        with pytest.raises(FileNotFoundError), VCFReader("/nonexistent/path.vcf") as reader:
+            list(reader)
 
     @pytest.mark.skip(reason="Requires bgzipped and indexed VCF (tabix)")
     def test_empty_region(self, diploid_vcf_path: Path) -> None:

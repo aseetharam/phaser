@@ -2,14 +2,7 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pytest
-
 from phaser.io.synteny import (
-    SyntenyBlock,
-    SyntenyFormat,
-    detect_synteny_format,
     load_reference_assignments,
     load_synteny,
 )

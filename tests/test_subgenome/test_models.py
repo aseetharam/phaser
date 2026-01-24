@@ -5,15 +5,8 @@ from __future__ import annotations
 import pytest
 
 from phaser.subgenome.models import (
-    GeneSubgenomeCall,
-    HomeologPair,
-    HomeologResult,
     Subgenome,
-    SubgenomeAssignment,
-    SubgenomeAssignmentResult,
     SubgenomeConfig,
-    SubgenomeMarker,
-    SyntenyBlock,
 )
 
 

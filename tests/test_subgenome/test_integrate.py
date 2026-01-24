@@ -8,7 +8,6 @@ from phaser.subgenome.integrate import SubgenomeIntegrator, integrate_assignment
 from phaser.subgenome.models import (
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
-    SubgenomeConfig,
 )
 
 

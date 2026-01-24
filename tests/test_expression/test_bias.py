@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
-from phaser.expression.models import BiasCategory, HomeologExpression
 from phaser.expression.bias import (
     ExpressionBiasCalculator,
     calculate_expression_bias,
 )
+from phaser.expression.models import BiasCategory, HomeologExpression
 
 
 class TestExpressionBiasCalculator:

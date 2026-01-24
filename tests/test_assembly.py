@@ -2,49 +2,40 @@
 
 from __future__ import annotations
 
-import tempfile
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from phaser.assembly.chimera import (
     ChimeraDetector,
-    ChimericRegion,
     ChimeraReport,
+    ChimericRegion,
     detect_chimeras,
 )
 from phaser.assembly.mapping import (
     MarkerHit,
-    MarkerMapper,
     MarkerMappingResult,
     export_marker_hits_tsv,
     load_marker_hits,
 )
 from phaser.assembly.paint import (
-    AssemblyPainting,
     ContigPainter,
     ContigPainting,
     paint_assembly,
 )
 from phaser.assembly.qc import (
-    AssemblyQC,
     generate_assembly_qc_report,
 )
 from phaser.assembly.subgenome import (
     SubgenomeAssigner,
     SubgenomeAssignment,
-    assign_subgenomes,
 )
 from phaser.io.assembly import (
     Assembly,
     Contig,
-    Scaffold,
-    ScaffoldComponent,
     iter_fasta,
     write_fasta,
 )
-
 
 # =============================================================================
 # Fixtures
@@ -563,8 +554,8 @@ class TestAssemblyPaintingPipeline:
     def test_full_pipeline(self, simple_assembly, marker_hits_list, tmp_path):
         """Test complete painting pipeline."""
         from phaser.io.assembly_export import (
-            export_painting_tsv,
             export_painting_bed,
+            export_painting_tsv,
         )
 
         # Paint assembly
@@ -591,8 +582,8 @@ class TestAssemblyPaintingPipeline:
     def test_chimera_to_export(self, simple_assembly, marker_hits_list, tmp_path):
         """Test chimera detection to export pipeline."""
         from phaser.io.assembly_export import (
-            export_chimeras_tsv,
             export_chimeras_bed,
+            export_chimeras_tsv,
         )
 
         report = detect_chimeras(

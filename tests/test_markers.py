@@ -12,9 +12,9 @@ from phaser.core.frequencies import (
     AlleleFrequencyCalculator,
     VariantAlleleFrequencies,
 )
-from phaser.core.models import Population, PopulationRole, Sample, Variant
-from phaser.io.vcf import load_vcf
+from phaser.core.models import Population, PopulationRole, Sample
 from phaser.io.populations import load_populations
+from phaser.io.vcf import load_vcf
 from phaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerFinder,
@@ -26,7 +26,6 @@ from phaser.markers.multifounder import (
     MultiFounderMarkerFinder,
     MultiFounderStrategy,
     find_pairwise_markers,
-    find_unique_markers,
 )
 from phaser.markers.quality import (
     MarkerQualityAssessment,

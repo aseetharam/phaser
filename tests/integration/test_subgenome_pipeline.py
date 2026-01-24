@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-import pytest
-
+from phaser.subgenome.integrate import SubgenomeIntegrator
 from phaser.subgenome.models import (
-    SubgenomeConfig,
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
+    SubgenomeConfig,
 )
 from phaser.subgenome.synteny import SyntenySubgenomeAssigner
-from phaser.subgenome.integrate import SubgenomeIntegrator
 
 
 class TestSubgenomePipeline:
@@ -259,6 +255,7 @@ class TestSubgenomeCLI:
     def test_cli_subgenome_assign_help(self):
         """Test subgenome-assign CLI help."""
         from typer.testing import CliRunner
+
         from phaser.cli.main import app
 
         runner = CliRunner()

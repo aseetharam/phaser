@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from phaser.expression.models import (
     BiasCategory,
-    ExpressionBias,
-    ExpressionBiasResult,
-    ExpressionMatrix,
-    ExpressionSample,
-    HomeologExpression,
-    HomeologExpressionResult,
     DominanceResult,
+    ExpressionBias,
+    ExpressionSample,
 )
 
 

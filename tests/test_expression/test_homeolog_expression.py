@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
 from phaser.expression.homeolog_expression import (
     HomeologExpressionExtractor,
     extract_homeolog_expression,

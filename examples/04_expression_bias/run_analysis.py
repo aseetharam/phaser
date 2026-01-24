@@ -8,11 +8,11 @@ homeolog expression bias and testing subgenome dominance.
 
 from pathlib import Path
 
-from phaser.io.expression import load_expression_matrix, parse_sample_metadata
-from phaser.expression.homeolog_expression import extract_homeolog_expression
 from phaser.expression.bias import calculate_expression_bias
-from phaser.expression.dominance import test_subgenome_dominance
 from phaser.expression.condition_bias import ConditionBiasAnalyzer
+from phaser.expression.dominance import test_subgenome_dominance
+from phaser.expression.homeolog_expression import extract_homeolog_expression
+from phaser.io.expression import load_expression_matrix, parse_sample_metadata
 
 
 def main():
@@ -53,7 +53,7 @@ def main():
 
     # Print summary
     summary = bias_result.summary()
-    print(f"\n  Bias Summary:")
+    print("\n  Bias Summary:")
     print(f"    Total pairs: {summary['n_pairs']}")
     print(f"    Significantly biased: {summary['n_significant']}")
     print(f"    SG1 dominant: {summary['n_sg1_dominant']}")

@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-import tempfile
-from pathlib import Path
-
-import numpy as np
 import pytest
 
 from phaser.assembly.mapping import MarkerHit
 from phaser.assembly.paint import AssemblyPainting, ContigPainting
-from phaser.core.genetic_map import GeneticMap, ChromosomeMap, MapPosition, create_uniform_map
+from phaser.core.genetic_map import ChromosomeMap, GeneticMap, MapPosition
 from phaser.io.agp import AGP, AGPRecord, AGPWriter, compare_agp, export_ordering_tsv
 from phaser.io.assembly import Assembly, Contig
 from phaser.scaffold.contig_markers import (
@@ -23,7 +19,6 @@ from phaser.scaffold.continuity import (
     ContinuityScore,
     HaplotypeContinuityScorer,
     ProblematicJoin,
-    score_ordering,
 )
 from phaser.scaffold.gaps import (
     GapEstimate,
@@ -48,7 +43,6 @@ from phaser.scaffold.validation import (
     ValidationReport,
     validate_ordering,
 )
-
 
 # =============================================================================
 # Fixtures

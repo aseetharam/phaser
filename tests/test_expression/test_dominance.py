@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
-
-from phaser.expression.models import BiasCategory, ExpressionBias, ExpressionBiasResult
 from phaser.expression.dominance import (
     SubgenomeDominanceAnalyzer,
     test_subgenome_dominance,
 )
+from phaser.expression.models import BiasCategory, ExpressionBias, ExpressionBiasResult
 
 
 class TestSubgenomeDominanceAnalyzer:
