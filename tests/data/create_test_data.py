@@ -146,6 +146,20 @@ AAAACCCCGGGGTTTTAAAACCCCGGGGTTTTAAAACCCCGGGGTTTTAAAA
     return content
 
 
+def create_maize_subgenomes():
+    """Create maize subgenome assignments BED file."""
+    # Format: chrom, start, end, subgenome, score, strand
+    # Maize has two subgenomes: maize1 and maize2
+    content = """chr1\t0\t5000000\tmaize1\t1000\t.
+chr1\t5000000\t10000000\tmaize2\t1000\t.
+chr2\t0\t4000000\tmaize2\t1000\t.
+chr2\t4000000\t8000000\tmaize1\t1000\t.
+chr3\t0\t3000000\tmaize1\t1000\t.
+chr3\t3000000\t6000000\tmaize2\t1000\t.
+"""
+    return content
+
+
 def main():
     """Create all test data files."""
     data_dir = Path(__file__).parent
@@ -160,6 +174,7 @@ def main():
         "test_homeologs.tsv": create_test_homeologs(),
         "test_synteny.paf": create_test_synteny(),
         "test_assembly.fa": create_test_assembly(),
+        "maize_subgenomes.bed": create_maize_subgenomes(),
     }
 
     for filename, content in files.items():

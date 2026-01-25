@@ -123,6 +123,7 @@ results/
 !tests/data/
 !tests/data/create_test_data.py
 !tests/data/*.tsv
+!tests/data/*.bed
 !tests/fixtures/
 !tests/fixtures/*.vcf
 !tests/fixtures/*.bed
