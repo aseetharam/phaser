@@ -1,0 +1,11 @@
+gene1_id	gene1_chrom	gene1_subgenome	gene2_id	gene2_chrom	gene2_subgenome	ks	ka	synteny_support	sequence_identity	confidence
+Zm00001d001001	chr1	maize1	Zm00001d001002	chr5	maize2	0.15	0.02	true	0.85	0.95
+Zm00001d001003	chr1	maize1	Zm00001d001004	chr5	maize2	0.12	0.015	true	0.88	0.92
+Zm00001d001005	chr1	maize1	Zm00001d001006	chr5	maize2	0.18	0.025	true	0.82	0.88
+Zm00001d002001	chr2	maize1	Zm00001d002002	chr4	maize2	0.14	0.018	true	0.86	0.91
+Zm00001d002003	chr2	maize1	Zm00001d002004	chr4	maize2	0.16	0.022	true	0.84	0.89
+Zm00001d003001	chr3	maize1	Zm00001d003002	chr6	maize2	0.13	0.016	true	0.87	0.93
+Zm00001d003003	chr3	maize1	Zm00001d003004	chr6	maize2	0.17	0.024	false	0.83	0.85
+Zm00001d004001	chr1	maize1	Zm00001d004002	chr5	maize2	0.19	0.028	true	0.80	0.82
+Zm00001d004003	chr1	maize1	Zm00001d004004	chr5	maize2	0.11	0.012	true	0.89	0.94
+Zm00001d005001	chr2	maize1	Zm00001d005002	chr4	maize2	0.14	0.019	true	0.86	0.90

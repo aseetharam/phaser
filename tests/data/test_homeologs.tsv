@@ -1,0 +1,6 @@
+gene1_id	gene1_chrom	gene1_start	gene1_end	gene2_id	gene2_chrom	gene2_start	gene2_end	subgenome1	subgenome2
+gene_0001	chr1	100000	102000	gene_0002	chr2	150000	152000	maize1	maize2
+gene_0003	chr1	200000	203000	gene_0004	chr2	250000	253000	maize1	maize2
+gene_0005	chr1	300000	304000	gene_0006	chr2	350000	354000	maize1	maize2
+gene_0007	chr1	400000	405000	gene_0008	chr2	450000	455000	maize1	maize2
+gene_0009	chr1	500000	506000	gene_0010	chr2	550000	556000	maize1	maize2

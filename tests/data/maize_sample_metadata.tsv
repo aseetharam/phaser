@@ -1,0 +1,7 @@
+sample_id	condition	tissue	replicate
+control_1	control	leaf	1
+control_2	control	leaf	2
+control_3	control	leaf	3
+drought_1	drought	leaf	1
+drought_2	drought	leaf	2
+drought_3	drought	leaf	3

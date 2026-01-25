@@ -117,3 +117,11 @@ data/
 output/
 results/
 *.log
+
+# Exceptions for test data
+!tests/data/
+!tests/data/create_test_data.py
+!tests/data/*.tsv
+!tests/fixtures/
+!tests/fixtures/*.vcf
+!tests/fixtures/*.bed
