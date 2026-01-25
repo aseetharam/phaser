@@ -114,6 +114,7 @@ Thumbs.db
 *.fasta.fai
 *.fa.fai
 data/
+.logs/
 output/
 results/
 *.log
