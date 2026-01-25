@@ -1,6 +1,6 @@
 # CLI Reference
 
-Phaser provides a command-line interface for all major analyses.
+Haplophaser provides a command-line interface for all major analyses.
 
 ## Global Options
 
@@ -23,7 +23,7 @@ All commands support these global options:
 Find diagnostic markers that distinguish founder populations.
 
 ```bash
-phaser find-markers \
+haplophaser find-markers \
     --vcf <vcf_file> \
     --populations <pop_file> \
     --output-prefix <prefix> \
@@ -55,7 +55,7 @@ phaser find-markers \
 Estimate haplotype proportions in windows.
 
 ```bash
-phaser proportion \
+haplophaser proportion \
     --vcf <vcf_file> \
     --markers <marker_file> \
     --populations <pop_file> \
@@ -84,7 +84,7 @@ phaser proportion \
 Infer haplotype blocks using HMM.
 
 ```bash
-phaser haplotype-blocks \
+haplophaser haplotype-blocks \
     --proportions <proportions_file> \
     --output <output_file> \
     [options]
@@ -105,7 +105,7 @@ phaser haplotype-blocks \
 Paint assembly contigs by haplotype.
 
 ```bash
-phaser assembly-paint \
+haplophaser assembly-paint \
     --assembly <fasta_file> \
     --markers <marker_file> \
     --output-dir <directory> \
@@ -137,7 +137,7 @@ phaser assembly-paint \
 Assign genomic regions to subgenomes.
 
 ```bash
-phaser subgenome-assign \
+haplophaser subgenome-assign \
     --assembly <fasta_file> \
     --reference <ref_fasta> \
     --reference-assignments <bed_file> \
@@ -156,7 +156,7 @@ phaser subgenome-assign \
 Analyze gene fractionation between subgenomes.
 
 ```bash
-phaser subgenome-fractionation \
+haplophaser subgenome-fractionation \
     --genes <gff_file> \
     --assignments <bed_file> \
     --output <output_file> \
@@ -177,7 +177,7 @@ phaser subgenome-fractionation \
 Calculate homeolog expression bias.
 
 ```bash
-phaser expression-bias \
+haplophaser expression-bias \
     <expression_matrix> \
     <homeolog_pairs> \
     --output <output_file> \
@@ -200,7 +200,7 @@ phaser expression-bias \
 Test for subgenome dominance.
 
 ```bash
-phaser expression-dominance \
+haplophaser expression-dominance \
     <bias_results> \
     --output <output_file> \
     [options]
@@ -215,7 +215,7 @@ phaser expression-dominance \
 Compare expression bias between conditions.
 
 ```bash
-phaser expression-condition \
+haplophaser expression-condition \
     <expression_matrix> \
     <homeolog_pairs> \
     <sample_metadata> \
@@ -234,7 +234,7 @@ phaser expression-condition \
 Generate comprehensive expression analysis report.
 
 ```bash
-phaser expression-report \
+haplophaser expression-report \
     <expression_matrix> \
     <homeolog_pairs> \
     --output-dir <directory> \
@@ -255,7 +255,7 @@ phaser expression-report \
 Validate input files.
 
 ```bash
-phaser check-input \
+haplophaser check-input \
     --type <file_type> \
     <input_file>
 ```
@@ -272,7 +272,7 @@ phaser check-input \
 Show version information.
 
 ```bash
-phaser version
+haplophaser version
 ```
 
 ---

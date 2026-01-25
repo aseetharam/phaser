@@ -8,9 +8,9 @@ founder haplotype proportions in derived lines.
 
 from pathlib import Path
 
-from phaser.io.populations import load_populations
-from phaser.markers.diagnostic import DiagnosticMarkerFinder
-from phaser.proportion.window import WindowProportionEstimator
+from haplophaser.io.populations import load_populations
+from haplophaser.markers.diagnostic import DiagnosticMarkerFinder
+from haplophaser.proportion.window import WindowProportionEstimator
 
 
 def main():

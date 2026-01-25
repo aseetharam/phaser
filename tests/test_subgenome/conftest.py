@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phaser.subgenome.models import (
+from haplophaser.subgenome.models import (
     GeneSubgenomeCall,
     HomeologPair,
     HomeologResult,

@@ -1,4 +1,4 @@
-"""Pytest configuration and fixtures for Phaser tests."""
+"""Pytest configuration and fixtures for Haplophaser tests."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.config import PhaserConfig
-from phaser.core.models import (
+from haplophaser.core.config import HaplophaserConfig
+from haplophaser.core.models import (
     HaplotypeBlock,
     Population,
     PopulationRole,
@@ -280,15 +280,15 @@ def haplotype_blocks() -> list[HaplotypeBlock]:
 
 
 @pytest.fixture
-def default_config() -> PhaserConfig:
+def default_config() -> HaplophaserConfig:
     """Create default configuration."""
-    return PhaserConfig()
+    return HaplophaserConfig()
 
 
 @pytest.fixture
-def custom_config() -> PhaserConfig:
+def custom_config() -> HaplophaserConfig:
     """Create custom configuration."""
-    return PhaserConfig(
+    return HaplophaserConfig(
         ploidy=4,
         n_threads=4,
         window={"size": 50_000, "min_variants": 5},
@@ -405,3 +405,56 @@ def maize_sample_metadata(test_data_dir: Path) -> Path:
 def maize_homeologs(test_data_dir: Path) -> Path:
     """Homeolog pairs for maize test genes."""
     return test_data_dir / "maize_homeologs.tsv"
+
+
+# ============================================================================
+# Visualization test fixtures
+# ============================================================================
+
+
+@pytest.fixture
+def test_fai(tmp_path: Path) -> Path:
+    """Create a test FAI file for visualization."""
+    content = """chr1\t10000000\t6\t80\t81
+chr2\t8000000\t10080000\t80\t81
+chr3\t6000000\t18080000\t80\t81
+"""
+    path = tmp_path / "test_genome.fa.fai"
+    path.write_text(content)
+    return path
+
+
+@pytest.fixture
+def test_haplotypes(tmp_path: Path) -> Path:
+    """Create a test haplotype BED file."""
+    content = """#chrom\tstart\tend\tfounder\tscore\tstrand
+chr1\t0\t2000000\tB73\t950\t.
+chr1\t2000000\t5000000\tMo17\t880\t.
+chr1\t5000000\t7000000\tB73\t920\t.
+chr1\t7000000\t10000000\tW22\t850\t.
+chr2\t0\t4000000\tB73\t900\t.
+chr2\t4000000\t8000000\tMo17\t870\t.
+"""
+    path = tmp_path / "haplotypes.bed"
+    path.write_text(content)
+    return path
+
+
+@pytest.fixture
+def test_expression_bias(tmp_path: Path) -> Path:
+    """Create a test expression bias results file."""
+    import numpy as np
+
+    np.random.seed(42)
+    n_pairs = 50
+    log2ratios = np.random.normal(0, 0.5, n_pairs)
+    fdrs = np.random.uniform(0, 0.2, n_pairs)
+    mean_expr = np.random.uniform(1, 5, n_pairs)
+
+    content = "gene1\tgene2\tmean_log2ratio\tfdr\tmean_expression\n"
+    for i in range(n_pairs):
+        content += f"gene_{i}_a\tgene_{i}_b\t{log2ratios[i]:.4f}\t{fdrs[i]:.4f}\t{mean_expr[i]:.4f}\n"
+
+    path = tmp_path / "expression_bias.tsv"
+    path.write_text(content)
+    return path

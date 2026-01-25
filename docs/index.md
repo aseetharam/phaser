@@ -1,8 +1,8 @@
-# Phaser
+# Haplophaser
 
 **P**olyploid **H**aplotype **A**nalysis for **S**equenced **E**ukaryotic **R**eferences
 
-Phaser is a comprehensive toolkit for haplotype analysis in complex genomes, with full support for polyploids.
+Haplophaser is a comprehensive toolkit for haplotype analysis in complex genomes, with full support for polyploids.
 
 ## Features
 
@@ -28,20 +28,20 @@ Quantify homeolog expression bias and test for subgenome dominance in RNA-seq da
 
 ```bash
 # Find diagnostic markers between founders
-phaser find-markers \
+haplophaser find-markers \
     --vcf founders.vcf.gz \
     --populations founders.tsv \
     --output markers.tsv
 
 # Estimate haplotype proportions in derived lines
-phaser proportion \
+haplophaser proportion \
     --vcf derived.vcf.gz \
     --markers markers.tsv \
     --populations samples.tsv \
     --output-prefix results/proportions
 
 # Analyze expression bias between homeologs
-phaser expression-bias \
+haplophaser expression-bias \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     --output expression_bias.tsv
@@ -50,7 +50,7 @@ phaser expression-bias \
 ## Installation
 
 ```bash
-pip install phaser
+pip install haplophaser
 
 # Or with conda (coming soon)
 conda install -c bioconda phaser
@@ -69,7 +69,7 @@ See the [Installation Guide](installation.md) for detailed instructions.
 
 ## Supported Species
 
-Phaser includes built-in configurations for:
+Haplophaser includes built-in configurations for:
 
 - **Maize** (*Zea mays*) - Paleotetraploid with maize1/maize2 subgenomes
 - **Wheat** (*Triticum aestivum*) - Hexaploid with A/B/D subgenomes
@@ -79,19 +79,19 @@ Custom configurations can be created for any polyploid species.
 
 ## Citation
 
-If you use Phaser in your research, please cite:
+If you use Haplophaser in your research, please cite:
 
-> Seetharam AS, et al. (2025). Phaser: A comprehensive toolkit for haplotype analysis in polyploid genomes. *In preparation*.
+> Seetharam AS, et al. (2025). Haplophaser: A comprehensive toolkit for haplotype analysis in polyploid genomes. *In preparation*.
 
 ## License
 
-Phaser is released under the MIT License. See [LICENSE](https://github.com/aseetharam/phaser/blob/main/LICENSE) for details.
+Haplophaser is released under the MIT License. See [LICENSE](https://github.com/aseetharam/haplophaser/blob/main/LICENSE) for details.
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](https://github.com/aseetharam/phaser/blob/main/CONTRIBUTING.md) for details.
+We welcome contributions! Please see our [Contributing Guide](https://github.com/aseetharam/haplophaser/blob/main/CONTRIBUTING.md) for details.
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/aseetharam/phaser/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/aseetharam/phaser/discussions)
+- **Issues**: [GitHub Issues](https://github.com/aseetharam/haplophaser/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/aseetharam/haplophaser/discussions)

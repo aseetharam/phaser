@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from phaser.io.synteny import (
+from haplophaser.io.synteny import (
     load_reference_assignments,
     load_synteny,
 )
-from phaser.subgenome.models import SubgenomeConfig
-from phaser.subgenome.synteny import SyntenySubgenomeAssigner, assign_by_synteny
+from haplophaser.subgenome.models import SubgenomeConfig
+from haplophaser.subgenome.synteny import SyntenySubgenomeAssigner, assign_by_synteny
 
 
 class TestSyntenyParsing:

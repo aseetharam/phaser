@@ -20,13 +20,13 @@
 ### From PyPI (Recommended)
 
 ```bash
-pip install phaser
+pip install haplophaser
 ```
 
 ### From Source
 
 ```bash
-git clone https://github.com/aseetharam/phaser.git
+git clone https://github.com/aseetharam/haplophaser.git
 cd phaser
 pip install -e .
 ```
@@ -36,7 +36,7 @@ pip install -e .
 For development with testing and linting tools:
 
 ```bash
-git clone https://github.com/aseetharam/phaser.git
+git clone https://github.com/aseetharam/haplophaser.git
 cd phaser
 pip install -e ".[dev]"
 ```
@@ -53,13 +53,13 @@ After installation, verify that phaser is working:
 
 ```bash
 # Check version
-phaser --version
+haplophaser --version
 
 # Show help
-phaser --help
+haplophaser --help
 
 # Run a quick test
-phaser check-input --help
+haplophaser check-input --help
 ```
 
 ## External Tools
@@ -118,5 +118,5 @@ Or use a virtual environment:
 ```bash
 python -m venv phaser_env
 source phaser_env/bin/activate
-pip install phaser
+pip install haplophaser
 ```

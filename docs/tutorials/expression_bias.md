@@ -4,11 +4,11 @@ This tutorial walks through analyzing homeolog expression bias in a paleopolyplo
 
 ## Overview
 
-In paleopolyploid genomes like maize, most genes have a homeologous partner from the ancient whole-genome duplication (WGD). These homeolog pairs often show biased expression, where one copy is expressed more highly than the other. Phaser quantifies this bias and tests for genome-wide subgenome dominance.
+In paleopolyploid genomes like maize, most genes have a homeologous partner from the ancient whole-genome duplication (WGD). These homeolog pairs often show biased expression, where one copy is expressed more highly than the other. Haplophaser quantifies this bias and tests for genome-wide subgenome dominance.
 
 ## Prerequisites
 
-- Phaser installed
+- Haplophaser installed
 - Expression matrix (TPM or counts)
 - Homeolog pairs file
 - Sample metadata (optional but recommended)
@@ -51,7 +51,7 @@ drought_2    drought    leaf    2
 ### Using Python API
 
 ```python
-from phaser.io.expression import load_expression_matrix, parse_sample_metadata
+from haplophaser.io.expression import load_expression_matrix, parse_sample_metadata
 
 # Load metadata
 metadata = parse_sample_metadata("sample_metadata.tsv")
@@ -68,7 +68,7 @@ print(f"Conditions: {expr_matrix.conditions()}")
 
 ### Supported Input Formats
 
-Phaser supports multiple expression data formats:
+Haplophaser supports multiple expression data formats:
 
 - **TPM/FPKM matrices** - Tab-separated files
 - **Salmon** - `quant.sf` files
@@ -78,7 +78,7 @@ Phaser supports multiple expression data formats:
 ## Step 2: Extract Homeolog Expression
 
 ```python
-from phaser.expression.homeolog_expression import extract_homeolog_expression
+from haplophaser.expression.homeolog_expression import extract_homeolog_expression
 
 homeolog_expr = extract_homeolog_expression(
     expr_matrix,
@@ -97,7 +97,7 @@ Each homeolog pair contains:
 ## Step 3: Calculate Expression Bias
 
 ```python
-from phaser.expression.bias import calculate_expression_bias
+from haplophaser.expression.bias import calculate_expression_bias
 
 bias_result = calculate_expression_bias(
     homeolog_expr,
@@ -132,7 +132,7 @@ Pairs are classified into categories:
 Test whether one subgenome has more highly expressed copies genome-wide:
 
 ```python
-from phaser.expression.dominance import test_subgenome_dominance
+from haplophaser.expression.dominance import test_subgenome_dominance
 
 dominance = test_subgenome_dominance(bias_result, min_significant=10)
 
@@ -147,7 +147,7 @@ if dominance.dominant_subgenome:
 Compare bias between experimental conditions:
 
 ```python
-from phaser.expression.condition_bias import ConditionBiasAnalyzer
+from haplophaser.expression.condition_bias import ConditionBiasAnalyzer
 
 analyzer = ConditionBiasAnalyzer()
 
@@ -168,7 +168,7 @@ This identifies homeologs where bias shifts between conditions (e.g., balanced i
 ## Step 6: Generate Reports
 
 ```python
-from phaser.expression.report import generate_expression_report
+from haplophaser.expression.report import generate_expression_report
 
 report = generate_expression_report(
     homeolog_expr=homeolog_expr,
@@ -189,20 +189,20 @@ All steps can be run from the command line:
 
 ```bash
 # Full analysis with report
-phaser expression-report \
+haplophaser expression-report \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     --metadata sample_metadata.tsv \
     --output-dir expression_results
 
 # Just bias calculation
-phaser expression-bias \
+haplophaser expression-bias \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     --output bias_results.tsv
 
 # Condition comparison
-phaser expression-condition \
+haplophaser expression-condition \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     sample_metadata.tsv \
@@ -242,7 +242,7 @@ phaser expression-condition \
 Export data for visualization tools:
 
 ```python
-from phaser.expression.viz import ExpressionVizPrep
+from haplophaser.expression.viz import ExpressionVizPrep
 
 viz = ExpressionVizPrep()
 
@@ -253,7 +253,7 @@ ma_data = viz.bias_ma_plot(bias_result)
 bar_data = viz.bias_category_bar(bias_result)
 
 # For chromoplot integration
-from phaser.expression.viz import prepare_chromoplot_data
+from haplophaser.expression.viz import prepare_chromoplot_data
 
 chromoplot_data = prepare_chromoplot_data(
     bias_result,

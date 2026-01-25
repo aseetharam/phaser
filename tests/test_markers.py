@@ -6,28 +6,28 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.frequencies import (
+from haplophaser.core.frequencies import (
     AlleleFrequencies,
     AlleleFrequency,
     AlleleFrequencyCalculator,
     VariantAlleleFrequencies,
 )
-from phaser.core.models import Population, PopulationRole, Sample
-from phaser.io.populations import load_populations
-from phaser.io.vcf import load_vcf
-from phaser.markers.diagnostic import (
+from haplophaser.core.models import Population, PopulationRole, Sample
+from haplophaser.io.populations import load_populations
+from haplophaser.io.vcf import load_vcf
+from haplophaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerFinder,
     DiagnosticMarkerSet,
     MarkerClassification,
     find_diagnostic_markers,
 )
-from phaser.markers.multifounder import (
+from haplophaser.markers.multifounder import (
     MultiFounderMarkerFinder,
     MultiFounderStrategy,
     find_pairwise_markers,
 )
-from phaser.markers.quality import (
+from haplophaser.markers.quality import (
     MarkerQualityAssessment,
     assess_marker_quality,
 )

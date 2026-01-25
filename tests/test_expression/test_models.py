@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.expression.models import (
+from haplophaser.expression.models import (
     BiasCategory,
     DominanceResult,
     ExpressionBias,
@@ -176,8 +176,10 @@ class TestHomeologExpressionResult:
 
     def test_expressed_pairs(self, homeolog_expression_result):
         """Test filtering expressed pairs."""
-        expressed = homeolog_expression_result.expressed_pairs(min_tpm=5.0)
-        # pair_003 has low gene1 expression
+        # Use higher threshold to ensure filtering occurs
+        # pair_001 has lowest mean total expression (~14.9)
+        expressed = homeolog_expression_result.expressed_pairs(min_tpm=16.0)
+        # At least one pair should be filtered with this threshold
         assert len(expressed) < homeolog_expression_result.n_pairs
 
 

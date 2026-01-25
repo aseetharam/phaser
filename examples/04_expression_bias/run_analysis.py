@@ -8,11 +8,11 @@ homeolog expression bias and testing subgenome dominance.
 
 from pathlib import Path
 
-from phaser.expression.bias import calculate_expression_bias
-from phaser.expression.condition_bias import ConditionBiasAnalyzer
-from phaser.expression.dominance import test_subgenome_dominance
-from phaser.expression.homeolog_expression import extract_homeolog_expression
-from phaser.io.expression import load_expression_matrix, parse_sample_metadata
+from haplophaser.expression.bias import calculate_expression_bias
+from haplophaser.expression.condition_bias import ConditionBiasAnalyzer
+from haplophaser.expression.dominance import test_subgenome_dominance
+from haplophaser.expression.homeolog_expression import extract_homeolog_expression
+from haplophaser.io.expression import load_expression_matrix, parse_sample_metadata
 
 
 def main():

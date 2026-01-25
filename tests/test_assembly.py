@@ -6,31 +6,31 @@ from pathlib import Path
 
 import pytest
 
-from phaser.assembly.chimera import (
+from haplophaser.assembly.chimera import (
     ChimeraDetector,
     ChimeraReport,
     ChimericRegion,
     detect_chimeras,
 )
-from phaser.assembly.mapping import (
+from haplophaser.assembly.mapping import (
     MarkerHit,
     MarkerMappingResult,
     export_marker_hits_tsv,
     load_marker_hits,
 )
-from phaser.assembly.paint import (
+from haplophaser.assembly.paint import (
     ContigPainter,
     ContigPainting,
     paint_assembly,
 )
-from phaser.assembly.qc import (
+from haplophaser.assembly.qc import (
     generate_assembly_qc_report,
 )
-from phaser.assembly.subgenome import (
+from haplophaser.assembly.subgenome import (
     SubgenomeAssigner,
     SubgenomeAssignment,
 )
-from phaser.io.assembly import (
+from haplophaser.io.assembly import (
     Assembly,
     Contig,
     iter_fasta,
@@ -553,7 +553,7 @@ class TestAssemblyPaintingPipeline:
 
     def test_full_pipeline(self, simple_assembly, marker_hits_list, tmp_path):
         """Test complete painting pipeline."""
-        from phaser.io.assembly_export import (
+        from haplophaser.io.assembly_export import (
             export_painting_bed,
             export_painting_tsv,
         )
@@ -581,7 +581,7 @@ class TestAssemblyPaintingPipeline:
 
     def test_chimera_to_export(self, simple_assembly, marker_hits_list, tmp_path):
         """Test chimera detection to export pipeline."""
-        from phaser.io.assembly_export import (
+        from haplophaser.io.assembly_export import (
             export_chimeras_bed,
             export_chimeras_tsv,
         )

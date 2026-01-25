@@ -4,7 +4,7 @@ This guide walks through basic phaser analyses using example data.
 
 ## Prerequisites
 
-- Phaser installed (`pip install phaser`)
+- Haplophaser installed (`pip install haplophaser`)
 - VCF file with samples
 - Population assignment file
 
@@ -28,7 +28,7 @@ For NAM-style data, each founder is its own population.
 ### Step 2: Find Diagnostic Markers
 
 ```bash
-phaser find-markers \
+haplophaser find-markers \
     --vcf your_data.vcf.gz \
     --populations populations.tsv \
     --min-freq-diff 0.7 \
@@ -40,7 +40,7 @@ This identifies variants that distinguish founders.
 ### Step 3: Estimate Proportions
 
 ```bash
-phaser proportion \
+haplophaser proportion \
     --vcf your_data.vcf.gz \
     --markers diagnostic_markers.tsv \
     --populations populations.tsv \
@@ -59,7 +59,7 @@ Outputs:
 Using synteny with a reference genome that has known subgenome assignments:
 
 ```bash
-phaser subgenome-assign \
+haplophaser subgenome-assign \
     --assembly query.fasta \
     --reference reference.fasta \
     --reference-assignments known_subgenomes.bed \
@@ -70,7 +70,7 @@ phaser subgenome-assign \
 ### Step 2: Analyze Fractionation
 
 ```bash
-phaser subgenome-fractionation \
+haplophaser subgenome-fractionation \
     --genes genes.gff3 \
     --assignments subgenome_results/subgenome.bed \
     --species maize \
@@ -89,7 +89,7 @@ You need:
 ### Step 2: Calculate Expression Bias
 
 ```bash
-phaser expression-bias \
+haplophaser expression-bias \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     --output expression_bias.tsv \
@@ -99,7 +99,7 @@ phaser expression-bias \
 ### Step 3: Test Subgenome Dominance
 
 ```bash
-phaser expression-dominance \
+haplophaser expression-dominance \
     expression_bias.tsv \
     --output dominance_result.txt
 ```
@@ -107,7 +107,7 @@ phaser expression-dominance \
 ### Step 4: Generate Full Report
 
 ```bash
-phaser expression-report \
+haplophaser expression-report \
     expression_matrix.tsv \
     homeolog_pairs.tsv \
     --metadata sample_metadata.tsv \
@@ -117,9 +117,9 @@ phaser expression-report \
 ## Python API Quick Start
 
 ```python
-from phaser.io.populations import load_populations
-from phaser.io.vcf import load_vcf
-from phaser.markers.diagnostic import DiagnosticMarkerFinder
+from haplophaser.io.populations import load_populations
+from haplophaser.io.vcf import load_vcf
+from haplophaser.markers.diagnostic import DiagnosticMarkerFinder
 
 # Load populations
 populations = load_populations("populations.tsv")

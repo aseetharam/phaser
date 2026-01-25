@@ -7,12 +7,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phaser.proportion.blocks import (
+from haplophaser.proportion.blocks import (
     BlockResults,
     HaplotypeBlock,
     SampleBlocks,
 )
-from phaser.proportion.results import (
+from haplophaser.proportion.results import (
     ProportionResults,
     SampleProportions,
     WindowProportion,
@@ -191,7 +191,7 @@ class TestGenomeSummary:
 
     def test_by_sample(self, sample_proportions: ProportionResults) -> None:
         """Test per-sample summary."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions)
         sample_summary = summary.by_sample("Sample1")
@@ -202,7 +202,7 @@ class TestGenomeSummary:
 
     def test_by_population(self, sample_proportions: ProportionResults) -> None:
         """Test population summary."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions)
         pop_summary = summary.by_population("test")
@@ -213,7 +213,7 @@ class TestGenomeSummary:
 
     def test_all_samples(self, sample_proportions: ProportionResults) -> None:
         """Test getting all sample summaries."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions)
         all_summaries = summary.all_samples()
@@ -222,7 +222,7 @@ class TestGenomeSummary:
 
     def test_summary_table(self, sample_proportions: ProportionResults) -> None:
         """Test summary table generation."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions)
         table = summary.summary_table()
@@ -232,7 +232,7 @@ class TestGenomeSummary:
 
     def test_founder_proportion_matrix(self, sample_proportions: ProportionResults) -> None:
         """Test proportion matrix generation."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions)
         samples, founders, matrix = summary.founder_proportion_matrix()
@@ -247,7 +247,7 @@ class TestGenomeSummary:
         sample_blocks: BlockResults,
     ) -> None:
         """Test summary with block data."""
-        from phaser.analysis.summary import GenomeSummary
+        from haplophaser.analysis.summary import GenomeSummary
 
         summary = GenomeSummary(sample_proportions, blocks=sample_blocks)
         sample_summary = summary.by_sample("Sample1")
@@ -267,7 +267,7 @@ class TestSampleComparison:
         self, sample_proportions: ProportionResults
     ) -> None:
         """Test correlation-based similarity."""
-        from phaser.analysis.comparison import SampleComparison
+        from haplophaser.analysis.comparison import SampleComparison
 
         comparison = SampleComparison(sample_proportions)
         similarity = comparison.pairwise_similarity("correlation")
@@ -280,7 +280,7 @@ class TestSampleComparison:
         self, sample_proportions: ProportionResults
     ) -> None:
         """Test cosine similarity."""
-        from phaser.analysis.comparison import SampleComparison
+        from haplophaser.analysis.comparison import SampleComparison
 
         comparison = SampleComparison(sample_proportions)
         similarity = comparison.pairwise_similarity("cosine")
@@ -294,7 +294,7 @@ class TestSampleComparison:
         """Test sample clustering (requires scipy)."""
         pytest.importorskip("scipy")
 
-        from phaser.analysis.comparison import SampleComparison
+        from haplophaser.analysis.comparison import SampleComparison
 
         comparison = SampleComparison(sample_proportions)
         clusters = comparison.cluster(n_clusters=2)
@@ -306,7 +306,7 @@ class TestSampleComparison:
         self, sample_proportions: ProportionResults
     ) -> None:
         """Test finding most similar samples."""
-        from phaser.analysis.comparison import SampleComparison
+        from haplophaser.analysis.comparison import SampleComparison
 
         comparison = SampleComparison(sample_proportions)
         similar = comparison.most_similar_samples("Sample1", n=2)
@@ -318,7 +318,7 @@ class TestSampleComparison:
 
     def test_distance_matrix(self, sample_proportions: ProportionResults) -> None:
         """Test distance matrix generation."""
-        from phaser.analysis.comparison import SampleComparison
+        from haplophaser.analysis.comparison import SampleComparison
 
         comparison = SampleComparison(sample_proportions)
         names, distance = comparison.distance_matrix()
@@ -339,7 +339,7 @@ class TestAncestryPainter:
 
     def test_paint_basic(self, sample_proportions: ProportionResults) -> None:
         """Test basic painting."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -350,7 +350,7 @@ class TestAncestryPainter:
 
     def test_paint_resolution(self, sample_proportions: ProportionResults) -> None:
         """Test painting at different resolutions."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         # Fine resolution
         painter_fine = AncestryPainter(resolution=1000)
@@ -364,7 +364,7 @@ class TestAncestryPainter:
 
     def test_painting_matrix(self, sample_proportions: ProportionResults) -> None:
         """Test painting matrix output."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -374,7 +374,7 @@ class TestAncestryPainter:
 
     def test_sample_painting(self, sample_proportions: ProportionResults) -> None:
         """Test getting individual sample painting."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -384,7 +384,7 @@ class TestAncestryPainter:
 
     def test_chromosomes(self, sample_proportions: ProportionResults) -> None:
         """Test chromosome handling."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -395,7 +395,7 @@ class TestAncestryPainter:
 
     def test_long_format(self, sample_proportions: ProportionResults) -> None:
         """Test long format conversion."""
-        from phaser.analysis.painting import AncestryPainter
+        from haplophaser.analysis.painting import AncestryPainter
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -414,7 +414,7 @@ class TestProportionQC:
 
     def test_basic_qc(self, sample_proportions: ProportionResults) -> None:
         """Test basic QC report generation."""
-        from phaser.analysis.qc import ProportionQC
+        from haplophaser.analysis.qc import ProportionQC
 
         qc = ProportionQC(proportions=sample_proportions)
         report = qc.generate_report()
@@ -424,7 +424,7 @@ class TestProportionQC:
 
     def test_sample_qc(self, sample_proportions: ProportionResults) -> None:
         """Test per-sample QC."""
-        from phaser.analysis.qc import ProportionQC
+        from haplophaser.analysis.qc import ProportionQC
 
         qc = ProportionQC(proportions=sample_proportions)
         report = qc.generate_report()
@@ -435,7 +435,7 @@ class TestProportionQC:
 
     def test_qc_thresholds(self, sample_proportions: ProportionResults) -> None:
         """Test QC with custom thresholds."""
-        from phaser.analysis.qc import ProportionQC
+        from haplophaser.analysis.qc import ProportionQC
 
         qc = ProportionQC(proportions=sample_proportions)
         # Set strict thresholds via attributes
@@ -448,7 +448,7 @@ class TestProportionQC:
 
     def test_qc_warnings(self, sample_proportions: ProportionResults) -> None:
         """Test QC warning collection."""
-        from phaser.analysis.qc import ProportionQC
+        from haplophaser.analysis.qc import ProportionQC
 
         qc = ProportionQC(proportions=sample_proportions)
         report = qc.generate_report()
@@ -458,7 +458,7 @@ class TestProportionQC:
 
     def test_qc_to_dict(self, sample_proportions: ProportionResults) -> None:
         """Test QC report serialization."""
-        from phaser.analysis.qc import ProportionQC
+        from haplophaser.analysis.qc import ProportionQC
 
         qc = ProportionQC(proportions=sample_proportions)
         report = qc.generate_report()
@@ -479,7 +479,7 @@ class TestResultsIntegrator:
     @pytest.fixture
     def hmm_results(self):
         """Create mock HMM results."""
-        from phaser.proportion.hmm import HMMResult, HMMResults
+        from haplophaser.proportion.hmm import HMMResult, HMMResults
 
         results = HMMResults(
             founders=["A", "B"],
@@ -508,7 +508,7 @@ class TestResultsIntegrator:
         self, sample_proportions: ProportionResults, hmm_results
     ) -> None:
         """Test HMM primary integration strategy."""
-        from phaser.proportion.integrate import ResultsIntegrator
+        from haplophaser.proportion.integrate import ResultsIntegrator
 
         integrator = ResultsIntegrator(strategy="hmm_primary")
         integrated = integrator.integrate(sample_proportions, hmm_results)
@@ -519,7 +519,7 @@ class TestResultsIntegrator:
         self, sample_proportions: ProportionResults, hmm_results
     ) -> None:
         """Test weighted integration strategy."""
-        from phaser.proportion.integrate import ResultsIntegrator
+        from haplophaser.proportion.integrate import ResultsIntegrator
 
         integrator = ResultsIntegrator(strategy="weighted", hmm_weight=0.7)
         integrated = integrator.integrate(sample_proportions, hmm_results)
@@ -539,8 +539,8 @@ class TestAnalysisExports:
         self, sample_proportions: ProportionResults, tmp_path: Path
     ) -> None:
         """Test sample summary export."""
-        from phaser.analysis.summary import GenomeSummary
-        from phaser.io.exports import export_sample_summary
+        from haplophaser.analysis.summary import GenomeSummary
+        from haplophaser.io.exports import export_sample_summary
 
         summary = GenomeSummary(sample_proportions)
         path = tmp_path / "summary.tsv"
@@ -554,8 +554,8 @@ class TestAnalysisExports:
         self, sample_proportions: ProportionResults, tmp_path: Path
     ) -> None:
         """Test similarity matrix export."""
-        from phaser.analysis.comparison import SampleComparison
-        from phaser.io.exports import export_similarity_matrix
+        from haplophaser.analysis.comparison import SampleComparison
+        from haplophaser.io.exports import export_similarity_matrix
 
         comparison = SampleComparison(sample_proportions)
         path = tmp_path / "similarity.tsv"
@@ -569,8 +569,8 @@ class TestAnalysisExports:
         self, sample_proportions: ProportionResults, tmp_path: Path
     ) -> None:
         """Test painting TSV export."""
-        from phaser.analysis.painting import AncestryPainter
-        from phaser.io.exports import export_painting_matrix
+        from haplophaser.analysis.painting import AncestryPainter
+        from haplophaser.io.exports import export_painting_matrix
 
         painter = AncestryPainter(resolution=5000)
         painting = painter.paint(sample_proportions)
@@ -583,8 +583,8 @@ class TestAnalysisExports:
         self, sample_proportions: ProportionResults, tmp_path: Path
     ) -> None:
         """Test QC report export."""
-        from phaser.analysis.qc import ProportionQC
-        from phaser.io.exports import export_qc_report
+        from haplophaser.analysis.qc import ProportionQC
+        from haplophaser.io.exports import export_qc_report
 
         qc = ProportionQC(proportions=sample_proportions)
         report = qc.generate_report()

@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "phaser"
-version = "0.1.0"
+name = "haplophaser"
+version = "0.1.1"
 description = "Polyploid Haplotype Analysis for Sequenced Eukaryotic References - A comprehensive toolkit for haplotype analysis in complex genomes"
 readme = "README.md"
 license = "MIT"
@@ -47,6 +47,7 @@ dependencies = [
     "pyyaml>=6.0",
     "typer>=0.9.0",
     "rich>=13.0.0",
+    "chromoplot>=0.1.0",
 ]
 
 [project.optional-dependencies]
@@ -57,10 +58,14 @@ stats = [
 alignment = [
     "pysam>=0.21.0",
 ]
+viz = [
+    "matplotlib>=3.7.0",
+]
 all = [
     "scipy>=1.10.0",
     "pandas>=2.0.0",
     "pysam>=0.21.0",
+    "matplotlib>=3.7.0",
 ]
 dev = [
     "pytest>=7.0.0",
@@ -78,17 +83,17 @@ docs = [
 ]
 
 [project.scripts]
-phaser = "phaser.cli.main:app"
+haplophaser = "haplophaser.cli.main:app"
 
 [project.urls]
-Homepage = "https://github.com/aseetharam/phaser"
-Documentation = "https://phaser.readthedocs.io"
-Repository = "https://github.com/aseetharam/phaser"
-Issues = "https://github.com/aseetharam/phaser/issues"
-Changelog = "https://github.com/aseetharam/phaser/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/aseetharam/haplophaser"
+Documentation = "https://github.com/aseetharam/haplophaser#readme"
+Repository = "https://github.com/aseetharam/haplophaser"
+Issues = "https://github.com/aseetharam/haplophaser/issues"
+Changelog = "https://github.com/aseetharam/haplophaser/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/phaser"]
+packages = ["src/haplophaser"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -126,7 +131,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["phaser"]
+known-first-party = ["haplophaser"]
 
 [tool.mypy]
 python_version = "3.10"

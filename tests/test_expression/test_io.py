@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from phaser.io.expression import (
+from haplophaser.io.expression import (
     ExpressionFormat,
     detect_expression_format,
     load_expression_matrix,

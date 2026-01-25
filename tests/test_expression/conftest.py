@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from phaser.expression.models import (
+from haplophaser.expression.models import (
     BiasCategory,
     ExpressionBias,
     ExpressionBiasResult,
@@ -16,7 +16,7 @@ from phaser.expression.models import (
     HomeologExpression,
     HomeologExpressionResult,
 )
-from phaser.subgenome.models import HomeologPair, HomeologResult, SubgenomeConfig
+from haplophaser.subgenome.models import HomeologPair, HomeologResult, SubgenomeConfig
 
 # ============================================================================
 # Sample fixtures

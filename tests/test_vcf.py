@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.filters import (
+from haplophaser.core.filters import (
     BiallelicFilter,
     FilterChain,
     MAFFilter,
@@ -14,7 +14,7 @@ from phaser.core.filters import (
     MinQualityFilter,
     PassFilter,
 )
-from phaser.io.vcf import (
+from haplophaser.io.vcf import (
     MultiallelicMode,
     Region,
     VCFReader,

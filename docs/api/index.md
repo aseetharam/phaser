@@ -1,6 +1,6 @@
 # API Reference
 
-This section documents the Python API for Phaser.
+This section documents the Python API for Haplophaser.
 
 ## Package Structure
 
@@ -37,14 +37,14 @@ phaser/
 
 ## Core Modules
 
-### phaser.io
+### haplophaser.io
 
 Input/output utilities for various file formats.
 
-#### phaser.io.vcf
+#### haplophaser.io.vcf
 
 ```python
-from phaser.io.vcf import load_vcf, VCFReader
+from haplophaser.io.vcf import load_vcf, VCFReader
 
 # Load variants from VCF
 variants = load_vcf("data.vcf.gz", region="chr1:1-1000000")
@@ -59,10 +59,10 @@ with VCFReader("data.vcf.gz") as reader:
 - `load_vcf(path, region=None, samples=None)` - Load VCF file
 - `VCFReader` - Streaming VCF reader class
 
-#### phaser.io.populations
+#### haplophaser.io.populations
 
 ```python
-from phaser.io.populations import load_populations, PopulationInfo
+from haplophaser.io.populations import load_populations, PopulationInfo
 
 # Load population assignments
 populations = load_populations("populations.tsv")
@@ -76,10 +76,10 @@ derived = populations.get_derived()
 - `load_populations(path)` - Load population file
 - `PopulationInfo` - Population information container
 
-#### phaser.io.expression
+#### haplophaser.io.expression
 
 ```python
-from phaser.io.expression import (
+from haplophaser.io.expression import (
     load_expression_matrix,
     parse_sample_metadata,
     load_salmon_quant,
@@ -106,14 +106,14 @@ expr = load_kallisto_abundance("abundance.tsv")
 
 ---
 
-### phaser.markers
+### haplophaser.markers
 
 Diagnostic marker discovery and filtering.
 
-#### phaser.markers.diagnostic
+#### haplophaser.markers.diagnostic
 
 ```python
-from phaser.markers.diagnostic import DiagnosticMarkerFinder
+from haplophaser.markers.diagnostic import DiagnosticMarkerFinder
 
 finder = DiagnosticMarkerFinder(
     min_freq_diff=0.7,
@@ -136,14 +136,14 @@ print(f"Found {len(markers)} diagnostic markers")
 
 ---
 
-### phaser.proportion
+### haplophaser.proportion
 
 Haplotype proportion estimation.
 
-#### phaser.proportion.window
+#### haplophaser.proportion.window
 
 ```python
-from phaser.proportion.window import WindowProportionEstimator
+from haplophaser.proportion.window import WindowProportionEstimator
 
 estimator = WindowProportionEstimator(
     window_size=1_000_000,
@@ -164,10 +164,10 @@ for window in results.windows:
     print(f"  Proportions: {window.proportions}")
 ```
 
-#### phaser.proportion.hmm
+#### haplophaser.proportion.hmm
 
 ```python
-from phaser.proportion.hmm import HaplotypeHMM
+from haplophaser.proportion.hmm import HaplotypeHMM
 
 hmm = HaplotypeHMM(
     n_states=3,  # Number of founder haplotypes
@@ -184,14 +184,14 @@ for block in blocks:
 
 ---
 
-### phaser.expression
+### haplophaser.expression
 
 Expression analysis modules.
 
-#### phaser.expression.homeolog_expression
+#### haplophaser.expression.homeolog_expression
 
 ```python
-from phaser.expression.homeolog_expression import (
+from haplophaser.expression.homeolog_expression import (
     extract_homeolog_expression,
     HomeologExpression,
 )
@@ -206,10 +206,10 @@ homeolog_expr = extract_homeolog_expression(
 print(f"Extracted {homeolog_expr.n_pairs} pairs")
 ```
 
-#### phaser.expression.bias
+#### haplophaser.expression.bias
 
 ```python
-from phaser.expression.bias import (
+from haplophaser.expression.bias import (
     calculate_expression_bias,
     BiasResult,
     BiasCategory,
@@ -239,10 +239,10 @@ for pair in bias_result.pairs:
 - `BiasResult` - Container for bias analysis results
 - `BiasCategory` - Enum of bias categories
 
-#### phaser.expression.dominance
+#### haplophaser.expression.dominance
 
 ```python
-from phaser.expression.dominance import (
+from haplophaser.expression.dominance import (
     test_subgenome_dominance,
     DominanceResult,
 )
@@ -259,10 +259,10 @@ if dominance.is_significant:
     print(f"Dominant: {dominance.dominant_subgenome}")
 ```
 
-#### phaser.expression.condition_bias
+#### haplophaser.expression.condition_bias
 
 ```python
-from phaser.expression.condition_bias import ConditionBiasAnalyzer
+from haplophaser.expression.condition_bias import ConditionBiasAnalyzer
 
 analyzer = ConditionBiasAnalyzer()
 
@@ -284,14 +284,14 @@ for pair in comparison.changed_pairs:
 
 ---
 
-### phaser.subgenome
+### haplophaser.subgenome
 
 Subgenome analysis modules.
 
-#### phaser.subgenome.synteny
+#### haplophaser.subgenome.synteny
 
 ```python
-from phaser.subgenome.synteny import SyntenyAssigner
+from haplophaser.subgenome.synteny import SyntenyAssigner
 
 assigner = SyntenyAssigner(
     min_block_genes=5,
@@ -306,10 +306,10 @@ assignments = assigner.assign(
 )
 ```
 
-#### phaser.subgenome.fractionation
+#### haplophaser.subgenome.fractionation
 
 ```python
-from phaser.subgenome.fractionation import FractionationAnalyzer
+from haplophaser.subgenome.fractionation import FractionationAnalyzer
 
 analyzer = FractionationAnalyzer(species="maize")
 
@@ -326,14 +326,14 @@ print(f"Fractionation bias: {result.bias_ratio:.2f}")
 
 ---
 
-### phaser.models
+### haplophaser.models
 
 Data model classes.
 
-#### phaser.models.expression
+#### haplophaser.models.expression
 
 ```python
-from phaser.models.expression import (
+from haplophaser.models.expression import (
     ExpressionMatrix,
     HomeologPair,
     SampleMetadata,
@@ -369,10 +369,10 @@ pair = HomeologPair(
 ### Chaining Analyses
 
 ```python
-from phaser.io.expression import load_expression_matrix, parse_sample_metadata
-from phaser.expression.homeolog_expression import extract_homeolog_expression
-from phaser.expression.bias import calculate_expression_bias
-from phaser.expression.dominance import test_subgenome_dominance
+from haplophaser.io.expression import load_expression_matrix, parse_sample_metadata
+from haplophaser.expression.homeolog_expression import extract_homeolog_expression
+from haplophaser.expression.bias import calculate_expression_bias
+from haplophaser.expression.dominance import test_subgenome_dominance
 
 # Load data
 metadata = parse_sample_metadata("samples.tsv")
@@ -408,14 +408,14 @@ sg1_dominant = bias_result.filter(category=BiasCategory.SG1_DOMINANT)
 ### Error Handling
 
 ```python
-from phaser.io.expression import load_expression_matrix
-from phaser.exceptions import PhaserInputError, PhaserValidationError
+from haplophaser.io.expression import load_expression_matrix
+from haplophaser.exceptions import HaplophaserInputError, HaplophaserValidationError
 
 try:
     expr = load_expression_matrix("expression.tsv")
-except PhaserInputError as e:
+except HaplophaserInputError as e:
     print(f"Failed to load file: {e}")
-except PhaserValidationError as e:
+except HaplophaserValidationError as e:
     print(f"Invalid data: {e}")
 ```
 
@@ -425,10 +425,10 @@ except PhaserValidationError as e:
 
 Detailed documentation for each module:
 
-- [phaser.io](io.md) - Input/output modules
-- [phaser.markers](markers.md) - Marker discovery
-- [phaser.proportion](proportion.md) - Proportion estimation
-- [phaser.assembly](assembly.md) - Assembly analysis
-- [phaser.subgenome](subgenome.md) - Subgenome analysis
-- [phaser.expression](expression.md) - Expression analysis
-- [phaser.models](models.md) - Data models
+- [haplophaser.io](io.md) - Input/output modules
+- [haplophaser.markers](markers.md) - Marker discovery
+- [haplophaser.proportion](proportion.md) - Proportion estimation
+- [haplophaser.assembly](assembly.md) - Assembly analysis
+- [haplophaser.subgenome](subgenome.md) - Subgenome analysis
+- [haplophaser.expression](expression.md) - Expression analysis
+- [haplophaser.models](models.md) - Data models

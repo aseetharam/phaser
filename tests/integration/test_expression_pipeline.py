@@ -2,24 +2,24 @@
 
 from __future__ import annotations
 
-from phaser.expression.bias import (
+from haplophaser.expression.bias import (
     ExpressionBiasCalculator,
     calculate_expression_bias,
     write_expression_bias,
 )
-from phaser.expression.condition_bias import (
+from haplophaser.expression.condition_bias import (
     ConditionBiasAnalyzer,
 )
-from phaser.expression.dominance import (
+from haplophaser.expression.dominance import (
     SubgenomeDominanceAnalyzer,
     test_subgenome_dominance,
 )
-from phaser.expression.homeolog_expression import (
+from haplophaser.expression.homeolog_expression import (
     HomeologExpressionExtractor,
     extract_homeolog_expression,
 )
-from phaser.expression.report import generate_expression_report
-from phaser.io.expression import (
+from haplophaser.expression.report import generate_expression_report
+from haplophaser.io.expression import (
     load_expression_matrix,
     parse_sample_metadata,
 )
@@ -211,7 +211,7 @@ class TestExpressionCLI:
         """Test expression-bias CLI command."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         output_file = tmp_path / "bias_output.tsv"
@@ -236,7 +236,7 @@ class TestExpressionCLI:
         """Test expression-report CLI command."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         output_dir = tmp_path / "report_output"

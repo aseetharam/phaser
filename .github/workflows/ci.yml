@@ -32,18 +32,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      - name: Create test data
+        run: |
+          python tests/data/create_test_data.py
+
       - name: Run linting
         run: |
-          ruff check src/phaser tests
-          ruff format --check src/phaser tests
+          ruff check src/haplophaser tests
+          ruff format --check src/haplophaser tests
 
       - name: Run type checking
         run: |
-          mypy src/phaser --ignore-missing-imports
+          mypy src/haplophaser --ignore-missing-imports
 
       - name: Run tests
         run: |
-          pytest tests/ -v --cov=phaser --cov-report=xml --cov-report=term-missing
+          pytest tests/ -v --cov=haplophaser --cov-report=xml --cov-report=term-missing
 
       - name: Upload coverage
         uses: codecov/codecov-action@v4

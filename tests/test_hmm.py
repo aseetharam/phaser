@@ -5,16 +5,16 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from phaser.markers.diagnostic import (
+from haplophaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerSet,
     MarkerClassification,
 )
-from phaser.proportion.genotypes import (
+from haplophaser.proportion.genotypes import (
     MarkerGenotype,
     SampleMarkerGenotypes,
 )
-from phaser.proportion.hmm import (
+from haplophaser.proportion.hmm import (
     HaplotypeHMM,
     HMMResult,
     HMMResults,

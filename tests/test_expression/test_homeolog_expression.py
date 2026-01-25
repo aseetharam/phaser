@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from phaser.expression.homeolog_expression import (
+from haplophaser.expression.homeolog_expression import (
     HomeologExpressionExtractor,
     extract_homeolog_expression,
 )
@@ -57,7 +57,7 @@ class TestHomeologExpressionExtractor:
     def test_extract_missing_genes(self, expression_matrix, homeolog_pairs):
         """Test handling of missing genes."""
         # Add a pair with non-existent gene
-        from phaser.subgenome.models import HomeologPair
+        from haplophaser.subgenome.models import HomeologPair
 
         pairs_with_missing = homeolog_pairs + [
             HomeologPair(

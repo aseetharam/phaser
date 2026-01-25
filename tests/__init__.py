@@ -1,1 +1,1 @@
-"""Tests for the Phaser package."""
+"""Tests for the Haplophaser package."""

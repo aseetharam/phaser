@@ -1,10 +1,10 @@
-site_name: Phaser
+site_name: Haplophaser
 site_description: Polyploid Haplotype Analysis for Sequenced Eukaryotic References
 site_author: Arun Seetharam
-site_url: https://phaser.readthedocs.io
+site_url: https://github.com/aseetharam/haplophaser
 
 repo_name: aseetharam/phaser
-repo_url: https://github.com/aseetharam/phaser
+repo_url: https://github.com/aseetharam/haplophaser
 
 theme:
   name: material
@@ -74,13 +74,13 @@ nav:
     - File Formats: file_formats.md
   - Help:
     - FAQ: faq.md
-    - Contributing: https://github.com/aseetharam/phaser/blob/main/CONTRIBUTING.md
-    - Changelog: https://github.com/aseetharam/phaser/blob/main/CHANGELOG.md
+    - Contributing: https://github.com/aseetharam/haplophaser/blob/main/CONTRIBUTING.md
+    - Changelog: https://github.com/aseetharam/haplophaser/blob/main/CHANGELOG.md
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/aseetharam/phaser
+      link: https://github.com/aseetharam/haplophaser
   version:
     provider: mike
 

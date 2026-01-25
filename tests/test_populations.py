@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.models import Population, PopulationRole, Sample
-from phaser.io.populations import (
+from haplophaser.core.models import Population, PopulationRole, Sample
+from haplophaser.io.populations import (
     PopulationSpec,
     get_all_samples,
     get_derived_sample_names,

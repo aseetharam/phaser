@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phaser.io.markers import (
+from haplophaser.io.markers import (
     export_all_marker_formats,
     export_density_bedgraph,
     export_gaps_bed,
@@ -15,12 +15,12 @@ from phaser.io.markers import (
     export_markers_vcf,
     export_quality_report,
 )
-from phaser.markers.diagnostic import (
+from haplophaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerSet,
     MarkerClassification,
 )
-from phaser.markers.quality import MarkerQualityAssessment
+from haplophaser.markers.quality import MarkerQualityAssessment
 
 
 @pytest.fixture

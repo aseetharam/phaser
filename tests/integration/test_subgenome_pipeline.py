@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from phaser.subgenome.integrate import SubgenomeIntegrator
-from phaser.subgenome.models import (
+from haplophaser.subgenome.integrate import SubgenomeIntegrator
+from haplophaser.subgenome.models import (
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
     SubgenomeConfig,
 )
-from phaser.subgenome.synteny import SyntenySubgenomeAssigner
+from haplophaser.subgenome.synteny import SyntenySubgenomeAssigner
 
 
 class TestSubgenomePipeline:
@@ -35,7 +35,7 @@ class TestSubgenomePipeline:
 
     def test_load_reference_assignments(self, maize_subgenomes):
         """Test loading reference subgenome assignments."""
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.io.synteny import load_reference_assignments
 
         assert maize_subgenomes.exists(), "Subgenome file should exist"
 
@@ -54,7 +54,7 @@ class TestSubgenomePipeline:
 
     def test_assignment_result_operations(self, maize_subgenomes):
         """Test SubgenomeAssignmentResult operations."""
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.io.synteny import load_reference_assignments
 
         # Create result from loaded assignments
         assignments_dict = load_reference_assignments(maize_subgenomes)
@@ -112,7 +112,7 @@ class TestSubgenomePipeline:
 
     def test_integrator_single_source(self, maize_subgenomes):
         """Test SubgenomeIntegrator with single evidence source."""
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.io.synteny import load_reference_assignments
 
         # Create synteny result
         assignments_dict = load_reference_assignments(maize_subgenomes)
@@ -149,7 +149,7 @@ class TestSubgenomePipeline:
 
     def test_integrator_weighted_vote(self, maize_subgenomes):
         """Test SubgenomeIntegrator with weighted voting."""
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.io.synteny import load_reference_assignments
 
         assignments_dict = load_reference_assignments(maize_subgenomes)
         config = SubgenomeConfig.maize_default()
@@ -210,7 +210,7 @@ class TestSubgenomePipeline:
 
     def test_export_to_bed(self, maize_subgenomes, tmp_path):
         """Test exporting assignments to BED format."""
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.io.synteny import load_reference_assignments
 
         assignments_dict = load_reference_assignments(maize_subgenomes)
         config = SubgenomeConfig.maize_default()
@@ -256,7 +256,7 @@ class TestSubgenomeCLI:
         """Test subgenome-assign CLI help."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["subgenome-assign", "--help"])

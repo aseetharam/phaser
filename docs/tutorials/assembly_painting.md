@@ -13,7 +13,7 @@ Assembly painting determines which founder haplotype each contig in an assembly 
 
 ## Prerequisites
 
-- Phaser installed
+- Haplophaser installed
 - Genome assembly (FASTA)
 - Diagnostic markers from founder analysis
 - minimap2 installed (for marker mapping)
@@ -33,7 +33,7 @@ ACGTACGT...
 
 ### Diagnostic Markers
 
-Markers from `phaser find-markers` that distinguish haplotypes.
+Markers from `haplophaser find-markers` that distinguish haplotypes.
 
 ## Step 1: Map Markers to Assembly
 
@@ -42,7 +42,7 @@ First, map diagnostic markers to your assembly.
 ### Using CLI
 
 ```bash
-phaser assembly-paint \
+haplophaser assembly-paint \
     --assembly new_assembly.fasta \
     --markers diagnostic_markers.tsv \
     --output-dir painting_results \
@@ -52,8 +52,8 @@ phaser assembly-paint \
 ### Using Python API
 
 ```python
-from phaser.assembly.painting import AssemblyPainter
-from phaser.markers.diagnostic import load_markers
+from haplophaser.assembly.painting import AssemblyPainter
+from haplophaser.markers.diagnostic import load_markers
 
 # Load markers
 markers = load_markers("diagnostic_markers.tsv")
@@ -109,7 +109,7 @@ Chimeric contigs contain segments from different haplotypes, indicating potentia
 
 ### Understanding Chimera Detection
 
-Phaser slides a window across each contig and checks for haplotype switches:
+Haplophaser slides a window across each contig and checks for haplotype switches:
 
 ```python
 # Configure chimera detection
@@ -148,7 +148,7 @@ for contig_id, details in chimera_report.items():
 Export data for visualization tools.
 
 ```python
-from phaser.assembly.viz import AssemblyVizPrep
+from haplophaser.assembly.viz import AssemblyVizPrep
 
 viz = AssemblyVizPrep()
 
@@ -217,7 +217,7 @@ hap1_results = painter.paint("haplotype1.fasta", markers)
 hap2_results = painter.paint("haplotype2.fasta", markers)
 
 # Compare
-from phaser.assembly.comparison import compare_haplotype_assemblies
+from haplophaser.assembly.comparison import compare_haplotype_assemblies
 
 comparison = compare_haplotype_assemblies(hap1_results, hap2_results)
 print(f"Hap1 predominantly: {comparison.hap1_dominant}")
@@ -230,7 +230,7 @@ print(f"Swapped contigs: {comparison.n_swapped}")
 Use haplotype assignments to guide scaffolding:
 
 ```python
-from phaser.assembly.scaffolding import HaplotypeAwareScaffolder
+from haplophaser.assembly.scaffolding import HaplotypeAwareScaffolder
 
 scaffolder = HaplotypeAwareScaffolder(
     genetic_map=genetic_map,

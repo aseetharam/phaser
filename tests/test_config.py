@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.config import (
+from haplophaser.core.config import (
     CONFIG_TEMPLATE,
     FilterConfig,
     HMMConfig,
     LoggingConfig,
     OutputConfig,
-    PhaserConfig,
+    HaplophaserConfig,
     WindowConfig,
     get_default_config,
     load_config,
@@ -100,8 +100,8 @@ class TestOutputConfig:
     def test_default_values(self) -> None:
         """Test default output configuration."""
         cfg = OutputConfig()
-        assert cfg.directory == Path("phaser_output")
-        assert cfg.prefix == "phaser"
+        assert cfg.directory == Path("haplophaser_output")
+        assert cfg.prefix == "haplophaser"
         assert "tsv" in cfg.formats
         assert cfg.compress is True
 
@@ -127,10 +127,10 @@ class TestLoggingConfig:
             assert cfg.level == level
 
 
-class TestPhaserConfig:
-    """Tests for main PhaserConfig."""
+class TestHaplophaserConfig:
+    """Tests for main HaplophaserConfig."""
 
-    def test_default_config(self, default_config: PhaserConfig) -> None:
+    def test_default_config(self, default_config: HaplophaserConfig) -> None:
         """Test default configuration creation."""
         assert default_config.ploidy == 2
         assert default_config.n_threads == 1
@@ -138,7 +138,7 @@ class TestPhaserConfig:
         assert isinstance(default_config.window, WindowConfig)
         assert isinstance(default_config.filter, FilterConfig)
 
-    def test_custom_config(self, custom_config: PhaserConfig) -> None:
+    def test_custom_config(self, custom_config: HaplophaserConfig) -> None:
         """Test custom configuration."""
         assert custom_config.ploidy == 4
         assert custom_config.n_threads == 4
@@ -147,7 +147,7 @@ class TestPhaserConfig:
 
     def test_nested_config_dict(self) -> None:
         """Test nested configuration from dict."""
-        cfg = PhaserConfig(
+        cfg = HaplophaserConfig(
             window={"size": 25_000, "min_variants": 3},
             filter={"min_qual": 15.0},
         )
@@ -155,7 +155,7 @@ class TestPhaserConfig:
         assert cfg.window.min_variants == 3
         assert cfg.filter.min_qual == 15.0
 
-    def test_with_updates(self, default_config: PhaserConfig) -> None:
+    def test_with_updates(self, default_config: HaplophaserConfig) -> None:
         """Test configuration update method."""
         updated = default_config.with_updates(ploidy=4, n_threads=8)
         assert updated.ploidy == 4
@@ -163,14 +163,14 @@ class TestPhaserConfig:
         # Original unchanged
         assert default_config.ploidy == 2
 
-    def test_with_nested_updates(self, default_config: PhaserConfig) -> None:
+    def test_with_nested_updates(self, default_config: HaplophaserConfig) -> None:
         """Test nested configuration updates."""
         updated = default_config.with_updates(window={"size": 50_000})
         assert updated.window.size == 50_000
         # Other window defaults preserved
         assert updated.window.min_variants == 10
 
-    def test_immutable(self, default_config: PhaserConfig) -> None:
+    def test_immutable(self, default_config: HaplophaserConfig) -> None:
         """Test that config is frozen/immutable."""
         with pytest.raises(Exception):
             default_config.ploidy = 4
@@ -192,7 +192,7 @@ class TestConfigIO:
         with pytest.raises(FileNotFoundError):
             load_config(tmp_path / "nonexistent.yaml")
 
-    def test_save_and_load_config(self, tmp_path: Path, custom_config: PhaserConfig) -> None:
+    def test_save_and_load_config(self, tmp_path: Path, custom_config: HaplophaserConfig) -> None:
         """Test round-trip save and load."""
         path = tmp_path / "saved_config.yaml"
         custom_config.to_yaml(path)
@@ -272,7 +272,7 @@ class TestGetDefaultConfig:
     def test_returns_defaults(self) -> None:
         """Test that default config is returned."""
         cfg = get_default_config()
-        assert isinstance(cfg, PhaserConfig)
+        assert isinstance(cfg, HaplophaserConfig)
         assert cfg.ploidy == 2
 
     def test_returns_new_instance(self) -> None:
@@ -292,7 +292,7 @@ class TestConfigTemplate:
         path.write_text(CONFIG_TEMPLATE)
 
         cfg = load_config(path)
-        assert isinstance(cfg, PhaserConfig)
+        assert isinstance(cfg, HaplophaserConfig)
 
     def test_template_has_all_sections(self) -> None:
         """Test that template includes all config sections."""

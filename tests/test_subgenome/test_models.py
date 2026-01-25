@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.subgenome.models import (
+from haplophaser.subgenome.models import (
     Subgenome,
     SubgenomeConfig,
 )

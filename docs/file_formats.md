@@ -1,6 +1,6 @@
 # File Formats
 
-This document describes all input and output file formats used by Phaser.
+This document describes all input and output file formats used by Haplophaser.
 
 ## Input Formats
 
@@ -255,17 +255,17 @@ sort -k1,1 -k2,2n regions.bed > regions.sorted.bed
 
 ## Validation
 
-Phaser includes validation utilities for all input formats:
+Haplophaser includes validation utilities for all input formats:
 
 ```bash
 # Validate population file
-phaser check-input --type populations populations.tsv
+haplophaser check-input --type populations populations.tsv
 
 # Validate expression matrix
-phaser check-input --type expression expression_matrix.tsv
+haplophaser check-input --type expression expression_matrix.tsv
 
 # Validate homeolog pairs
-phaser check-input --type homeologs homeolog_pairs.tsv
+haplophaser check-input --type homeologs homeolog_pairs.tsv
 ```
 
 Common validation checks:

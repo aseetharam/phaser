@@ -13,14 +13,14 @@ Paleopolyploid genomes like maize, wheat, and Brassica contain multiple subgenom
 
 ## Prerequisites
 
-- Phaser installed
+- Haplophaser installed
 - Query genome assembly and annotation
 - Reference genome with known subgenome assignments (optional but recommended)
 - OrthoFinder installed (for ortholog-based assignment)
 
 ## Approach Overview
 
-Phaser supports multiple assignment methods:
+Haplophaser supports multiple assignment methods:
 
 1. **Synteny-based**: Uses synteny with a reference genome that has known assignments
 2. **Ortholog-based**: Uses phylogenetic placement of genes
@@ -50,7 +50,7 @@ chr6	0	85000000	maize2	.	.
 #### Using CLI
 
 ```bash
-phaser subgenome-assign \
+haplophaser subgenome-assign \
     --assembly query.fasta \
     --genes query_genes.gff3 \
     --reference reference.fasta \
@@ -64,8 +64,8 @@ phaser subgenome-assign \
 #### Using Python API
 
 ```python
-from phaser.subgenome.synteny import SyntenyAssigner
-from phaser.io.gff import load_gff
+from haplophaser.subgenome.synteny import SyntenyAssigner
+from haplophaser.io.gff import load_gff
 
 # Load gene annotations
 query_genes = load_gff("query_genes.gff3")
@@ -129,7 +129,7 @@ orthofinder -f protein_sequences/ -t 8
 #### Using CLI
 
 ```bash
-phaser subgenome-assign \
+haplophaser subgenome-assign \
     --assembly query.fasta \
     --genes query_genes.gff3 \
     --orthofinder-results OrthoFinder/Results_*/Orthogroups/ \
@@ -141,7 +141,7 @@ phaser subgenome-assign \
 #### Using Python API
 
 ```python
-from phaser.subgenome.ortholog import OrthologAssigner
+from haplophaser.subgenome.ortholog import OrthologAssigner
 
 assigner = OrthologAssigner(
     outgroup_species=["sorghum", "rice"],  # Outgroup species
@@ -161,7 +161,7 @@ Combines synteny and ortholog evidence for highest accuracy.
 ### Using CLI
 
 ```bash
-phaser subgenome-assign \
+haplophaser subgenome-assign \
     --assembly query.fasta \
     --genes query_genes.gff3 \
     --reference reference.fasta \
@@ -175,7 +175,7 @@ phaser subgenome-assign \
 ### Using Python API
 
 ```python
-from phaser.subgenome.integrated import IntegratedAssigner
+from haplophaser.subgenome.integrated import IntegratedAssigner
 
 assigner = IntegratedAssigner(
     synteny_weight=0.6,    # Weight for synteny evidence
@@ -203,7 +203,7 @@ for gene in assignments.genes:
 Once subgenomes are assigned, identify homeologous gene pairs.
 
 ```python
-from phaser.subgenome.homeologs import find_homeolog_pairs
+from haplophaser.subgenome.homeologs import find_homeolog_pairs
 
 pairs = find_homeolog_pairs(
     assignments=assignments,
@@ -230,7 +230,7 @@ Compare gene retention between subgenomes.
 ### Using CLI
 
 ```bash
-phaser subgenome-fractionation \
+haplophaser subgenome-fractionation \
     --genes query_genes.gff3 \
     --assignments subgenome_assignments.bed \
     --ancestral-genes ancestral_gene_count.tsv \
@@ -241,7 +241,7 @@ phaser subgenome-fractionation \
 ### Using Python API
 
 ```python
-from phaser.subgenome.fractionation import FractionationAnalyzer
+from haplophaser.subgenome.fractionation import FractionationAnalyzer
 
 analyzer = FractionationAnalyzer(species="maize")
 
@@ -338,7 +338,7 @@ assigner = SyntenyAssigner(
 Export data for visualization:
 
 ```python
-from phaser.subgenome.viz import SubgenomeVizPrep
+from haplophaser.subgenome.viz import SubgenomeVizPrep
 
 viz = SubgenomeVizPrep()
 

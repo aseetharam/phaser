@@ -1,6 +1,6 @@
-# Contributing to Phaser
+# Contributing to Haplophaser
 
-Thank you for your interest in contributing to Phaser! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to Haplophaser! This document provides guidelines and information for contributors.
 
 ## Code of Conduct
 
@@ -10,20 +10,20 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 
 ### Reporting Issues
 
-1. **Check existing issues** - Search [GitHub Issues](https://github.com/aseetharam/phaser/issues) to see if your issue has already been reported.
+1. **Check existing issues** - Search [GitHub Issues](https://github.com/aseetharam/haplophaser/issues) to see if your issue has already been reported.
 
 2. **Create a new issue** - If not found, create a new issue with:
    - Clear, descriptive title
    - Steps to reproduce (for bugs)
    - Expected vs. actual behavior
-   - System information (OS, Python version, Phaser version)
+   - System information (OS, Python version, Haplophaser version)
    - Relevant input data (anonymized if necessary)
 
 ### Suggesting Features
 
 1. Open an issue with the "enhancement" label
 2. Describe the feature and its use case
-3. Explain how it fits with Phaser's goals
+3. Explain how it fits with Haplophaser's goals
 
 ### Contributing Code
 
@@ -31,7 +31,7 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/phaser.git
+   git clone https://github.com/YOUR_USERNAME/haplophaser.git
    cd phaser
    ```
 
@@ -69,13 +69,13 @@ Please be respectful and constructive in all interactions. We aim to maintain a 
 3. **Run linting**
    ```bash
    # Check code style
-   ruff check src/phaser tests
+   ruff check src/haplophaser tests
 
    # Format code
-   ruff format src/phaser tests
+   ruff format src/haplophaser tests
 
    # Type checking
-   mypy src/phaser
+   mypy src/haplophaser
    ```
 
 4. **Commit your changes**
@@ -164,7 +164,7 @@ def test_calculate_bias_with_valid_input(sample_homeolog_expr):
 
 ```
 phaser/
-├── src/phaser/          # Main package
+├── src/haplophaser/          # Main package
 │   ├── io/              # Input/output modules
 │   ├── markers/         # Marker discovery
 │   ├── proportion/      # Proportion estimation
@@ -199,7 +199,7 @@ Look for issues labeled "good first issue" for beginner-friendly tasks:
 
 ## Questions?
 
-- Open a [GitHub Discussion](https://github.com/aseetharam/phaser/discussions)
+- Open a [GitHub Discussion](https://github.com/aseetharam/haplophaser/discussions)
 - Check the [FAQ](docs/faq.md)
 - Review existing issues and discussions
 

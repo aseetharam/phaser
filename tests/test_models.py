@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.core.models import (
+from haplophaser.core.models import (
     HaplotypeBlock,
     Population,
     PopulationRole,

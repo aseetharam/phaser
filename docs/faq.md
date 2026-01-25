@@ -2,18 +2,18 @@
 
 ## General
 
-### What is Phaser?
+### What is Haplophaser?
 
-Phaser (Polyploid Haplotype Analysis for Sequenced Eukaryotic References) is a toolkit for analyzing haplotypes in complex genomes, with full support for polyploids. It handles tasks like:
+Haplophaser (Polyploid Haplotype Analysis for Sequenced Eukaryotic References) is a toolkit for analyzing haplotypes in complex genomes, with full support for polyploids. It handles tasks like:
 
 - Estimating founder haplotype proportions in derived lines
 - Painting genome assemblies by haplotype
 - Assigning genes to subgenomes in paleopolyploids
 - Analyzing homeolog expression bias
 
-### What species does Phaser support?
+### What species does Haplophaser support?
 
-Phaser works with any species, but includes built-in configurations for:
+Haplophaser works with any species, but includes built-in configurations for:
 
 - **Maize** (*Zea mays*) - paleotetraploid
 - **Wheat** (*Triticum aestivum*) - hexaploid
@@ -21,9 +21,9 @@ Phaser works with any species, but includes built-in configurations for:
 
 Custom configurations can be created for other polyploid species.
 
-### How is Phaser licensed?
+### How is Haplophaser licensed?
 
-Phaser is released under the MIT License, allowing free use, modification, and distribution.
+Haplophaser is released under the MIT License, allowing free use, modification, and distribution.
 
 ## Installation
 
@@ -49,19 +49,19 @@ Or use conda to install both:
 conda install -c bioconda cyvcf2
 ```
 
-### Can I install Phaser with conda?
+### Can I install Haplophaser with conda?
 
 Conda installation via Bioconda is planned for future releases:
 
 ```bash
 # Coming soon
-conda install -c bioconda phaser
+conda install -c bioconda haplophaser
 ```
 
 For now, use pip:
 
 ```bash
-pip install phaser
+pip install haplophaser
 ```
 
 ## Input Data
@@ -111,7 +111,7 @@ Zm00001d001001	chr1	maize1	Zm00001d033001	chr5	maize2	0.15
 
 ### What is a diagnostic marker?
 
-A diagnostic marker is a genetic variant that distinguishes between founder populations. Phaser identifies markers where allele frequencies differ significantly between founders.
+A diagnostic marker is a genetic variant that distinguishes between founder populations. Haplophaser identifies markers where allele frequencies differ significantly between founders.
 
 ### How do I choose the min_freq_diff threshold?
 
@@ -157,7 +157,7 @@ Expression bias occurs when homeologous genes (duplicated copies from WGD) show 
 
 ### What is subgenome dominance?
 
-Subgenome dominance is a genome-wide bias where one subgenome has more highly-expressed genes than the other. Phaser tests this using chi-square statistics on the distribution of biased gene pairs.
+Subgenome dominance is a genome-wide bias where one subgenome has more highly-expressed genes than the other. Haplophaser tests this using chi-square statistics on the distribution of biased gene pairs.
 
 ### How many replicates do I need?
 
@@ -180,7 +180,7 @@ Subgenome dominance is a genome-wide bias where one subgenome has more highly-ex
 After subgenome assignment:
 
 ```python
-from phaser.subgenome.homeologs import find_homeolog_pairs
+from haplophaser.subgenome.homeologs import find_homeolog_pairs
 
 pairs = find_homeolog_pairs(
     assignments=subgenome_assignments,
@@ -197,7 +197,7 @@ Fractionation bias occurs when one subgenome preferentially retains genes while 
 
 ### How are chimeric contigs detected?
 
-Phaser slides windows across contigs and checks for haplotype switches. A chimera is flagged when:
+Haplophaser slides windows across contigs and checks for haplotype switches. A chimera is flagged when:
 
 - Different windows show different haplotype assignments
 - The switch exceeds a confidence threshold
@@ -256,6 +256,6 @@ Check file is tab-separated and has correct headers.
 
 ## Getting Help
 
-- **Documentation**: [https://phaser.readthedocs.io](https://phaser.readthedocs.io)
-- **Issues**: [GitHub Issues](https://github.com/aseetharam/phaser/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/aseetharam/phaser/discussions)
+- **Documentation**: [https://github.com/aseetharam/haplophaser](https://github.com/aseetharam/haplophaser)
+- **Issues**: [GitHub Issues](https://github.com/aseetharam/haplophaser/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/aseetharam/haplophaser/discussions)

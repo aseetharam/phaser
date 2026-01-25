@@ -25,23 +25,37 @@ class TestFullWorkflow:
 
     def test_population_loading(self, maize_populations):
         """Test loading population file."""
-        from phaser.io.populations import load_populations
+        from haplophaser.io.populations import load_populations
 
         populations = load_populations(maize_populations)
 
-        # Check founders
-        founders = populations.get_founders()
-        assert len(founders) == 5
-        assert "B73" in [f.name for f in founders]
+        # load_populations returns a list of Population objects
+        assert isinstance(populations, list)
+        assert len(populations) > 0
 
-        # Check derived
-        derived = populations.get_derived()
-        assert len(derived) == 5
-        assert "RIL_001" in [d.name for d in derived]
+        # Check founders - filter populations by role
+        from haplophaser.core.models import PopulationRole
+
+        founder_pops = [p for p in populations if p.role == PopulationRole.FOUNDER]
+        derived_pops = [p for p in populations if p.role == PopulationRole.DERIVED]
+
+        # Get all founder samples
+        founder_samples = []
+        for pop in founder_pops:
+            founder_samples.extend(pop.samples)
+        assert len(founder_samples) == 5
+        assert "B73" in [s.name for s in founder_samples]
+
+        # Get all derived samples
+        derived_samples = []
+        for pop in derived_pops:
+            derived_samples.extend(pop.samples)
+        assert len(derived_samples) == 5
+        assert "RIL_001" in [s.name for s in derived_samples]
 
     def test_genetic_map_loading(self, maize_genetic_map):
         """Test loading genetic map."""
-        from phaser.core.genetic_map import GeneticMap
+        from haplophaser.core.genetic_map import GeneticMap
 
         gmap = GeneticMap.from_file(maize_genetic_map)
 
@@ -58,11 +72,11 @@ class TestFullWorkflow:
         tmp_path,
     ):
         """Test workflow from subgenome assignments to expression analysis."""
-        from phaser.expression.bias import calculate_expression_bias
-        from phaser.expression.dominance import test_subgenome_dominance
-        from phaser.expression.homeolog_expression import extract_homeolog_expression
-        from phaser.io.expression import load_expression_matrix, parse_sample_metadata
-        from phaser.io.synteny import load_reference_assignments
+        from haplophaser.expression.bias import calculate_expression_bias
+        from haplophaser.expression.dominance import test_subgenome_dominance
+        from haplophaser.expression.homeolog_expression import extract_homeolog_expression
+        from haplophaser.io.expression import load_expression_matrix, parse_sample_metadata
+        from haplophaser.io.synteny import load_reference_assignments
 
         # Step 1: Load subgenome assignments
         assignments = load_reference_assignments(maize_subgenomes)
@@ -91,7 +105,7 @@ class TestFullWorkflow:
 
     def test_core_models_integration(self):
         """Test that core models work together correctly."""
-        from phaser.core.models import (
+        from haplophaser.core.models import (
             HaplotypeBlock,
             Population,
             PopulationRole,
@@ -135,7 +149,7 @@ class TestFullWorkflow:
             },
         )
 
-        assert variant.is_biallelic
+        assert len(variant.alt) == 1  # biallelic check
         assert variant.n_alleles == 2
 
         # Create window with variants
@@ -148,7 +162,7 @@ class TestFullWorkflow:
         )
 
         assert window.n_variants == 1
-        assert window.length == 100_000
+        assert len(window) == 100_000
 
         # Create haplotype block
         block = HaplotypeBlock(
@@ -162,12 +176,12 @@ class TestFullWorkflow:
             n_variants=50,
         )
 
-        assert block.length == 50_000
+        assert len(block) == 50_000
         assert block.founder == "B73"
 
     def test_subgenome_models_integration(self):
         """Test that subgenome models work together correctly."""
-        from phaser.subgenome.models import (
+        from haplophaser.subgenome.models import (
             HomeologPair,
             HomeologResult,
             SubgenomeAssignment,
@@ -239,7 +253,7 @@ class TestFullWorkflow:
         """Test that expression models work together correctly."""
         import numpy as np
 
-        from phaser.expression.models import (
+        from haplophaser.expression.models import (
             BiasCategory,
             ExpressionBias,
             ExpressionMatrix,
@@ -312,19 +326,19 @@ class TestCLIIntegration:
         """Test main CLI help."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["--help"])
 
         assert result.exit_code == 0
-        assert "phaser" in result.output.lower() or "haplotype" in result.output.lower()
+        assert "haplophaser" in result.output.lower() or "haplotype" in result.output.lower()
 
     def test_cli_version(self):
         """Test version command."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["--version"])
@@ -336,7 +350,7 @@ class TestCLIIntegration:
         """Test that expected CLI commands are available."""
         from typer.testing import CliRunner
 
-        from phaser.cli.main import app
+        from haplophaser.cli.main import app
 
         runner = CliRunner()
         result = runner.invoke(app, ["--help"])

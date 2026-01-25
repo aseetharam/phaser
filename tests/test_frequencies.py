@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.core.frequencies import (
+from haplophaser.core.frequencies import (
     AlleleFrequency,
     AlleleFrequencyCalculator,
     VariantAlleleFrequencies,
     calculate_population_frequencies,
     get_founder_frequencies,
 )
-from phaser.core.models import Population, PopulationRole, Sample, Variant
+from haplophaser.core.models import Population, PopulationRole, Sample, Variant
 
 
 @pytest.fixture

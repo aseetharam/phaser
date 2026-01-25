@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.subgenome.integrate import SubgenomeIntegrator, integrate_assignments
-from phaser.subgenome.models import (
+from haplophaser.subgenome.integrate import SubgenomeIntegrator, integrate_assignments
+from haplophaser.subgenome.models import (
     SubgenomeAssignment,
     SubgenomeAssignmentResult,
 )

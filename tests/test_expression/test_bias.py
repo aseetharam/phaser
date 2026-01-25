@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from phaser.expression.bias import (
+from haplophaser.expression.bias import (
     ExpressionBiasCalculator,
     calculate_expression_bias,
 )
-from phaser.expression.models import BiasCategory, HomeologExpression
+from haplophaser.expression.models import BiasCategory, HomeologExpression
 
 
 class TestExpressionBiasCalculator:

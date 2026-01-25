@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.filters import (
+from haplophaser.core.filters import (
     BiallelicFilter,
     ChromosomeFilter,
     FilterChain,
@@ -22,7 +22,7 @@ from phaser.core.filters import (
     SNPFilter,
     create_default_filter_chain,
 )
-from phaser.core.models import Variant
+from haplophaser.core.models import Variant
 
 
 @pytest.fixture

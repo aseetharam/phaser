@@ -6,33 +6,33 @@ from pathlib import Path
 
 import pytest
 
-from phaser.markers.diagnostic import (
+from haplophaser.markers.diagnostic import (
     DiagnosticMarker,
     DiagnosticMarkerSet,
     MarkerClassification,
 )
-from phaser.proportion.blocks import (
+from haplophaser.proportion.blocks import (
     BlockResults,
     HaplotypeBlock,
     HaplotypeBlockCaller,
     SampleBlocks,
 )
-from phaser.proportion.breakpoints import (
+from haplophaser.proportion.breakpoints import (
     Breakpoint,
     BreakpointFinder,
     BreakpointResults,
     SampleBreakpoints,
 )
-from phaser.proportion.genotypes import (
+from haplophaser.proportion.genotypes import (
     MarkerGenotype,
     SampleMarkerGenotypes,
 )
-from phaser.proportion.results import (
+from haplophaser.proportion.results import (
     ProportionResults,
     SampleProportions,
     WindowProportion,
 )
-from phaser.proportion.windows import (
+from haplophaser.proportion.windows import (
     WindowProportionEstimator,
 )
 
@@ -903,7 +903,7 @@ class TestProportionExport:
 
     def test_export_proportions_tsv(self, tmp_path: Path) -> None:
         """Test TSV export."""
-        from phaser.io.proportions import export_proportions_tsv
+        from haplophaser.io.proportions import export_proportions_tsv
 
         results = ProportionResults(
             founders=["B73", "Mo17"],
@@ -937,7 +937,7 @@ class TestProportionExport:
 
     def test_export_genome_wide_tsv(self, tmp_path: Path) -> None:
         """Test genome-wide TSV export."""
-        from phaser.io.proportions import export_genome_wide_tsv
+        from haplophaser.io.proportions import export_genome_wide_tsv
 
         results = ProportionResults(
             founders=["B73", "Mo17"],
@@ -969,7 +969,7 @@ class TestProportionExport:
 
     def test_export_blocks_bed(self, tmp_path: Path) -> None:
         """Test blocks BED export."""
-        from phaser.io.proportions import export_blocks_bed
+        from haplophaser.io.proportions import export_blocks_bed
 
         blocks = BlockResults(
             founders=["B73", "Mo17"],
@@ -1003,7 +1003,7 @@ class TestProportionExport:
 
     def test_export_breakpoints_tsv(self, tmp_path: Path) -> None:
         """Test breakpoints TSV export."""
-        from phaser.io.proportions import export_breakpoints_tsv
+        from haplophaser.io.proportions import export_breakpoints_tsv
 
         bp_results = BreakpointResults(
             founders=["B73", "Mo17"],

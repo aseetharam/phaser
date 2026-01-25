@@ -4,11 +4,11 @@ This tutorial walks through estimating founder haplotype proportions in derived 
 
 ## Overview
 
-In breeding programs, derived lines (RILs, NILs, etc.) contain mosaic genomes with segments inherited from different founder parents. Phaser quantifies these founder contributions across the genome using diagnostic markers.
+In breeding programs, derived lines (RILs, NILs, etc.) contain mosaic genomes with segments inherited from different founder parents. Haplophaser quantifies these founder contributions across the genome using diagnostic markers.
 
 ## Prerequisites
 
-- Phaser installed
+- Haplophaser installed
 - VCF file with founder and derived samples
 - Population assignment file
 
@@ -52,7 +52,7 @@ Diagnostic markers are variants that distinguish between founders.
 ### Using CLI
 
 ```bash
-phaser find-markers \
+haplophaser find-markers \
     --vcf founders_and_derived.vcf.gz \
     --populations populations.tsv \
     --min-freq-diff 0.7 \
@@ -62,8 +62,8 @@ phaser find-markers \
 ### Using Python API
 
 ```python
-from phaser.io.populations import load_populations
-from phaser.markers.diagnostic import DiagnosticMarkerFinder
+from haplophaser.io.populations import load_populations
+from haplophaser.markers.diagnostic import DiagnosticMarkerFinder
 
 # Load populations
 populations = load_populations("populations.tsv")
@@ -106,7 +106,7 @@ Estimate founder contributions in sliding windows across the genome.
 ### Using CLI
 
 ```bash
-phaser proportion \
+haplophaser proportion \
     --vcf founders_and_derived.vcf.gz \
     --markers diagnostic_markers.tsv \
     --populations populations.tsv \
@@ -118,7 +118,7 @@ phaser proportion \
 ### Using Python API
 
 ```python
-from phaser.proportion.window import WindowProportionEstimator
+from haplophaser.proportion.window import WindowProportionEstimator
 
 estimator = WindowProportionEstimator(
     window_size=1_000_000,  # 1 Mb windows
@@ -162,7 +162,7 @@ Use HMM to infer discrete haplotype blocks from window proportions.
 ### Using CLI
 
 ```bash
-phaser haplotype-blocks \
+haplophaser haplotype-blocks \
     --proportions haplotype_proportions_windows.tsv \
     --genetic-map genetic_map.tsv \
     --min-block-size 100000 \
@@ -172,8 +172,8 @@ phaser haplotype-blocks \
 ### Using Python API
 
 ```python
-from phaser.proportion.hmm import HaplotypeHMM
-from phaser.io.genetic_map import load_genetic_map
+from haplophaser.proportion.hmm import HaplotypeHMM
+from haplophaser.io.genetic_map import load_genetic_map
 
 # Load genetic map (optional but recommended)
 genetic_map = load_genetic_map("genetic_map.tsv")
@@ -244,7 +244,7 @@ finder = DiagnosticMarkerFinder(
 Genetic maps improve HMM accuracy by accounting for recombination rate variation:
 
 ```python
-from phaser.io.genetic_map import load_genetic_map
+from haplophaser.io.genetic_map import load_genetic_map
 
 genetic_map = load_genetic_map("genetic_map.tsv")
 
@@ -259,7 +259,7 @@ hmm = HaplotypeHMM(
 Process chromosomes in parallel:
 
 ```bash
-phaser proportion \
+haplophaser proportion \
     --vcf data.vcf.gz \
     --markers markers.tsv \
     --populations pops.tsv \

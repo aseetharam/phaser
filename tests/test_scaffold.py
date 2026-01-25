@@ -4,39 +4,39 @@ from __future__ import annotations
 
 import pytest
 
-from phaser.assembly.mapping import MarkerHit
-from phaser.assembly.paint import AssemblyPainting, ContigPainting
-from phaser.core.genetic_map import ChromosomeMap, GeneticMap, MapPosition
-from phaser.io.agp import AGP, AGPRecord, AGPWriter, compare_agp, export_ordering_tsv
-from phaser.io.assembly import Assembly, Contig
-from phaser.scaffold.contig_markers import (
+from haplophaser.assembly.mapping import MarkerHit
+from haplophaser.assembly.paint import AssemblyPainting, ContigPainting
+from haplophaser.core.genetic_map import ChromosomeMap, GeneticMap, MapPosition
+from haplophaser.io.agp import AGP, AGPRecord, AGPWriter, compare_agp, export_ordering_tsv
+from haplophaser.io.assembly import Assembly, Contig
+from haplophaser.scaffold.contig_markers import (
     ContigMarkerMap,
     ContigPlacement,
     MappedMarker,
     locate_markers,
 )
-from phaser.scaffold.continuity import (
+from haplophaser.scaffold.continuity import (
     ContinuityScore,
     HaplotypeContinuityScorer,
     ProblematicJoin,
 )
-from phaser.scaffold.gaps import (
+from haplophaser.scaffold.gaps import (
     GapEstimate,
     GapEstimator,
     estimate_gaps,
 )
-from phaser.scaffold.ordering import (
+from haplophaser.scaffold.ordering import (
     OrderedContig,
     ScaffoldOrderer,
     ScaffoldOrdering,
     order_contigs,
 )
-from phaser.scaffold.orientation import (
+from haplophaser.scaffold.orientation import (
     ContigOrienter,
     OrientationCall,
     infer_orientations,
 )
-from phaser.scaffold.validation import (
+from haplophaser.scaffold.validation import (
     Inversion,
     ScaffoldValidator,
     UnexpectedSwitch,

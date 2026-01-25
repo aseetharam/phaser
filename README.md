@@ -1,8 +1,8 @@
-# 🔫 Phaser
+# 🧬 Haplophaser
 
 **Haplotype analysis toolkit for complex genomes with full polyploid support.**
 
-Phaser analyzes haplotype inheritance patterns in derived lines relative to founder/source populations. Designed from the ground up for polyploid genomes, from diploids through hexaploids and beyond.
+Haplophaser analyzes haplotype inheritance patterns in derived lines relative to founder/source populations. Designed from the ground up for polyploid genomes, from diploids through hexaploids and beyond.
 
 ## Features
 
@@ -14,18 +14,18 @@ Phaser analyzes haplotype inheritance patterns in derived lines relative to foun
 
 ## Installation
 
-### From PyPI (when released)
+### From PyPI
 
 ```bash
-pip install phaser
+pip install haplophaser
 ```
 
 ### Development Installation
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/phaser.git
-cd phaser
+git clone https://github.com/aseetharam/haplophaser.git
+cd haplophaser
 
 # Create a virtual environment
 python -m venv venv
@@ -51,21 +51,21 @@ Core dependencies:
 
 ```bash
 # Estimate haplotype proportions
-phaser proportion variants.vcf.gz -p populations.tsv -o results/
+haplophaser proportion variants.vcf.gz -p populations.tsv -o results/
 
 # Paint chromosomes by haplotype origin
-phaser paint variants.vcf.gz -p populations.tsv -o painted/
+haplophaser paint variants.vcf.gz -p populations.tsv -o painted/
 
 # Order scaffolds using linkage
-phaser scaffold scaffolds.vcf.gz -p populations.tsv -g genetic_map.tsv
+haplophaser scaffold scaffolds.vcf.gz -p populations.tsv -g genetic_map.tsv
 
 # Run quality control checks
-phaser qc variants.vcf.gz -p populations.tsv
+haplophaser qc variants.vcf.gz -p populations.tsv
 ```
 
 ### Population File Format
 
-Phaser uses TSV or YAML files to define population structure:
+Haplophaser uses TSV or YAML files to define population structure:
 
 **TSV format** (`populations.tsv`):
 ```
@@ -122,21 +122,21 @@ populations:
 Generate a configuration template:
 
 ```bash
-phaser init-config -o phaser.yaml
+haplophaser init-config -o haplophaser.yaml
 ```
 
 Then customize and use:
 
 ```bash
-phaser proportion variants.vcf.gz -p populations.tsv -c phaser.yaml
+haplophaser proportion variants.vcf.gz -p populations.tsv -c haplophaser.yaml
 ```
 
 ## Python API
 
 ```python
-from phaser import Sample, Population, PopulationRole
-from phaser.core.models import make_hexaploid_sample
-from phaser.io import load_populations_yaml, VCFReader
+from haplophaser import Sample, Population, PopulationRole
+from haplophaser.core.models import make_hexaploid_sample
+from haplophaser.io import load_populations_yaml, VCFReader
 
 # Create samples programmatically
 b73 = Sample(name="B73", ploidy=2, population="founders")
@@ -155,7 +155,7 @@ with VCFReader("variants.vcf.gz") as reader:
 
 ## Coordinate System
 
-Phaser uses **0-based, half-open intervals** (BED-style) internally:
+Haplophaser uses **0-based, half-open intervals** (BED-style) internally:
 - Position 0 is the first base
 - Intervals are `[start, end)` — start is included, end is excluded
 
@@ -170,7 +170,7 @@ Conversion to/from 1-based systems (VCF, GFF) happens automatically during I/O.
 pytest
 
 # Run with coverage
-pytest --cov=phaser --cov-report=html
+pytest --cov=haplophaser --cov-report=html
 
 # Run specific test file
 pytest tests/test_models.py
@@ -192,11 +192,11 @@ mypy src
 ### Project Structure
 
 ```
-phaser/
+haplophaser/
 ├── pyproject.toml          # Package configuration
 ├── README.md
 ├── src/
-│   └── phaser/
+│   └── haplophaser/
 │       ├── __init__.py     # Package exports
 │       ├── core/
 │       │   ├── models.py   # Data models (Sample, Variant, etc.)
@@ -220,19 +220,21 @@ phaser/
 - [x] Configuration system
 - [x] Population file I/O
 - [x] CLI skeleton
-- [ ] VCF reading implementation
-- [ ] Window-based analysis
-- [ ] HMM-based haplotype inference
-- [ ] Chromosome painting
-- [ ] Proportion estimation
-- [ ] Scaffold ordering
-- [ ] Integration with chromoplot for visualization
+- [x] VCF reading implementation
+- [x] Window-based analysis
+- [x] HMM-based haplotype inference
+- [x] Chromosome painting
+- [x] Proportion estimation
+- [x] Scaffold ordering
+- [x] Integration with chromoplot for visualization
+- [x] Expression bias analysis
+- [x] Subgenome dominance testing
 
 ## Citation
 
-If you use Phaser in your research, please cite:
+If you use Haplophaser in your research, please cite:
 
-> Phaser: Haplotype analysis toolkit for complex genomes. (in preparation)
+> Haplophaser: Haplotype analysis toolkit for complex genomes. (in preparation)
 
 ## License
 

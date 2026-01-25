@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from phaser.core.genetic_map import (
+from haplophaser.core.genetic_map import (
     ChromosomeMap,
     GeneticMap,
     MapPosition,
@@ -258,7 +258,7 @@ class TestMappingFunctions:
 
     def test_haldane_to_probability(self) -> None:
         """Test Haldane function."""
-        from phaser.core.genetic_map import haldane_to_probability
+        from haplophaser.core.genetic_map import haldane_to_probability
 
         # 0 cM -> 0 probability
         assert haldane_to_probability(0) == pytest.approx(0.0)
@@ -271,7 +271,7 @@ class TestMappingFunctions:
 
     def test_kosambi_to_probability(self) -> None:
         """Test Kosambi function."""
-        from phaser.core.genetic_map import kosambi_to_probability
+        from haplophaser.core.genetic_map import kosambi_to_probability
 
         # 0 cM -> 0 probability
         assert kosambi_to_probability(0) == pytest.approx(0.0)
