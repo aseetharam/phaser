@@ -1,19 +1,23 @@
 # Proportion Module
 
-::: haplophaser.proportion
+Haplotype proportion estimation.
 
 ## Window-based Estimation
 
-::: haplophaser.proportion.windows
+Estimate haplotype proportions using sliding windows.
+
+- `WindowProportionEstimator` - Window-based proportion estimation
 
 ## HMM-based Estimation
 
-::: haplophaser.proportion.hmm
+Hidden Markov Model-based haplotype inference.
 
-## Haplotype Blocks
-
-::: haplophaser.proportion.blocks
+- `HaplotypeHMM` - HMM for haplotype block inference
 
 ## Results
 
-::: haplophaser.proportion.results
+Data structures for storing proportion estimation results.
+
+- Window-level proportions
+- Genome-wide summaries
+- Confidence intervals

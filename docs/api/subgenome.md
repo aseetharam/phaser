@@ -1,15 +1,23 @@
 # Subgenome Module
 
-::: haplophaser.subgenome
+Subgenome analysis for polyploid organisms.
 
 ## Synteny-based Assignment
 
-::: haplophaser.subgenome.synteny
+Assign genes to subgenomes based on synteny.
 
-## Integration
+- `SyntenyAssigner` - Assign genes based on syntenic relationships
 
-::: haplophaser.subgenome.integrate
+## Fractionation Analysis
 
-## Models
+Analyze gene loss and retention patterns.
 
-::: haplophaser.subgenome.models
+- `FractionationAnalyzer` - Analyze fractionation bias
+- Compare gene retention between subgenomes
+
+## Ortholog-based Assignment
+
+Assign genes using ortholog relationships.
+
+- Use reference genome subgenome assignments
+- Transfer annotations via orthology

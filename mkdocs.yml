@@ -70,8 +70,17 @@ nav:
     - Expression Bias: tutorials/expression_bias.md
   - Reference:
     - CLI Reference: cli/index.md
-    - API Reference: api/index.md
+    - API Reference:
+      - Overview: api/index.md
+      - I/O: api/io.md
+      - Markers: api/markers.md
+      - Proportion: api/proportion.md
+      - Assembly: api/assembly.md
+      - Subgenome: api/subgenome.md
+      - Expression: api/expression.md
+      - Models: api/models.md
     - File Formats: file_formats.md
+    - Visualization: visualization.md
   - Help:
     - FAQ: faq.md
     - Contributing: https://github.com/aseetharam/haplophaser/blob/main/CONTRIBUTING.md

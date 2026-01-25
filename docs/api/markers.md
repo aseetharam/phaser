@@ -1,15 +1,18 @@
 # Markers Module
 
-::: haplophaser.markers
+Diagnostic marker discovery and filtering.
 
 ## Diagnostic Markers
 
-::: haplophaser.markers.diagnostic
+Classes and functions for finding diagnostic markers between populations.
 
-## Multi-founder Markers
+- `DiagnosticMarkerFinder` - Find diagnostic markers between populations
+- `DiagnosticMarker` - Individual marker with metadata
 
-::: haplophaser.markers.multifounder
+## Marker Filtering
 
-## Quality Assessment
+Utilities for filtering and quality control of markers.
 
-::: haplophaser.markers.quality
+- Filter by frequency difference
+- Filter by missing data rate
+- Filter by sample count

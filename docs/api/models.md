@@ -1,15 +1,27 @@
 # Core Models
 
-::: haplophaser.core.models
+Data model classes used throughout Haplophaser.
 
-## Sample and Population
+## Expression Models
 
-Core data structures for representing samples and populations.
+Data structures for expression data.
 
-## Variant
+- `ExpressionMatrix` - Matrix of expression values
+- `HomeologPair` - Homeolog gene pair
+- `SampleMetadata` - Sample metadata container
+
+## Variant Models
 
 Data structures for genomic variants.
 
-## Configuration
+- Variant representation
+- Genotype encoding
+- Allele frequency storage
 
-::: haplophaser.core.config
+## Population Models
+
+Data structures for population information.
+
+- Sample groupings
+- Founder/derived relationships
+- Population statistics
