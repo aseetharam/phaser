@@ -826,7 +826,11 @@ def compare(
 
 def _load_proportions_from_file(path: Path) -> ProportionResults:
     """Load proportions from TSV or JSON file."""
-    from haplophaser.proportion.results import ProportionResults, SampleProportions, WindowProportion
+    from haplophaser.proportion.results import (
+        ProportionResults,
+        SampleProportions,
+        WindowProportion,
+    )
 
     suffix = path.suffix.lower()
 
@@ -3235,7 +3239,10 @@ def subgenome_fractionation(
     """
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
-    from haplophaser.subgenome.fractionation import FractionationAnalyzer, write_fractionation_report
+    from haplophaser.subgenome.fractionation import (
+        FractionationAnalyzer,
+        write_fractionation_report,
+    )
     from haplophaser.subgenome.models import SubgenomeConfig
 
     console.print(f"[bold blue]Haplophaser[/bold blue] v{__version__}")
@@ -3459,7 +3466,10 @@ def subgenome_pipeline(
 
     from rich.progress import Progress, SpinnerColumn, TextColumn
 
-    from haplophaser.subgenome.fractionation import FractionationAnalyzer, write_fractionation_report
+    from haplophaser.subgenome.fractionation import (
+        FractionationAnalyzer,
+        write_fractionation_report,
+    )
     from haplophaser.subgenome.homeologs import HomeologFinder, write_homeolog_pairs
     from haplophaser.subgenome.integrate import SubgenomeIntegrator
     from haplophaser.subgenome.models import SubgenomeConfig

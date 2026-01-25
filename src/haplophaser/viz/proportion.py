@@ -58,7 +58,7 @@ class ProportionFigure:
         self._tracks: list[tuple[str, dict]] = []
         self._fig: cp.GenomeFigure | None = None
 
-    def add_ideogram(self, **style) -> "ProportionFigure":
+    def add_ideogram(self, **style) -> ProportionFigure:
         """Add chromosome ideogram track."""
         self._tracks.append(("ideogram", {"style": style}))
         return self
@@ -68,7 +68,7 @@ class ProportionFigure:
         path: str | Path,
         label: str = "Haplotypes",
         **style,
-    ) -> "ProportionFigure":
+    ) -> ProportionFigure:
         """
         Add haplotype block track.
 
@@ -98,7 +98,7 @@ class ProportionFigure:
         founder: str,
         label: str | None = None,
         **style,
-    ) -> "ProportionFigure":
+    ) -> ProportionFigure:
         """
         Add proportion signal track for a specific founder.
 
@@ -128,7 +128,7 @@ class ProportionFigure:
         path: str | Path,
         label: str = "Genes",
         **style,
-    ) -> "ProportionFigure":
+    ) -> ProportionFigure:
         """Add gene track."""
         self._tracks.append((
             "gene",
@@ -145,7 +145,7 @@ class ProportionFigure:
         path: str | Path,
         label: str | None = None,
         **style,
-    ) -> "ProportionFigure":
+    ) -> ProportionFigure:
         """Add generic feature track from BED."""
         self._tracks.append((
             "feature",
@@ -162,7 +162,7 @@ class ProportionFigure:
         path: str | Path,
         label: str = "Breakpoints",
         **style,
-    ) -> "ProportionFigure":
+    ) -> ProportionFigure:
         """Add recombination breakpoint markers."""
         self._tracks.append((
             "annotation",
@@ -174,7 +174,7 @@ class ProportionFigure:
         ))
         return self
 
-    def add_scale_bar(self, **style) -> "ProportionFigure":
+    def add_scale_bar(self, **style) -> ProportionFigure:
         """Add scale bar."""
         self._tracks.append(("scale", {"style": style}))
         return self
@@ -304,7 +304,7 @@ class ProportionGenomeFigure:
         self._tracks: list[tuple[str, dict]] = []
         self._layout: cp.GenomeLayout | None = None
 
-    def add_ideogram(self, **style) -> "ProportionGenomeFigure":
+    def add_ideogram(self, **style) -> ProportionGenomeFigure:
         """Add ideogram track to all chromosomes."""
         self._tracks.append(("ideogram", {"style": style}))
         return self
@@ -314,7 +314,7 @@ class ProportionGenomeFigure:
         path: str | Path,
         label: str = "Haplotypes",
         **style,
-    ) -> "ProportionGenomeFigure":
+    ) -> ProportionGenomeFigure:
         """Add haplotype track to all chromosomes."""
         self._tracks.append((
             "haplotype",

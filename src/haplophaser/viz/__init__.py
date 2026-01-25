@@ -17,6 +17,10 @@ Examples
 """
 
 # High-level preset functions
+# Figure classes for customization
+from .assembly import AssemblyPaintingFigure
+from .comparative import SyntenyFigure
+from .expression import ExpressionBiasFigure
 from .presets import (
     plot_assembly_painting,
     plot_expression_bias,
@@ -25,11 +29,6 @@ from .presets import (
     plot_subgenome_assignment,
     plot_synteny,
 )
-
-# Figure classes for customization
-from .assembly import AssemblyPaintingFigure
-from .comparative import SyntenyFigure
-from .expression import ExpressionBiasFigure
 from .proportion import ProportionFigure, ProportionGenomeFigure
 from .subgenome import SubgenomeFigure
 

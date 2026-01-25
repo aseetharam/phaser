@@ -61,12 +61,12 @@ class SyntenyFigure:
         self._synteny_track: tuple[str, dict] | None = None
         self._layout: cp.ComparativeLayout | None = None
 
-    def add_ref_ideogram(self, **style) -> "SyntenyFigure":
+    def add_ref_ideogram(self, **style) -> SyntenyFigure:
         """Add reference chromosome ideogram."""
         self._ref_tracks.append(("ideogram", {"style": style}))
         return self
 
-    def add_query_ideogram(self, **style) -> "SyntenyFigure":
+    def add_query_ideogram(self, **style) -> SyntenyFigure:
         """Add query chromosome ideogram."""
         self._query_tracks.append(("ideogram", {"style": style}))
         return self
@@ -76,7 +76,7 @@ class SyntenyFigure:
         path: str | Path,
         label: str = "Genes",
         **style,
-    ) -> "SyntenyFigure":
+    ) -> SyntenyFigure:
         """Add reference gene track."""
         self._ref_tracks.append((
             "gene",
@@ -93,7 +93,7 @@ class SyntenyFigure:
         path: str | Path,
         label: str = "Genes",
         **style,
-    ) -> "SyntenyFigure":
+    ) -> SyntenyFigure:
         """Add query gene track."""
         self._query_tracks.append((
             "gene",
@@ -110,7 +110,7 @@ class SyntenyFigure:
         path: str | Path,
         label: str | None = None,
         **style,
-    ) -> "SyntenyFigure":
+    ) -> SyntenyFigure:
         """Add reference feature track."""
         self._ref_tracks.append((
             "feature",
@@ -127,7 +127,7 @@ class SyntenyFigure:
         path: str | Path,
         label: str | None = None,
         **style,
-    ) -> "SyntenyFigure":
+    ) -> SyntenyFigure:
         """Add query feature track."""
         self._query_tracks.append((
             "feature",
@@ -143,7 +143,7 @@ class SyntenyFigure:
         self,
         path: str | Path,
         **style,
-    ) -> "SyntenyFigure":
+    ) -> SyntenyFigure:
         """
         Add synteny ribbons from alignment file.
 

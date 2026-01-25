@@ -16,11 +16,11 @@ RESULTS_DIR.mkdir(exist_ok=True)
 
 def main():
     """Run the complete analysis pipeline."""
+    from haplophaser.io.markers import save_markers
     from haplophaser.io.populations import load_populations
-    from haplophaser.io.markers import load_markers, save_markers
     from haplophaser.markers.diagnostic import DiagnosticMarkerFinder
-    from haplophaser.proportion.estimate import WindowProportionEstimator
     from haplophaser.proportion.blocks import HaplotypeBlockCaller
+    from haplophaser.proportion.estimate import WindowProportionEstimator
     from haplophaser.viz import plot_haplotype_proportions
 
     print("=== Maize NAM Haplotype Analysis ===\n")

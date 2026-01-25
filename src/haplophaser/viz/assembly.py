@@ -54,7 +54,7 @@ class AssemblyPaintingFigure:
         self._tracks: list[tuple[str, dict]] = []
         self._fig: cp.GenomeFigure | None = None
 
-    def add_ideogram(self, **style) -> "AssemblyPaintingFigure":
+    def add_ideogram(self, **style) -> AssemblyPaintingFigure:
         """Add contig/chromosome backbone."""
         self._tracks.append(("ideogram", {"style": style}))
         return self
@@ -64,7 +64,7 @@ class AssemblyPaintingFigure:
         path: str | Path,
         label: str = "Haplotype",
         **style,
-    ) -> "AssemblyPaintingFigure":
+    ) -> AssemblyPaintingFigure:
         """
         Add contig haplotype painting track.
 
@@ -91,7 +91,7 @@ class AssemblyPaintingFigure:
         path: str | Path,
         label: str = "Chimeras",
         **style,
-    ) -> "AssemblyPaintingFigure":
+    ) -> AssemblyPaintingFigure:
         """
         Add chimera breakpoint markers.
 
@@ -128,7 +128,7 @@ class AssemblyPaintingFigure:
         path: str | Path,
         label: str = "Markers",
         **style,
-    ) -> "AssemblyPaintingFigure":
+    ) -> AssemblyPaintingFigure:
         """Add diagnostic marker density track."""
         default_style = {
             "plot_type": "density",
@@ -146,7 +146,7 @@ class AssemblyPaintingFigure:
         ))
         return self
 
-    def add_scale_bar(self, **style) -> "AssemblyPaintingFigure":
+    def add_scale_bar(self, **style) -> AssemblyPaintingFigure:
         """Add scale bar."""
         self._tracks.append(("scale", {"style": style}))
         return self

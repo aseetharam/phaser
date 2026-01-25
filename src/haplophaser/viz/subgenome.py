@@ -116,7 +116,7 @@ class SubgenomeFigure:
         self._tracks: list[tuple[str, dict]] = []
         self._fig: cp.GenomeFigure | None = None
 
-    def add_ideogram(self, **style) -> "SubgenomeFigure":
+    def add_ideogram(self, **style) -> SubgenomeFigure:
         """Add chromosome backbone."""
         self._tracks.append(("ideogram", {"style": style}))
         return self
@@ -126,7 +126,7 @@ class SubgenomeFigure:
         path: str | Path,
         label: str = "Subgenome",
         **style,
-    ) -> "SubgenomeFigure":
+    ) -> SubgenomeFigure:
         """
         Add subgenome assignment track.
 
@@ -152,7 +152,7 @@ class SubgenomeFigure:
         path: str | Path,
         label: str = "Gene density",
         **style,
-    ) -> "SubgenomeFigure":
+    ) -> SubgenomeFigure:
         """Add gene density signal track."""
         self._tracks.append((
             "signal",
@@ -169,7 +169,7 @@ class SubgenomeFigure:
         path: str | Path,
         label: str = "Fractionation",
         **style,
-    ) -> "SubgenomeFigure":
+    ) -> SubgenomeFigure:
         """
         Add fractionation bias track.
 
@@ -185,7 +185,7 @@ class SubgenomeFigure:
         ))
         return self
 
-    def add_scale_bar(self, **style) -> "SubgenomeFigure":
+    def add_scale_bar(self, **style) -> SubgenomeFigure:
         """Add scale bar."""
         self._tracks.append(("scale", {"style": style}))
         return self

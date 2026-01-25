@@ -4,7 +4,6 @@ Integration tests for phaser + chromoplot visualization.
 
 from __future__ import annotations
 
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -26,7 +25,7 @@ class TestHaplophaserChromoplotIntegration:
 
     def test_color_utilities_exist(self):
         """Test color utility functions are available."""
-        from haplophaser.viz.utils import get_founder_colors, get_phaser_theme
+        from haplophaser.viz.utils import get_phaser_theme
 
         # Test theme creation
         with patch("haplophaser.viz.utils.cp") as mock_cp:

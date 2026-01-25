@@ -9,10 +9,10 @@ import pytest
 from haplophaser.core.config import (
     CONFIG_TEMPLATE,
     FilterConfig,
+    HaplophaserConfig,
     HMMConfig,
     LoggingConfig,
     OutputConfig,
-    HaplophaserConfig,
     WindowConfig,
     get_default_config,
     load_config,

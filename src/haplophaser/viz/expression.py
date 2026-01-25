@@ -53,7 +53,7 @@ class ExpressionBiasFigure:
 
     def __init__(
         self,
-        bias_results: "BiasResults | str | Path",
+        bias_results: BiasResults | str | Path,
         figsize: tuple[float, float] | None = None,
     ):
         _check_matplotlib()
@@ -75,7 +75,7 @@ class ExpressionBiasFigure:
         highlight_significant: bool = True,
         fdr_threshold: float = 0.05,
         **kwargs,
-    ) -> "ExpressionBiasFigure":
+    ) -> ExpressionBiasFigure:
         """
         Create MA plot (log2 ratio vs mean expression).
 
@@ -151,7 +151,7 @@ class ExpressionBiasFigure:
         bins: int = 50,
         show_stats: bool = True,
         **kwargs,
-    ) -> "ExpressionBiasFigure":
+    ) -> ExpressionBiasFigure:
         """
         Plot distribution of expression bias values.
 
@@ -212,7 +212,7 @@ class ExpressionBiasFigure:
     def plot_bias_by_chromosome(
         self,
         **kwargs,
-    ) -> "ExpressionBiasFigure":
+    ) -> ExpressionBiasFigure:
         """Plot expression bias by chromosome."""
         # Implementation for chromosome-level bias plot
         self._fig, self._ax = plt.subplots(figsize=self.figsize)

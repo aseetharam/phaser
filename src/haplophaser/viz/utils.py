@@ -62,7 +62,7 @@ def get_founder_colors(
 
 
 def results_to_bed(
-    results: "ProportionResults | list",
+    results: ProportionResults | list,
     output: str | Path,
     sample: str | None = None,
 ) -> Path:
@@ -108,7 +108,7 @@ def results_to_bed(
 
 
 def proportions_to_bedgraph(
-    results: "ProportionResults",
+    results: ProportionResults,
     output_prefix: str | Path,
     founder: str,
     sample: str | None = None,
@@ -150,7 +150,7 @@ def proportions_to_bedgraph(
 
 
 def expression_to_bed(
-    bias_results: "BiasResults",
+    bias_results: BiasResults,
     output: str | Path,
     value: str = "log2ratio",
 ) -> Path:
