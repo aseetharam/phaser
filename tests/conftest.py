@@ -453,7 +453,9 @@ def test_expression_bias(tmp_path: Path) -> Path:
 
     content = "gene1\tgene2\tmean_log2ratio\tfdr\tmean_expression\n"
     for i in range(n_pairs):
-        content += f"gene_{i}_a\tgene_{i}_b\t{log2ratios[i]:.4f}\t{fdrs[i]:.4f}\t{mean_expr[i]:.4f}\n"
+        content += (
+            f"gene_{i}_a\tgene_{i}_b\t{log2ratios[i]:.4f}\t{fdrs[i]:.4f}\t{mean_expr[i]:.4f}\n"
+        )
 
     path = tmp_path / "expression_bias.tsv"
     path.write_text(content)

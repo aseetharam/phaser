@@ -782,9 +782,7 @@ class HomeologResult:
 
         return sorted(all_genes - paired_genes)
 
-    def pairs_by_subgenome_combination(
-        self, sg1: str, sg2: str
-    ) -> list[HomeologPair]:
+    def pairs_by_subgenome_combination(self, sg1: str, sg2: str) -> list[HomeologPair]:
         """Get pairs between two specific subgenomes.
 
         Parameters
@@ -881,9 +879,7 @@ class SubgenomeAssignmentResult:
         """
         return [a for a in self.assignments if a.subgenome == subgenome]
 
-    def assignments_for_region(
-        self, chrom: str, start: int, end: int
-    ) -> list[SubgenomeAssignment]:
+    def assignments_for_region(self, chrom: str, start: int, end: int) -> list[SubgenomeAssignment]:
         """Get assignments overlapping a region.
 
         Parameters

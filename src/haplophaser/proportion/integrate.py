@@ -114,9 +114,7 @@ class ResultsIntegrator:
         )
 
         for sample in window_proportions:
-            integrated_sample = self._integrate_sample(
-                sample, hmm_results, founders
-            )
+            integrated_sample = self._integrate_sample(sample, hmm_results, founders)
             integrated.add_sample(integrated_sample)
 
         return integrated
@@ -147,9 +145,7 @@ class ResultsIntegrator:
             )
 
             # Integrate based on strategy
-            integrated_window = self._integrate_window(
-                window, hmm_props, founders
-            )
+            integrated_window = self._integrate_window(window, hmm_props, founders)
             integrated_windows.append(integrated_window)
 
         return SampleProportions(
@@ -183,8 +179,7 @@ class ResultsIntegrator:
 
         # Find HMM positions within window
         window_indices = [
-            i for i, pos in enumerate(result.positions)
-            if window.start <= pos < window.end
+            i for i, pos in enumerate(result.positions) if window.start <= pos < window.end
         ]
 
         if not window_indices:
@@ -224,9 +219,7 @@ class ResultsIntegrator:
 
         # Apply integration strategy
         if self.strategy == IntegrationStrategy.HMM_PRIMARY:
-            integrated = self._integrate_hmm_primary(
-                window_props, hmm_props, founders, agreement
-            )
+            integrated = self._integrate_hmm_primary(window_props, hmm_props, founders, agreement)
             source = "hmm"
         elif self.strategy == IntegrationStrategy.WINDOW_PRIMARY:
             integrated = self._integrate_window_primary(
@@ -238,9 +231,7 @@ class ResultsIntegrator:
                 window_props, hmm_props, founders, agreement
             )
         else:  # WEIGHTED
-            integrated = self._integrate_weighted(
-                window_props, hmm_props, founders
-            )
+            integrated = self._integrate_weighted(window_props, hmm_props, founders)
             source = "weighted"
 
         # Calculate confidence
@@ -286,7 +277,7 @@ class ResultsIntegrator:
         self,
         window_props: dict[str, float],
         hmm_props: dict[str, float],
-        founders: list[str],
+        _founders: list[str],
         agreement: float,
     ) -> dict[str, float]:
         """Use HMM as primary, fall back to window when uncertain.

@@ -131,15 +131,15 @@ class TestExportMarkersVcf:
         lines = content.strip().split("\n")
 
         # Should have header lines and data
-        header_lines = [l for l in lines if l.startswith("##")]
+        header_lines = [line for line in lines if line.startswith("##")]
         assert len(header_lines) > 0
 
         # Should have column header
-        col_header = [l for l in lines if l.startswith("#CHROM")]
+        col_header = [line for line in lines if line.startswith("#CHROM")]
         assert len(col_header) == 1
 
         # Should have 3 variant lines
-        data_lines = [l for l in lines if not l.startswith("#")]
+        data_lines = [line for line in lines if not line.startswith("#")]
         assert len(data_lines) == 3
 
     def test_vcf_format(self, tmp_path: Path, test_markers: DiagnosticMarkerSet) -> None:
@@ -148,7 +148,7 @@ class TestExportMarkersVcf:
         export_markers_vcf(test_markers, output_path)
 
         content = output_path.read_text()
-        lines = [l for l in content.strip().split("\n") if not l.startswith("#")]
+        lines = [line for line in content.strip().split("\n") if not line.startswith("#")]
 
         for line in lines:
             fields = line.split("\t")
@@ -329,7 +329,9 @@ class TestExportAllFormats:
         assert outputs["tsv"].exists()
         assert outputs["vcf"].exists()
 
-    def test_export_with_assessment(self, tmp_path: Path, test_markers: DiagnosticMarkerSet) -> None:
+    def test_export_with_assessment(
+        self, tmp_path: Path, test_markers: DiagnosticMarkerSet
+    ) -> None:
         """Test exporting with quality assessment."""
         assessment = MarkerQualityAssessment(test_markers)
         output_prefix = tmp_path / "markers"

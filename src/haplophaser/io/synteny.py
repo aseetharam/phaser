@@ -143,10 +143,7 @@ def detect_synteny_format(path: Path | str) -> SyntenyFormat:
         return SyntenyFormat.MCSCANX
 
     # Check for GENESPACE format (specific column headers)
-    if lines and any(
-        "og" in lines[0].lower() and "chr" in lines[0].lower()
-        for _ in [1]
-    ):
+    if lines and any("og" in lines[0].lower() and "chr" in lines[0].lower() for _ in [1]):
         return SyntenyFormat.GENESPACE
 
     # Check for PAF format (12+ tab-separated fields, specific pattern)
@@ -396,9 +393,7 @@ def _parse_mcscanx(path: Path) -> Iterator[SyntenyBlock]:
             if line.startswith("## Alignment"):
                 # Yield previous block if exists
                 if current_block_id and current_genes:
-                    yield _mcscanx_genes_to_block(
-                        current_block_id, current_genes, block_info
-                    )
+                    yield _mcscanx_genes_to_block(current_block_id, current_genes, block_info)
 
                 # Parse new block header
                 parts = line.split()
@@ -429,7 +424,7 @@ def _parse_mcscanx(path: Path) -> Iterator[SyntenyBlock]:
 def _mcscanx_genes_to_block(
     block_id: str,
     genes: list[tuple[str, str]],
-    info: dict[str, Any],
+    _info: dict[str, Any],
 ) -> SyntenyBlock:
     """Convert MCScanX gene pairs to a SyntenyBlock.
 
@@ -719,9 +714,16 @@ def write_synteny_blocks(
         else:
             # TSV format
             header = [
-                "query_chrom", "query_start", "query_end",
-                "ref_chrom", "ref_start", "ref_end",
-                "orientation", "n_anchors", "identity", "block_id",
+                "query_chrom",
+                "query_start",
+                "query_end",
+                "ref_chrom",
+                "ref_start",
+                "ref_end",
+                "orientation",
+                "n_anchors",
+                "identity",
+                "block_id",
             ]
             f.write("\t".join(header) + "\n")
 

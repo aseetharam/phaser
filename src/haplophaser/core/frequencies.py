@@ -246,14 +246,12 @@ class AlleleFrequencyCalculator:
         pop_names = [p.name for p in populations]
 
         result = AlleleFrequencies(populations=pop_names)
-        n_processed = 0
 
-        for variant in variants:
+        for n_processed, variant in enumerate(variants, start=1):
             var_freq = self._calculate_variant(variant, sample_to_pop, pop_names)
             if var_freq is not None:
                 result.add(var_freq)
 
-            n_processed += 1
             if n_processed % 100000 == 0:
                 logger.info(f"Processed {n_processed:,} variants")
 
@@ -329,11 +327,7 @@ class AlleleFrequencyCalculator:
         alleles = [variant.ref] + variant.alt
 
         # Check if we should use read counts
-        use_ad = (
-            self.use_read_counts
-            and "sample_ad" in variant.info
-            and variant.info["sample_ad"]
-        )
+        use_ad = self.use_read_counts and "sample_ad" in variant.info and variant.info["sample_ad"]
 
         # Process each sample
         for sample, genotype in variant.genotypes.items():

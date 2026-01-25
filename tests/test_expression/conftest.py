@@ -58,23 +58,31 @@ def expression_samples() -> list[ExpressionSample]:
 def expression_matrix(expression_samples) -> ExpressionMatrix:
     """Create test expression matrix."""
     gene_ids = [
-        "gene1", "gene2", "gene3", "gene4",
-        "gene5", "gene6", "gene7", "gene8",
+        "gene1",
+        "gene2",
+        "gene3",
+        "gene4",
+        "gene5",
+        "gene6",
+        "gene7",
+        "gene8",
     ]
 
     # Create expression values (genes x samples)
     # Simulate different expression patterns
     np.random.seed(42)
-    values = np.array([
-        [10.0, 12.0, 8.0, 9.0],    # gene1 - moderate expression
-        [5.0, 4.0, 6.0, 5.5],      # gene2 - lower, homeolog of gene1
-        [20.0, 22.0, 25.0, 28.0],  # gene3 - high, increases in drought
-        [18.0, 19.0, 12.0, 10.0],  # gene4 - homeolog of gene3, decreases
-        [0.5, 0.3, 0.4, 0.2],      # gene5 - lowly expressed
-        [15.0, 16.0, 14.0, 15.0],  # gene6 - homeolog of gene5, higher
-        [8.0, 9.0, 8.5, 9.0],      # gene7 - balanced
-        [7.5, 8.5, 8.0, 8.5],      # gene8 - homeolog of gene7, balanced
-    ])
+    values = np.array(
+        [
+            [10.0, 12.0, 8.0, 9.0],  # gene1 - moderate expression
+            [5.0, 4.0, 6.0, 5.5],  # gene2 - lower, homeolog of gene1
+            [20.0, 22.0, 25.0, 28.0],  # gene3 - high, increases in drought
+            [18.0, 19.0, 12.0, 10.0],  # gene4 - homeolog of gene3, decreases
+            [0.5, 0.3, 0.4, 0.2],  # gene5 - lowly expressed
+            [15.0, 16.0, 14.0, 15.0],  # gene6 - homeolog of gene5, higher
+            [8.0, 9.0, 8.5, 9.0],  # gene7 - balanced
+            [7.5, 8.5, 8.0, 8.5],  # gene8 - homeolog of gene7, balanced
+        ]
+    )
 
     return ExpressionMatrix(
         gene_ids=gene_ids,

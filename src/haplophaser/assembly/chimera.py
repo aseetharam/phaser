@@ -204,28 +204,39 @@ class ChimeraReport:
         import pandas as pd
 
         if not self.switches:
-            return pd.DataFrame(columns=[
-                "contig", "switch_position", "ci_lower", "ci_upper",
-                "left_founder", "right_founder", "left_confidence",
-                "right_confidence", "n_markers_left", "n_markers_right",
-            ])
+            return pd.DataFrame(
+                columns=[
+                    "contig",
+                    "switch_position",
+                    "ci_lower",
+                    "ci_upper",
+                    "left_founder",
+                    "right_founder",
+                    "left_confidence",
+                    "right_confidence",
+                    "n_markers_left",
+                    "n_markers_right",
+                ]
+            )
 
         rows = []
         for s in self.switches:
-            rows.append({
-                "contig": s.contig,
-                "switch_position": s.switch_position,
-                "ci_lower": s.switch_position_ci[0],
-                "ci_upper": s.switch_position_ci[1],
-                "left_founder": s.left_founder,
-                "right_founder": s.right_founder,
-                "left_confidence": s.left_confidence,
-                "right_confidence": s.right_confidence,
-                "n_markers_left": s.n_markers_left,
-                "n_markers_right": s.n_markers_right,
-                "left_proportion": s.left_proportion,
-                "right_proportion": s.right_proportion,
-            })
+            rows.append(
+                {
+                    "contig": s.contig,
+                    "switch_position": s.switch_position,
+                    "ci_lower": s.switch_position_ci[0],
+                    "ci_upper": s.switch_position_ci[1],
+                    "left_founder": s.left_founder,
+                    "right_founder": s.right_founder,
+                    "left_confidence": s.left_confidence,
+                    "right_confidence": s.right_confidence,
+                    "n_markers_left": s.n_markers_left,
+                    "n_markers_right": s.n_markers_right,
+                    "left_proportion": s.left_proportion,
+                    "right_proportion": s.right_proportion,
+                }
+            )
 
         return pd.DataFrame(rows)
 
@@ -309,9 +320,7 @@ class ChimeraDetector:
 
             contigs_analyzed += 1
 
-            switches = self.detect_in_contig(
-                contig_name, contig.length, contig_hits, founders
-            )
+            switches = self.detect_in_contig(contig_name, contig.length, contig_hits, founders)
 
             if switches:
                 all_switches.extend(switches)
@@ -373,9 +382,7 @@ class ChimeraDetector:
         sorted_hits = sorted(hits, key=lambda h: h.position)
 
         # Calculate founder proportions in sliding windows
-        windows = self._calculate_window_proportions(
-            sorted_hits, contig_length, founders
-        )
+        windows = self._calculate_window_proportions(sorted_hits, contig_length, founders)
 
         if len(windows) < 2:
             return []
@@ -386,9 +393,7 @@ class ChimeraDetector:
         # Refine switch positions
         refined_switches = []
         for switch in switches:
-            refined = self._refine_switch_position(
-                switch, sorted_hits, contig_name, founders
-            )
+            refined = self._refine_switch_position(switch, sorted_hits, contig_name, founders)
             if refined:
                 refined_switches.append(refined)
 
@@ -422,10 +427,7 @@ class ChimeraDetector:
             end = min(start + self.window_size, contig_length)
 
             # Get hits in window
-            window_hits = [
-                h for h in sorted_hits
-                if start <= h.position < end
-            ]
+            window_hits = [h for h in sorted_hits if start <= h.position < end]
 
             if len(window_hits) < self.min_markers_per_window:
                 continue
@@ -448,16 +450,18 @@ class ChimeraDetector:
             dominant = max(founder_props, key=founder_props.get)
             dominant_prop = founder_props[dominant]
 
-            windows.append({
-                "start": start,
-                "end": end,
-                "midpoint": (start + end) // 2,
-                "n_markers": len(window_hits),
-                "founder_counts": founder_counts,
-                "founder_proportions": founder_props,
-                "dominant_founder": dominant,
-                "dominant_proportion": dominant_prop,
-            })
+            windows.append(
+                {
+                    "start": start,
+                    "end": end,
+                    "midpoint": (start + end) // 2,
+                    "n_markers": len(window_hits),
+                    "founder_counts": founder_counts,
+                    "founder_proportions": founder_props,
+                    "dominant_founder": dominant,
+                    "dominant_proportion": dominant_prop,
+                }
+            )
 
         return windows
 
@@ -465,7 +469,7 @@ class ChimeraDetector:
         self,
         windows: list[dict],
         contig_name: str,
-        founders: list[str],
+        _founders: list[str],
     ) -> list[ChimericRegion]:
         """Find switch points from window data.
 
@@ -490,40 +494,39 @@ class ChimeraDetector:
             w2 = windows[i + 1]
 
             # Check for founder change
-            if w1["dominant_founder"] != w2["dominant_founder"]:
-                # Check confidence
-                if (w1["dominant_proportion"] >= self.min_confidence and
-                    w2["dominant_proportion"] >= self.min_confidence):
+            if (
+                w1["dominant_founder"] != w2["dominant_founder"]
+                and w1["dominant_proportion"] >= self.min_confidence
+                and w2["dominant_proportion"] >= self.min_confidence
+            ):
+                # Calculate proportion change
+                left_founder = w1["dominant_founder"]
+                right_founder = w2["dominant_founder"]
 
-                    # Calculate proportion change
-                    left_founder = w1["dominant_founder"]
-                    right_founder = w2["dominant_founder"]
+                left_prop_change = w1["founder_proportions"].get(left_founder, 0) - w2[
+                    "founder_proportions"
+                ].get(left_founder, 0)
 
-                    left_prop_change = (
-                        w1["founder_proportions"].get(left_founder, 0) -
-                        w2["founder_proportions"].get(left_founder, 0)
+                if abs(left_prop_change) >= self.switch_threshold:
+                    # Preliminary switch position is between windows
+                    switch_pos = (w1["end"] + w2["start"]) // 2
+                    ci_start = w1["midpoint"]
+                    ci_end = w2["midpoint"]
+
+                    switch = ChimericRegion(
+                        contig=contig_name,
+                        switch_position=switch_pos,
+                        switch_position_ci=(ci_start, ci_end),
+                        left_founder=left_founder,
+                        right_founder=right_founder,
+                        left_confidence=w1["dominant_proportion"],
+                        right_confidence=w2["dominant_proportion"],
+                        n_markers_left=w1["n_markers"],
+                        n_markers_right=w2["n_markers"],
+                        left_proportion=w1["dominant_proportion"],
+                        right_proportion=w2["dominant_proportion"],
                     )
-
-                    if abs(left_prop_change) >= self.switch_threshold:
-                        # Preliminary switch position is between windows
-                        switch_pos = (w1["end"] + w2["start"]) // 2
-                        ci_start = w1["midpoint"]
-                        ci_end = w2["midpoint"]
-
-                        switch = ChimericRegion(
-                            contig=contig_name,
-                            switch_position=switch_pos,
-                            switch_position_ci=(ci_start, ci_end),
-                            left_founder=left_founder,
-                            right_founder=right_founder,
-                            left_confidence=w1["dominant_proportion"],
-                            right_confidence=w2["dominant_proportion"],
-                            n_markers_left=w1["n_markers"],
-                            n_markers_right=w2["n_markers"],
-                            left_proportion=w1["dominant_proportion"],
-                            right_proportion=w2["dominant_proportion"],
-                        )
-                        switches.append(switch)
+                    switches.append(switch)
 
         return switches
 
@@ -532,7 +535,7 @@ class ChimeraDetector:
         switch: ChimericRegion,
         sorted_hits: list[MarkerHit],
         contig_name: str,
-        founders: list[str],
+        _founders: list[str],
     ) -> ChimericRegion | None:
         """Refine switch position using marker-level data.
 
@@ -559,10 +562,7 @@ class ChimeraDetector:
         region_start = max(0, ci_start - margin)
         region_end = ci_end + margin
 
-        region_hits = [
-            h for h in sorted_hits
-            if region_start <= h.position <= region_end
-        ]
+        region_hits = [h for h in sorted_hits if region_start <= h.position <= region_end]
 
         if len(region_hits) < 4:
             return switch  # Can't refine, return original
@@ -582,14 +582,8 @@ class ChimeraDetector:
             left_hits = region_hits[:i]
             right_hits = region_hits[i:]
 
-            left_count = sum(
-                1 for h in left_hits
-                if h.inferred_founder() == left_founder
-            )
-            right_count = sum(
-                1 for h in right_hits
-                if h.inferred_founder() == right_founder
-            )
+            left_count = sum(1 for h in left_hits if h.inferred_founder() == left_founder)
+            right_count = sum(1 for h in right_hits if h.inferred_founder() == right_founder)
 
             # Score = how well this split separates the founders
             left_prop = left_count / len(left_hits) if left_hits else 0

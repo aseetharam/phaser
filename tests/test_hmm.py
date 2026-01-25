@@ -32,7 +32,7 @@ def two_founder_markers() -> DiagnosticMarkerSet:
     for i in range(10):
         markers.append(
             DiagnosticMarker(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -56,7 +56,7 @@ def three_founder_markers() -> DiagnosticMarkerSet:
     for i in range(15):
         markers.append(
             DiagnosticMarker(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -84,7 +84,7 @@ def pure_a_genotypes() -> SampleMarkerGenotypes:
     for i in range(10):
         genos.add_genotype(
             MarkerGenotype(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -106,7 +106,7 @@ def pure_b_genotypes() -> SampleMarkerGenotypes:
     for i in range(10):
         genos.add_genotype(
             MarkerGenotype(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -129,7 +129,7 @@ def recombinant_genotypes() -> SampleMarkerGenotypes:
     for i in range(5):
         genos.add_genotype(
             MarkerGenotype(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -142,7 +142,7 @@ def recombinant_genotypes() -> SampleMarkerGenotypes:
     for i in range(5, 10):
         genos.add_genotype(
             MarkerGenotype(
-                variant_id=f"chr1:{i*1000}:A:T",
+                variant_id=f"chr1:{i * 1000}:A:T",
                 chrom="chr1",
                 pos=i * 1000,
                 ref="A",
@@ -223,6 +223,7 @@ class TestHaplotypeHMMInference:
         assert result.viterbi_path is not None
         # Should be mostly state A/A (viterbi_path is list[str])
         from collections import Counter
+
         state_counts = Counter(result.viterbi_path)
         most_common_state = state_counts.most_common(1)[0][0]
         assert most_common_state == "A/A"
@@ -245,6 +246,7 @@ class TestHaplotypeHMMInference:
 
         # Viterbi path should be all B/B (viterbi_path is list[str])
         from collections import Counter
+
         state_counts = Counter(result.viterbi_path)
         most_common_state = state_counts.most_common(1)[0][0]
         assert most_common_state == "B/B"
@@ -433,11 +435,13 @@ class TestHMMResult:
             chrom="chr1",
             markers=["m1", "m2", "m3"],
             positions=[1000, 2000, 3000],
-            posteriors=np.array([
-                [0.9, 0.1, 0.0],
-                [0.5, 0.3, 0.2],
-                [0.1, 0.2, 0.7],
-            ]),
+            posteriors=np.array(
+                [
+                    [0.9, 0.1, 0.0],
+                    [0.5, 0.3, 0.2],
+                    [0.1, 0.2, 0.7],
+                ]
+            ),
             viterbi_path=["A/A", "A/A", "B/B"],
             smoothed_proportions=[
                 {"A": 0.9, "B": 0.1},

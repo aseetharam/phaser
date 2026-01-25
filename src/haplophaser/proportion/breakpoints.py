@@ -352,8 +352,7 @@ class BreakpointFinder:
                 # proportion change for the transitioning founders
                 # Use max change across all founders
                 max_change = max(
-                    abs(curr_props.get(f, 0.0) - prev_props.get(f, 0.0))
-                    for f in founders
+                    abs(curr_props.get(f, 0.0) - prev_props.get(f, 0.0)) for f in founders
                 )
 
                 if max_change >= self.min_change:

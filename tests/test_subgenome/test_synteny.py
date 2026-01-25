@@ -47,9 +47,7 @@ class TestSyntenyParsing:
 class TestSyntenySubgenomeAssigner:
     """Tests for SyntenySubgenomeAssigner."""
 
-    def test_assign_from_synteny(
-        self, tmp_synteny_tsv, tmp_reference_assignments, maize_config
-    ):
+    def test_assign_from_synteny(self, tmp_synteny_tsv, tmp_reference_assignments, maize_config):
         """Test assigning subgenomes via synteny."""
         assigner = SyntenySubgenomeAssigner(
             config=maize_config,
@@ -64,9 +62,7 @@ class TestSyntenySubgenomeAssigner:
         assert result.n_assignments > 0
         assert result.method == "synteny"
 
-    def test_assign_with_blocks_list(
-        self, synteny_blocks, tmp_reference_assignments, maize_config
-    ):
+    def test_assign_with_blocks_list(self, synteny_blocks, tmp_reference_assignments, maize_config):
         """Test assigning with pre-parsed blocks."""
         assigner = SyntenySubgenomeAssigner(
             config=maize_config,
@@ -80,9 +76,7 @@ class TestSyntenySubgenomeAssigner:
 
         assert result.n_assignments > 0
 
-    def test_min_block_size_filter(
-        self, tmp_synteny_tsv, tmp_reference_assignments, maize_config
-    ):
+    def test_min_block_size_filter(self, tmp_synteny_tsv, tmp_reference_assignments, maize_config):
         """Test that min_block_size filters small blocks."""
         # With very large min_block_size, no blocks should qualify
         assigner = SyntenySubgenomeAssigner(

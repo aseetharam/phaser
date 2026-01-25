@@ -124,7 +124,7 @@ class ContigOrienter:
         self,
         contig_name: str,
         placement: ContigPlacement | None,
-        contig_map: ContigMarkerMap,
+        contig_map: ContigMarkerMap,  # noqa: ARG002
         painting: AssemblyPainting | None,
     ) -> OrientationCall:
         """Infer orientation for a single contig.
@@ -169,9 +169,7 @@ class ContigOrienter:
                     evidence.append("haplotype_gradient")
 
         # Combine scores
-        orientation, confidence = self._combine_scores(
-            marker_score, haplotype_score, n_markers
-        )
+        orientation, confidence = self._combine_scores(marker_score, haplotype_score, n_markers)
 
         return OrientationCall(
             contig=contig_name,
@@ -183,9 +181,7 @@ class ContigOrienter:
             n_markers=n_markers,
         )
 
-    def _marker_order_score(
-        self, markers: list
-    ) -> float | None:
+    def _marker_order_score(self, markers: list) -> float | None:
         """Calculate marker order correlation score.
 
         Computes Spearman correlation between physical position
@@ -263,7 +259,7 @@ class ContigOrienter:
         window_positions = []
 
         for i in range(0, len(sorted_data) - self.min_markers + 1):
-            window_founders = [f for _, f in sorted_data[i:i + self.min_markers]]
+            window_founders = [f for _, f in sorted_data[i : i + self.min_markers]]
             prop = sum(1 for f in window_founders if f == majority_founder) / len(window_founders)
             window_props.append(prop)
             window_positions.append(sorted_data[i + self.min_markers // 2][0])
@@ -338,8 +334,8 @@ class ContigOrienter:
     def infer_from_neighbors(
         self,
         contig: str,
-        left_neighbor: str | None,
-        right_neighbor: str | None,
+        _left_neighbor: str | None,
+        _right_neighbor: str | None,
         left_haplotype: str | None,
         right_haplotype: str | None,
         painting: AssemblyPainting,

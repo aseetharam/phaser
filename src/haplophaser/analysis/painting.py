@@ -140,7 +140,11 @@ class AncestryPainting:
         for i, sample in enumerate(self.samples):
             for j, bin in enumerate(self.bins):
                 founder_idx = int(self.matrix[i, j])
-                founder = self.founders[founder_idx] if 0 <= founder_idx < len(self.founders) else "Unknown"
+                founder = (
+                    self.founders[founder_idx]
+                    if 0 <= founder_idx < len(self.founders)
+                    else "Unknown"
+                )
                 row = {
                     "sample": sample,
                     "chrom": bin.chrom,
@@ -289,7 +293,9 @@ class AncestryPainter:
         Returns:
             AncestryPainting object
         """
-        logger.info(f"Creating ancestry painting (resolution={self.resolution}bp, method={self.method})")
+        logger.info(
+            f"Creating ancestry painting (resolution={self.resolution}bp, method={self.method})"
+        )
 
         samples = proportions.sample_names
         founders = proportions.founders
@@ -378,9 +384,7 @@ class AncestryPainter:
                     continue
 
                 # Find markers in this bin
-                bin_mask = [
-                    bin.start <= pos < bin.end for pos in result.positions
-                ]
+                bin_mask = [bin.start <= pos < bin.end for pos in result.positions]
                 if not any(bin_mask):
                     continue
 
@@ -459,12 +463,14 @@ class AncestryPainter:
 
             while pos < length:
                 end = min(pos + self.resolution, length)
-                bins.append(GenomicBin(
-                    chrom=chrom,
-                    start=pos,
-                    end=end,
-                    index=global_idx,
-                ))
+                bins.append(
+                    GenomicBin(
+                        chrom=chrom,
+                        start=pos,
+                        end=end,
+                        index=global_idx,
+                    )
+                )
                 global_idx += 1
                 pos = end
 

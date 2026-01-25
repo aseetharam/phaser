@@ -69,7 +69,6 @@ class TestFullWorkflow:
         maize_expression,
         maize_sample_metadata,
         maize_homeologs,
-        tmp_path,
     ):
         """Test workflow from subgenome assignments to expression analysis."""
         from haplophaser.expression.bias import calculate_expression_bias
@@ -269,10 +268,12 @@ class TestFullWorkflow:
         ]
 
         # Create expression matrix
-        values = np.array([
-            [10.0, 12.0, 8.0],
-            [5.0, 4.0, 6.0],
-        ])
+        values = np.array(
+            [
+                [10.0, 12.0, 8.0],
+                [5.0, 4.0, 6.0],
+            ]
+        )
 
         matrix = ExpressionMatrix(
             gene_ids=["gene1", "gene2"],

@@ -177,10 +177,7 @@ class AssemblyPainting:
         # Per-founder statistics
         by_founder: dict[str, dict] = {}
         for founder in self.founders:
-            founder_contigs = [
-                c for c in self.contigs.values()
-                if c.assigned_founder == founder
-            ]
+            founder_contigs = [c for c in self.contigs.values() if c.assigned_founder == founder]
             by_founder[founder] = {
                 "n_contigs": len(founder_contigs),
                 "total_bp": sum(c.length for c in founder_contigs),
@@ -197,7 +194,9 @@ class AssemblyPainting:
             "total_assigned_bp": self.total_assigned_bp,
             "total_unassigned_bp": self.total_unassigned_bp,
             "total_chimeric_bp": self.total_chimeric_bp,
-            "assignment_rate_contigs": self.n_assigned / self.n_contigs if self.n_contigs > 0 else 0.0,
+            "assignment_rate_contigs": self.n_assigned / self.n_contigs
+            if self.n_contigs > 0
+            else 0.0,
             "assignment_rate_bp": self.total_assigned_bp / total_bp if total_bp > 0 else 0.0,
             "total_markers": total_markers,
             "by_founder": by_founder,
@@ -227,10 +226,7 @@ class AssemblyPainting:
         list[str]
             Names of contigs assigned to founder.
         """
-        return [
-            name for name, c in self.contigs.items()
-            if c.assigned_founder == founder
-        ]
+        return [name for name, c in self.contigs.items() if c.assigned_founder == founder]
 
     def unassigned(self) -> list[str]:
         """Return list of unassigned contig names.
@@ -536,11 +532,7 @@ class ContigPainter:
         assignment_rate = n_assigned / n_markers if n_markers > 0 else 0.0
 
         # Weighted combination
-        confidence = (
-            0.5 * proportion_score +
-            0.3 * size_score +
-            0.2 * assignment_rate
-        )
+        confidence = 0.5 * proportion_score + 0.3 * size_score + 0.2 * assignment_rate
 
         return round(min(confidence, 1.0), 3)
 

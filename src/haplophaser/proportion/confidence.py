@@ -89,10 +89,7 @@ class ConfidenceEstimator:
                 window_markers = []
 
                 for geno in genotypes.get_chromosome_genotypes(window.chrom):
-                    if (
-                        window.start <= geno.pos < window.end
-                        and not geno.is_missing
-                    ):
+                    if window.start <= geno.pos < window.end and not geno.is_missing:
                         marker = marker_by_id.get(geno.variant_id)
                         if marker is not None:
                             window_genos.append(geno)
@@ -131,7 +128,7 @@ class ConfidenceEstimator:
         genotypes: list,
         markers: list,
         founders: list[str],
-        point_estimates: dict[str, float],
+        _point_estimates: dict[str, float],
     ) -> dict[str, tuple[float, float]]:
         """Calculate bootstrap confidence intervals.
 
@@ -180,7 +177,7 @@ class ConfidenceEstimator:
     def _binomial_ci(
         self,
         genotypes: list,
-        markers: list,
+        _markers: list,
         founders: list[str],
         point_estimates: dict[str, float],
     ) -> dict[str, tuple[float, float]]:
@@ -213,11 +210,7 @@ class ConfidenceEstimator:
             # Wilson score interval
             denominator = 1 + z**2 / n_alleles
             center = (p + z**2 / (2 * n_alleles)) / denominator
-            margin = (
-                z
-                * np.sqrt(p * (1 - p) / n_alleles + z**2 / (4 * n_alleles**2))
-                / denominator
-            )
+            margin = z * np.sqrt(p * (1 - p) / n_alleles + z**2 / (4 * n_alleles**2)) / denominator
 
             lower = max(0.0, center - margin)
             upper = min(1.0, center + margin)
@@ -365,9 +358,7 @@ class ConfidenceEstimator:
         # Binary search
         for _ in range(50):  # Max iterations
             mid = (left + right) / 2
-            ll_mid = self._calc_log_likelihood(
-                genotypes, markers, founders, mid, target_founder
-            )
+            ll_mid = self._calc_log_likelihood(genotypes, markers, founders, mid, target_founder)
 
             # Likelihood ratio statistic
             lr_stat = 2 * (ll_mle - ll_mid)
@@ -414,9 +405,7 @@ class ConfidenceEstimator:
                 founder_ref = founder_freqs.get(marker.ref, 0.5)
                 founder_alt = founder_freqs.get(marker.alt, 0.5)
 
-                similarity = 1.0 - 0.5 * (
-                    abs(ref_freq - founder_ref) + abs(alt_freq - founder_alt)
-                )
+                similarity = 1.0 - 0.5 * (abs(ref_freq - founder_ref) + abs(alt_freq - founder_alt))
 
                 founder_contributions[founder] += similarity * weight
                 total_weight += weight / len(founders)

@@ -253,7 +253,7 @@ class MultiFounderMarkerSet:
 
         # Initialize all pairs
         for i, f1 in enumerate(self.founders):
-            for f2 in self.founders[i + 1:]:
+            for f2 in self.founders[i + 1 :]:
                 counts[(f1, f2)] = 0
 
         # Count markers
@@ -319,11 +319,7 @@ class MultiFounderMarkerFinder:
             raise ValueError("Need at least 2 founders")
 
         self.founders = founders
-        self.strategy = (
-            MultiFounderStrategy(strategy)
-            if isinstance(strategy, str)
-            else strategy
-        )
+        self.strategy = MultiFounderStrategy(strategy) if isinstance(strategy, str) else strategy
         self.min_freq_diff = min_freq_diff
         self.max_minor_freq = max_minor_freq
         self.min_samples = min_samples
@@ -364,12 +360,9 @@ class MultiFounderMarkerFinder:
             },
         )
 
-        n_processed = 0
-
-        for var_freq in frequencies:
+        for n_processed, var_freq in enumerate(frequencies, start=1):
             self._process_variant(var_freq, result)
 
-            n_processed += 1
             if n_processed % 100000 == 0:
                 logger.info(
                     f"Processed {n_processed:,} variants, "
@@ -469,9 +462,7 @@ class MultiFounderMarkerFinder:
                 continue
 
             # Classify marker
-            classification = self._classify_pairwise(
-                founder_freqs, f1, f2, ref, alt
-            )
+            classification = self._classify_pairwise(founder_freqs, f1, f2, ref, alt)
 
             # Create base diagnostic marker
             {f: founder_freqs[f] for f in founders}
@@ -481,7 +472,12 @@ class MultiFounderMarkerFinder:
                 pos=var_freq.pos,
                 ref=ref,
                 alt=alt,
-                founder_alleles={f: (ref if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0) else alt) for f in founders},
+                founder_alleles={
+                    f: (
+                        ref if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0) else alt
+                    )
+                    for f in founders
+                },
                 founder_frequencies=founder_freqs,
                 confidence=self._calculate_confidence(var_freq, founders, diff),
                 classification=classification,
@@ -542,7 +538,14 @@ class MultiFounderMarkerFinder:
                     pos=var_freq.pos,
                     ref=ref,
                     alt=alt,
-                    founder_alleles={f: (ref if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0) else alt) for f in founders},
+                    founder_alleles={
+                        f: (
+                            ref
+                            if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0)
+                            else alt
+                        )
+                        for f in founders
+                    },
                     founder_frequencies=founder_freqs,
                     confidence=self._calculate_confidence(var_freq, founders, min_diff),
                     classification=MarkerClassification.FULLY_DIAGNOSTIC,
@@ -591,12 +594,8 @@ class MultiFounderMarkerFinder:
             return
 
         # Check that groups are well-separated
-        ref_min_freq = min(
-            founder_freqs[f].get(ref, 0) for f in ref_founders
-        )
-        alt_min_freq = min(
-            founder_freqs[f].get(alt, 0) for f in alt_founders
-        )
+        ref_min_freq = min(founder_freqs[f].get(ref, 0) for f in ref_founders)
+        alt_min_freq = min(founder_freqs[f].get(alt, 0) for f in alt_founders)
 
         if ref_min_freq < 1 - self.max_minor_freq:
             return
@@ -616,7 +615,10 @@ class MultiFounderMarkerFinder:
             pos=var_freq.pos,
             ref=ref,
             alt=alt,
-            founder_alleles={f: (ref if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0) else alt) for f in founders},
+            founder_alleles={
+                f: (ref if founder_freqs[f].get(ref, 0) >= founder_freqs[f].get(alt, 0) else alt)
+                for f in founders
+            },
             founder_frequencies=founder_freqs,
             confidence=self._calculate_confidence(var_freq, founders, 1.0),
             classification=MarkerClassification.FULLY_DIAGNOSTIC,

@@ -63,8 +63,7 @@ class PopulationSpec(BaseModel):
             Fully constructed Population instance.
         """
         sample_objects = [
-            Sample(name=name, ploidy=self.ploidy, population=self.name)
-            for name in self.samples
+            Sample(name=name, ploidy=self.ploidy, population=self.name) for name in self.samples
         ]
         return Population(
             name=self.name,
@@ -169,7 +168,9 @@ def load_populations_tsv(path: Path | str) -> list[Population]:
         spec = PopulationSpec(**data)
         populations.append(spec.to_population())
 
-    logger.info(f"Loaded {len(populations)} populations with {sum(len(p.samples) for p in populations)} samples")
+    logger.info(
+        f"Loaded {len(populations)} populations with {sum(len(p.samples) for p in populations)} samples"
+    )
 
     return populations
 
@@ -271,9 +272,7 @@ def load_populations_yaml(path: Path | str) -> list[Population]:
                 # Sample with overrides
                 sample_subgenomes = subgenomes
                 if "subgenomes" in sample_def:
-                    sample_subgenomes = [
-                        Subgenome(**sg) for sg in sample_def["subgenomes"]
-                    ]
+                    sample_subgenomes = [Subgenome(**sg) for sg in sample_def["subgenomes"]]
                 samples.append(
                     Sample(
                         name=sample_def["name"],
@@ -292,7 +291,9 @@ def load_populations_yaml(path: Path | str) -> list[Population]:
         )
         populations.append(population)
 
-    logger.info(f"Loaded {len(populations)} populations with {sum(len(p.samples) for p in populations)} samples")
+    logger.info(
+        f"Loaded {len(populations)} populations with {sum(len(p.samples) for p in populations)} samples"
+    )
 
     return populations
 
@@ -390,8 +391,7 @@ def write_populations_yaml(
                     sample_dict["ploidy"] = sample.ploidy
                 if sample.subgenomes:
                     sample_dict["subgenomes"] = [
-                        {"name": sg.name, "ploidy": sg.ploidy}
-                        for sg in sample.subgenomes
+                        {"name": sg.name, "ploidy": sg.ploidy} for sg in sample.subgenomes
                     ]
                 if sample.metadata:
                     sample_dict["metadata"] = sample.metadata
@@ -412,7 +412,7 @@ def write_populations_yaml(
 
 def infer_populations_from_vcf(
     vcf_samples: list[str],
-    pattern: str | None = None,
+    _pattern: str | None = None,
 ) -> list[Population]:
     """Create default population from VCF sample names.
 

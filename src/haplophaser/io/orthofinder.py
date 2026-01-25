@@ -184,6 +184,7 @@ class OrthoFinderResults:
         # Handle wildcard pattern
         if "*" in str(path):
             import glob
+
             matches = glob.glob(str(path))
             if not matches:
                 raise FileNotFoundError(f"No OrthoFinder results found matching: {path}")
@@ -280,10 +281,7 @@ class OrthoFinderResults:
                 for i, species in enumerate(self._species):
                     col_idx = i + 1
                     if col_idx < len(fields) and fields[col_idx].strip():
-                        gene_list = [
-                            g.strip() for g in fields[col_idx].split(", ")
-                            if g.strip()
-                        ]
+                        gene_list = [g.strip() for g in fields[col_idx].split(", ") if g.strip()]
                         genes[species] = gene_list
                         n_genes += len(gene_list)
 
@@ -292,9 +290,7 @@ class OrthoFinderResults:
                             self._gene_to_orthogroup[gene] = og_id
 
                 # Determine if single-copy
-                is_single_copy = all(
-                    len(genes.get(s, [])) == 1 for s in self._species
-                )
+                is_single_copy = all(len(genes.get(s, [])) == 1 for s in self._species)
 
                 self._orthogroups[og_id] = Orthogroup(
                     id=og_id,
@@ -317,8 +313,7 @@ class OrthoFinderResults:
             if self._orthogroups is None:
                 self._load_orthogroups()
             self._single_copy_orthogroups = {
-                og_id for og_id, og in self._orthogroups.items()
-                if og.is_single_copy
+                og_id for og_id, og in self._orthogroups.items() if og.is_single_copy
             }
             return
 
@@ -456,7 +451,7 @@ class OrthoFinderResults:
     def phylogenetic_placement(
         self,
         query_genes: list[str],
-        reference_species: list[str] | None = None,
+        _reference_species: list[str] | None = None,
         subgenome_representatives: dict[str, str] | None = None,
     ) -> dict[str, PhylogeneticPlacement]:
         """Perform phylogenetic placement for query genes.

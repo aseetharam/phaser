@@ -172,7 +172,9 @@ class TestHaplophaserConfig:
 
     def test_immutable(self, default_config: HaplophaserConfig) -> None:
         """Test that config is frozen/immutable."""
-        with pytest.raises(Exception):
+        from pydantic import ValidationError
+
+        with pytest.raises(ValidationError, match="frozen"):
             default_config.ploidy = 4
 
 

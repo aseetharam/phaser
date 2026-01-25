@@ -139,9 +139,7 @@ class SyntenySubgenomeAssigner:
         else:
             ref_assignments = reference_assignments
 
-        logger.info(
-            f"Assigning subgenomes using {len(blocks)} synteny blocks"
-        )
+        logger.info(f"Assigning subgenomes using {len(blocks)} synteny blocks")
 
         # Transfer assignments via synteny
         assignments = self._transfer_assignments(blocks, ref_assignments)
@@ -166,7 +164,7 @@ class SyntenySubgenomeAssigner:
         query_assembly: Path | str,
         reference_assembly: Path | str,
         reference_assignments: Path | str,
-        aligner: str = "minimap2",
+        _aligner: str = "minimap2",
         aligner_params: str | None = None,
         threads: int = 4,
     ) -> SubgenomeAssignmentResult:
@@ -207,11 +205,14 @@ class SyntenySubgenomeAssigner:
         try:
             cmd = [
                 "minimap2",
-                "-x", "asm5",
-                "-t", str(threads),
+                "-x",
+                "asm5",
+                "-t",
+                str(threads),
                 str(ref_path),
                 str(query_path),
-                "-o", str(paf_path),
+                "-o",
+                str(paf_path),
             ]
 
             if aligner_params:
@@ -320,7 +321,7 @@ class SyntenySubgenomeAssigner:
         self,
         proportion: float,
         block: SyntenyBlock,
-        total_overlap: int,
+        total_overlap: int,  # noqa: ARG002
     ) -> float:
         """Calculate confidence score for an assignment.
 
@@ -437,9 +438,7 @@ class SyntenySubgenomeAssigner:
             )
             merged.append(current)
 
-        logger.info(
-            f"Merged {len(assignments)} assignments into {len(merged)} regions"
-        )
+        logger.info(f"Merged {len(assignments)} assignments into {len(merged)} regions")
         return sorted(merged, key=lambda x: (x.chrom, x.start))
 
 

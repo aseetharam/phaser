@@ -190,10 +190,7 @@ def export_blocks_bed(
     output_path = Path(output_path)
     logger.info(f"Exporting blocks to {output_path}")
 
-    lines = [
-        'track name="haplotype_blocks" description="Haplotype blocks" '
-        'itemRgb="On"'
-    ]
+    lines = ['track name="haplotype_blocks" description="Haplotype blocks" itemRgb="On"']
 
     # Define colors for founders
     founder_colors = _get_founder_colors(blocks.founders)
@@ -428,14 +425,10 @@ def export_all_proportion_formats(
             path = export_blocks_tsv(blocks, f"{output_prefix}_blocks.tsv")
             outputs["blocks_tsv"] = path
         elif fmt == "breakpoints_bed" and breakpoints is not None:
-            path = export_breakpoints_bed(
-                breakpoints, f"{output_prefix}_breakpoints.bed"
-            )
+            path = export_breakpoints_bed(breakpoints, f"{output_prefix}_breakpoints.bed")
             outputs["breakpoints_bed"] = path
         elif fmt == "breakpoints_tsv" and breakpoints is not None:
-            path = export_breakpoints_tsv(
-                breakpoints, f"{output_prefix}_breakpoints.tsv"
-            )
+            path = export_breakpoints_tsv(breakpoints, f"{output_prefix}_breakpoints.tsv")
             outputs["breakpoints_tsv"] = path
 
     return outputs

@@ -289,8 +289,8 @@ class GapEstimator:
         right_contig: str,
         left_genetic_end: float | None,
         right_genetic_start: float | None,
-        chromosome: str,
-        genetic_map: GeneticMap | None,
+        _chromosome: str,
+        _genetic_map: GeneticMap | None,
         contig_map: ContigMarkerMap | None,
     ) -> GapEstimate:
         """Estimate gap using local recombination rate.

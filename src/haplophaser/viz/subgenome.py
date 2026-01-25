@@ -137,14 +137,16 @@ class SubgenomeFigure:
         label : str
             Track label
         """
-        self._tracks.append((
-            "subgenome",
-            {
-                "path": path,
-                "label": label,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "subgenome",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_gene_density(
@@ -154,14 +156,16 @@ class SubgenomeFigure:
         **style,
     ) -> SubgenomeFigure:
         """Add gene density signal track."""
-        self._tracks.append((
-            "signal",
-            {
-                "path": path,
-                "label": label,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "signal",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_fractionation(
@@ -175,14 +179,16 @@ class SubgenomeFigure:
 
         Shows which subgenome retained more genes per window.
         """
-        self._tracks.append((
-            "signal",
-            {
-                "path": path,
-                "label": label,
-                "style": {"cmap": "RdBu_r", **style},
-            },
-        ))
+        self._tracks.append(
+            (
+                "signal",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": {"cmap": "RdBu_r", **style},
+                },
+            )
+        )
         return self
 
     def add_scale_bar(self, **style) -> SubgenomeFigure:

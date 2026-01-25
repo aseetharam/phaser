@@ -239,11 +239,8 @@ def counts_to_tpm(
     np.ndarray
         TPM values.
     """
-    if lengths is not None:
-        # Normalize by length (reads per kilobase)
-        rpk = counts / (lengths[:, np.newaxis] / 1000)
-    else:
-        rpk = counts
+    # Normalize by length (reads per kilobase) if available
+    rpk = counts / (lengths[:, np.newaxis] / 1000) if lengths is not None else counts
 
     # Scale to TPM (per million)
     scaling = rpk.sum(axis=0) / 1e6
@@ -306,13 +303,15 @@ def load_expression_matrix(
     samples = []
     for sid in sample_ids:
         meta = (sample_metadata or {}).get(sid, {})
-        samples.append(ExpressionSample(
-            sample_id=sid,
-            condition=meta.get("condition"),
-            tissue=meta.get("tissue"),
-            replicate=meta.get("replicate"),
-            metadata=meta,
-        ))
+        samples.append(
+            ExpressionSample(
+                sample_id=sid,
+                condition=meta.get("condition"),
+                tissue=meta.get("tissue"),
+                replicate=meta.get("replicate"),
+                metadata=meta,
+            )
+        )
 
     return ExpressionMatrix(
         gene_ids=gene_ids,
@@ -426,13 +425,15 @@ def load_multiple_samples(
             tpm = reordered_tpm
 
         meta = (sample_metadata or {}).get(sample_id, {})
-        all_samples.append(ExpressionSample(
-            sample_id=sample_id,
-            condition=meta.get("condition"),
-            tissue=meta.get("tissue"),
-            replicate=meta.get("replicate"),
-            metadata=meta,
-        ))
+        all_samples.append(
+            ExpressionSample(
+                sample_id=sample_id,
+                condition=meta.get("condition"),
+                tissue=meta.get("tissue"),
+                replicate=meta.get("replicate"),
+                metadata=meta,
+            )
+        )
         all_values.append(tpm)
 
     values = np.column_stack(all_values)

@@ -39,11 +39,13 @@ class IntegrationParams:
         Minimum combined confidence for assignment.
     """
 
-    weights: dict[str, float] = field(default_factory=lambda: {
-        "synteny": 1.0,
-        "orthologs": 0.8,
-        "markers": 0.6,
-    })
+    weights: dict[str, float] = field(
+        default_factory=lambda: {
+            "synteny": 1.0,
+            "orthologs": 0.8,
+            "markers": 0.6,
+        }
+    )
     conflict_resolution: str = "weighted_vote"
     min_evidence_types: int = 1
     min_combined_confidence: float = 0.5
@@ -178,9 +180,7 @@ class SubgenomeIntegrator:
         # Integrate each region
         integrated = []
         for chrom, start, end in all_regions:
-            assignment = self._integrate_region(
-                chrom, start, end, all_assignments
-            )
+            assignment = self._integrate_region(chrom, start, end, all_assignments)
             if assignment:
                 integrated.append(assignment)
 
@@ -291,9 +291,11 @@ class SubgenomeIntegrator:
                     overlap_len = overlap_end - overlap_start
                     region_len = end - start
 
-                    if overlap_len / region_len >= 0.5:  # At least 50% overlap
-                        if source not in source_calls or a.confidence > source_calls[source][1]:
-                            source_calls[source] = (a.subgenome, a.confidence)
+                    if (
+                        overlap_len / region_len >= 0.5  # At least 50% overlap
+                        and (source not in source_calls or a.confidence > source_calls[source][1])
+                    ):
+                        source_calls[source] = (a.subgenome, a.confidence)
 
         if not source_calls:
             return None
@@ -394,16 +396,12 @@ class SubgenomeIntegrator:
                 sg, conf = source_calls[source]
 
                 # Check for conflicts with other sources
-                has_conflict = any(
-                    source_calls[s][0] != sg for s in source_calls if s != source
-                )
+                has_conflict = any(source_calls[s][0] != sg for s in source_calls if s != source)
                 conflict_details = None
                 if has_conflict:
                     conflict_details = {
                         "primary_source": source,
-                        "overridden_sources": [
-                            s for s in source_calls if source_calls[s][0] != sg
-                        ],
+                        "overridden_sources": [s for s in source_calls if source_calls[s][0] != sg],
                     }
 
                 return sg, conf, has_conflict, conflict_details
@@ -446,7 +444,8 @@ class SubgenomeIntegrator:
                 majority = max(sg_counts, key=sg_counts.get)
                 if sg_counts[majority] >= len(source_calls) / 2:
                     confidences = [
-                        c for sg, c in source_calls.values()
+                        c
+                        for sg, c in source_calls.values()
                         if source_calls.get(sg, (None,))[0] == majority
                     ]
                     confidence = float(np.mean(confidences)) * 0.8  # Penalize conflict
@@ -490,8 +489,7 @@ class SubgenomeIntegrator:
 
             for next_a in sorted_assignments[1:]:
                 # Check if adjacent and same subgenome
-                if (next_a.start == current.end and
-                    next_a.subgenome == current.subgenome):
+                if next_a.start == current.end and next_a.subgenome == current.subgenome:
                     # Merge
                     current = IntegratedAssignment(
                         chrom=current.chrom,

@@ -128,9 +128,7 @@ class SampleProportions:
 
         # Weighted average by marker count
         for founder in self.founders:
-            weighted_sum = sum(
-                w.get_proportion(founder) * w.n_markers for w in self.windows
-            )
+            weighted_sum = sum(w.get_proportion(founder) * w.n_markers for w in self.windows)
             self.genome_wide[founder] = weighted_sum / total_markers
 
     def add_window(self, window: WindowProportion) -> None:
@@ -232,9 +230,7 @@ class ProportionResults:
         Returns:
             Dict mapping sample names to founder proportion dicts
         """
-        return {
-            name: sample.genome_wide.copy() for name, sample in self.samples.items()
-        }
+        return {name: sample.genome_wide.copy() for name, sample in self.samples.items()}
 
     def get_window_at_position(
         self, sample_name: str, chrom: str, pos: int
@@ -285,10 +281,7 @@ class ProportionResults:
             for w_data in sample_data.get("windows", []):
                 ci = None
                 if "confidence_intervals" in w_data:
-                    ci = {
-                        k: tuple(v)
-                        for k, v in w_data["confidence_intervals"].items()
-                    }
+                    ci = {k: tuple(v) for k, v in w_data["confidence_intervals"].items()}
                 windows.append(
                     WindowProportion(
                         chrom=w_data["chrom"],

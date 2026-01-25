@@ -36,8 +36,10 @@ class TestSubgenome:
 
     def test_subgenome_immutable(self) -> None:
         """Test that subgenomes are frozen."""
+        from pydantic import ValidationError
+
         sg = Subgenome(name="A", ploidy=2)
-        with pytest.raises(Exception):  # ValidationError for frozen model
+        with pytest.raises(ValidationError, match="frozen"):
             sg.name = "B"
 
 

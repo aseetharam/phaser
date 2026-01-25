@@ -81,15 +81,17 @@ class ProportionFigure:
         **style
             Additional style parameters
         """
-        self._tracks.append((
-            "haplotype",
-            {
-                "path": path,
-                "label": label,
-                "founders": self.founders,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "haplotype",
+                {
+                    "path": path,
+                    "label": label,
+                    "founders": self.founders,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_proportions(
@@ -113,14 +115,16 @@ class ProportionFigure:
         **style
             Additional style parameters
         """
-        self._tracks.append((
-            "signal",
-            {
-                "path": path,
-                "label": label or f"{founder} proportion",
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "signal",
+                {
+                    "path": path,
+                    "label": label or f"{founder} proportion",
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_genes(
@@ -130,14 +134,16 @@ class ProportionFigure:
         **style,
     ) -> ProportionFigure:
         """Add gene track."""
-        self._tracks.append((
-            "gene",
-            {
-                "path": path,
-                "label": label,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "gene",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_features(
@@ -147,14 +153,16 @@ class ProportionFigure:
         **style,
     ) -> ProportionFigure:
         """Add generic feature track from BED."""
-        self._tracks.append((
-            "feature",
-            {
-                "path": path,
-                "label": label or Path(path).stem,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "feature",
+                {
+                    "path": path,
+                    "label": label or Path(path).stem,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_breakpoints(
@@ -164,14 +172,16 @@ class ProportionFigure:
         **style,
     ) -> ProportionFigure:
         """Add recombination breakpoint markers."""
-        self._tracks.append((
-            "annotation",
-            {
-                "path": path,
-                "label": label,
-                "style": {"marker": "v", "marker_color": "#e41a1c", **style},
-            },
-        ))
+        self._tracks.append(
+            (
+                "annotation",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": {"marker": "v", "marker_color": "#e41a1c", **style},
+                },
+            )
+        )
         return self
 
     def add_scale_bar(self, **style) -> ProportionFigure:
@@ -316,15 +326,17 @@ class ProportionGenomeFigure:
         **style,
     ) -> ProportionGenomeFigure:
         """Add haplotype track to all chromosomes."""
-        self._tracks.append((
-            "haplotype",
-            {
-                "path": path,
-                "label": label,
-                "founders": self.founders,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "haplotype",
+                {
+                    "path": path,
+                    "label": label,
+                    "founders": self.founders,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def render(self) -> cp.GenomeLayout:

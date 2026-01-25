@@ -74,7 +74,7 @@ class ExpressionBiasFigure:
         self,
         highlight_significant: bool = True,
         fdr_threshold: float = 0.05,
-        **kwargs,
+        **_kwargs,
     ) -> ExpressionBiasFigure:
         """
         Create MA plot (log2 ratio vs mean expression).
@@ -93,18 +93,20 @@ class ExpressionBiasFigure:
             log2ratios = [b.mean_log2ratio for b in self.bias_results.homeolog_biases]
             mean_expr = [
                 np.log10(
-                    np.mean([
-                        (
-                            b.pair.gene1_expression.mean()
-                            if hasattr(b.pair, "gene1_expression")
-                            else 1
-                        ),
-                        (
-                            b.pair.gene2_expression.mean()
-                            if hasattr(b.pair, "gene2_expression")
-                            else 1
-                        ),
-                    ])
+                    np.mean(
+                        [
+                            (
+                                b.pair.gene1_expression.mean()
+                                if hasattr(b.pair, "gene1_expression")
+                                else 1
+                            ),
+                            (
+                                b.pair.gene2_expression.mean()
+                                if hasattr(b.pair, "gene2_expression")
+                                else 1
+                            ),
+                        ]
+                    )
                     + 1
                 )
                 for b in self.bias_results.homeolog_biases
@@ -150,7 +152,7 @@ class ExpressionBiasFigure:
         self,
         bins: int = 50,
         show_stats: bool = True,
-        **kwargs,
+        **_kwargs,
     ) -> ExpressionBiasFigure:
         """
         Plot distribution of expression bias values.
@@ -174,9 +176,7 @@ class ExpressionBiasFigure:
         log2ratios = log2ratios[~np.isnan(log2ratios)]
 
         # Plot histogram
-        self._ax.hist(
-            log2ratios, bins=bins, color="#1f77b4", alpha=0.7, edgecolor="white"
-        )
+        self._ax.hist(log2ratios, bins=bins, color="#1f77b4", alpha=0.7, edgecolor="white")
 
         # Add statistics
         if show_stats:
@@ -211,7 +211,7 @@ class ExpressionBiasFigure:
 
     def plot_bias_by_chromosome(
         self,
-        **kwargs,
+        **_kwargs,
     ) -> ExpressionBiasFigure:
         """Plot expression bias by chromosome."""
         # Implementation for chromosome-level bias plot
@@ -234,7 +234,7 @@ class ExpressionBiasFigure:
 
         # Group by chromosome
         chrom_data = {}
-        for chrom, ratio in zip(chroms, log2ratios):
+        for chrom, ratio in zip(chroms, log2ratios, strict=False):
             if chrom not in chrom_data:
                 chrom_data[chrom] = []
             if not np.isnan(ratio):

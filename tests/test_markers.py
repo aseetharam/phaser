@@ -85,109 +85,115 @@ def test_frequencies() -> AlleleFrequencies:
     freqs = AlleleFrequencies(populations=["B73", "Mo17", "W22"])
 
     # Fully diagnostic marker: B73=A, Mo17=T
-    freqs.add(VariantAlleleFrequencies(
-        variant_id="chr1:1000:A:T",
-        chrom="chr1",
-        pos=1000,
-        ref="A",
-        alt=["T"],
-        population_frequencies={
-            "B73": AlleleFrequency(
-                population="B73",
-                frequencies={"A": 1.0, "T": 0.0},
-                allele_counts={"A": 6},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "Mo17": AlleleFrequency(
-                population="Mo17",
-                frequencies={"A": 0.0, "T": 1.0},
-                allele_counts={"T": 6},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "W22": AlleleFrequency(
-                population="W22",
-                frequencies={"A": 0.5, "T": 0.5},
-                allele_counts={"A": 3, "T": 3},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-        },
-    ))
+    freqs.add(
+        VariantAlleleFrequencies(
+            variant_id="chr1:1000:A:T",
+            chrom="chr1",
+            pos=1000,
+            ref="A",
+            alt=["T"],
+            population_frequencies={
+                "B73": AlleleFrequency(
+                    population="B73",
+                    frequencies={"A": 1.0, "T": 0.0},
+                    allele_counts={"A": 6},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "Mo17": AlleleFrequency(
+                    population="Mo17",
+                    frequencies={"A": 0.0, "T": 1.0},
+                    allele_counts={"T": 6},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "W22": AlleleFrequency(
+                    population="W22",
+                    frequencies={"A": 0.5, "T": 0.5},
+                    allele_counts={"A": 3, "T": 3},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+            },
+        )
+    )
 
     # Partially diagnostic marker
-    freqs.add(VariantAlleleFrequencies(
-        variant_id="chr1:2000:G:C",
-        chrom="chr1",
-        pos=2000,
-        ref="G",
-        alt=["C"],
-        population_frequencies={
-            "B73": AlleleFrequency(
-                population="B73",
-                frequencies={"G": 0.85, "C": 0.15},
-                allele_counts={"G": 5, "C": 1},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "Mo17": AlleleFrequency(
-                population="Mo17",
-                frequencies={"G": 0.15, "C": 0.85},
-                allele_counts={"G": 1, "C": 5},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "W22": AlleleFrequency(
-                population="W22",
-                frequencies={"G": 0.5, "C": 0.5},
-                allele_counts={"G": 3, "C": 3},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-        },
-    ))
+    freqs.add(
+        VariantAlleleFrequencies(
+            variant_id="chr1:2000:G:C",
+            chrom="chr1",
+            pos=2000,
+            ref="G",
+            alt=["C"],
+            population_frequencies={
+                "B73": AlleleFrequency(
+                    population="B73",
+                    frequencies={"G": 0.85, "C": 0.15},
+                    allele_counts={"G": 5, "C": 1},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "Mo17": AlleleFrequency(
+                    population="Mo17",
+                    frequencies={"G": 0.15, "C": 0.85},
+                    allele_counts={"G": 1, "C": 5},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "W22": AlleleFrequency(
+                    population="W22",
+                    frequencies={"G": 0.5, "C": 0.5},
+                    allele_counts={"G": 3, "C": 3},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+            },
+        )
+    )
 
     # Non-informative marker
-    freqs.add(VariantAlleleFrequencies(
-        variant_id="chr1:3000:T:C",
-        chrom="chr1",
-        pos=3000,
-        ref="T",
-        alt=["C"],
-        population_frequencies={
-            "B73": AlleleFrequency(
-                population="B73",
-                frequencies={"T": 0.5, "C": 0.5},
-                allele_counts={"T": 3, "C": 3},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "Mo17": AlleleFrequency(
-                population="Mo17",
-                frequencies={"T": 0.5, "C": 0.5},
-                allele_counts={"T": 3, "C": 3},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-            "W22": AlleleFrequency(
-                population="W22",
-                frequencies={"T": 0.5, "C": 0.5},
-                allele_counts={"T": 3, "C": 3},
-                total_alleles=6,
-                n_samples=3,
-                n_missing=0,
-            ),
-        },
-    ))
+    freqs.add(
+        VariantAlleleFrequencies(
+            variant_id="chr1:3000:T:C",
+            chrom="chr1",
+            pos=3000,
+            ref="T",
+            alt=["C"],
+            population_frequencies={
+                "B73": AlleleFrequency(
+                    population="B73",
+                    frequencies={"T": 0.5, "C": 0.5},
+                    allele_counts={"T": 3, "C": 3},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "Mo17": AlleleFrequency(
+                    population="Mo17",
+                    frequencies={"T": 0.5, "C": 0.5},
+                    allele_counts={"T": 3, "C": 3},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+                "W22": AlleleFrequency(
+                    population="W22",
+                    frequencies={"T": 0.5, "C": 0.5},
+                    allele_counts={"T": 3, "C": 3},
+                    total_alleles=6,
+                    n_samples=3,
+                    n_missing=0,
+                ),
+            },
+        )
+    )
 
     return freqs
 
@@ -358,10 +364,7 @@ class TestDiagnosticMarkerFinder:
         result = finder.find(test_frequencies, founders=["B73", "Mo17"])
 
         # Non-informative marker should not be included
-        non_info = [
-            m for m in result
-            if m.classification == MarkerClassification.NON_INFORMATIVE
-        ]
+        non_info = [m for m in result if m.classification == MarkerClassification.NON_INFORMATIVE]
         assert len(non_info) == 0
 
     def test_find_with_vcf(
@@ -412,47 +415,46 @@ class TestMultiFounderMarkerFinder:
         coverage = result.pairwise_coverage()
         assert ("B73", "Mo17") in coverage or ("Mo17", "B73") in coverage
 
-    def test_unique_strategy(
-        self,
-        founder_populations: list[Population],
-    ) -> None:
+    def test_unique_strategy(self) -> None:
         """Test unique marker finding."""
         # Create frequencies where W22 has a unique allele
         freqs = AlleleFrequencies(populations=["B73", "Mo17", "W22"])
 
-        freqs.add(VariantAlleleFrequencies(
-            variant_id="chr1:4000:C:G",
-            chrom="chr1",
-            pos=4000,
-            ref="C",
-            alt=["G"],
-            population_frequencies={
-                "B73": AlleleFrequency(
-                    population="B73",
-                    frequencies={"C": 1.0, "G": 0.0},
-                    allele_counts={"C": 6},
-                    total_alleles=6,
-                    n_samples=3,
-                    n_missing=0,
-                ),
-                "Mo17": AlleleFrequency(
-                    population="Mo17",
-                    frequencies={"C": 1.0, "G": 0.0},
-                    allele_counts={"C": 6},
-                    total_alleles=6,
-                    n_samples=3,
-                    n_missing=0,
-                ),
-                "W22": AlleleFrequency(
-                    population="W22",
-                    frequencies={"C": 0.0, "G": 1.0},
-                    allele_counts={"G": 6},
-                    total_alleles=6,
-                    n_samples=3,
-                    n_missing=0,
-                ),
-            },
-        ))
+        freqs.add(
+            VariantAlleleFrequencies(
+                variant_id="chr1:4000:C:G",
+                chrom="chr1",
+                pos=4000,
+                ref="C",
+                alt=["G"],
+                population_frequencies={
+                    "B73": AlleleFrequency(
+                        population="B73",
+                        frequencies={"C": 1.0, "G": 0.0},
+                        allele_counts={"C": 6},
+                        total_alleles=6,
+                        n_samples=3,
+                        n_missing=0,
+                    ),
+                    "Mo17": AlleleFrequency(
+                        population="Mo17",
+                        frequencies={"C": 1.0, "G": 0.0},
+                        allele_counts={"C": 6},
+                        total_alleles=6,
+                        n_samples=3,
+                        n_missing=0,
+                    ),
+                    "W22": AlleleFrequency(
+                        population="W22",
+                        frequencies={"C": 0.0, "G": 1.0},
+                        allele_counts={"G": 6},
+                        total_alleles=6,
+                        n_samples=3,
+                        n_missing=0,
+                    ),
+                },
+            )
+        )
 
         finder = MultiFounderMarkerFinder(
             founders=["B73", "Mo17", "W22"],

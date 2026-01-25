@@ -154,7 +154,7 @@ class ExpressionMatrix:
             idx = self.gene_ids.index(gene_id)
             return self.values[idx, :]
         except ValueError:
-            raise KeyError(f"Gene {gene_id} not found in matrix")
+            raise KeyError(f"Gene {gene_id} not found in matrix") from None
 
     def get_sample_expression(self, sample_id: str) -> np.ndarray:
         """Get expression values for a sample across all genes.
@@ -174,7 +174,7 @@ class ExpressionMatrix:
             idx = sample_ids.index(sample_id)
             return self.values[:, idx]
         except ValueError:
-            raise KeyError(f"Sample {sample_id} not found in matrix")
+            raise KeyError(f"Sample {sample_id} not found in matrix") from None
 
     def subset_samples(self, sample_ids: list[str]) -> ExpressionMatrix:
         """Create subset matrix with specific samples.
@@ -256,10 +256,7 @@ class ExpressionMatrix:
         expr = self.get_expression(gene_id)
 
         if condition:
-            indices = [
-                i for i, s in enumerate(self.samples)
-                if s.condition == condition
-            ]
+            indices = [i for i, s in enumerate(self.samples) if s.condition == condition]
             if indices:
                 expr = expr[indices]
 
@@ -345,9 +342,7 @@ class HomeologExpression:
         Adds pseudocount to avoid division by zero.
         """
         pseudocount = 0.01
-        return np.log2(
-            (self.gene1_expr + pseudocount) / (self.gene2_expr + pseudocount)
-        )
+        return np.log2((self.gene1_expr + pseudocount) / (self.gene2_expr + pseudocount))
 
     @property
     def mean_gene1(self) -> float:
@@ -483,10 +478,7 @@ class HomeologExpressionResult:
         list[HomeologExpression]
             Expressed pairs.
         """
-        return [
-            p for p in self.pairs
-            if (p.mean_gene1 + p.mean_gene2) / 2 >= min_tpm
-        ]
+        return [p for p in self.pairs if (p.mean_gene1 + p.mean_gene2) / 2 >= min_tpm]
 
     def to_dataframe(self):
         """Convert to pandas DataFrame.
@@ -638,25 +630,20 @@ class ExpressionBiasResult:
     def n_sg1_dominant(self) -> int:
         """Return number of pairs with SG1 dominance."""
         return sum(
-            1 for b in self.biases
-            if b.category == BiasCategory.SG1_DOMINANT and b.is_significant
+            1 for b in self.biases if b.category == BiasCategory.SG1_DOMINANT and b.is_significant
         )
 
     @property
     def n_sg2_dominant(self) -> int:
         """Return number of pairs with SG2 dominance."""
         return sum(
-            1 for b in self.biases
-            if b.category == BiasCategory.SG2_DOMINANT and b.is_significant
+            1 for b in self.biases if b.category == BiasCategory.SG2_DOMINANT and b.is_significant
         )
 
     @property
     def n_balanced(self) -> int:
         """Return number of balanced pairs."""
-        return sum(
-            1 for b in self.biases
-            if b.category == BiasCategory.BALANCED
-        )
+        return sum(1 for b in self.biases if b.category == BiasCategory.BALANCED)
 
     def by_category(self) -> dict[BiasCategory, list[ExpressionBias]]:
         """Group biases by category.
@@ -697,10 +684,7 @@ class ExpressionBiasResult:
             "n_sg1_dominant": self.n_sg1_dominant,
             "n_sg2_dominant": self.n_sg2_dominant,
             "n_balanced": self.n_balanced,
-            "by_category": {
-                cat.value: len(biases)
-                for cat, biases in by_cat.items()
-            },
+            "by_category": {cat.value: len(biases) for cat, biases in by_cat.items()},
             "mean_log2_ratio": float(np.mean([b.log2_ratio for b in self.biases])),
         }
 
@@ -790,10 +774,7 @@ class DominanceResult:
         """
         if self.total_pairs == 0:
             return {}
-        return {
-            sg: count / self.total_pairs
-            for sg, count in self.subgenome_counts.items()
-        }
+        return {sg: count / self.total_pairs for sg, count in self.subgenome_counts.items()}
 
     def to_dict(self) -> dict[str, Any]:
         """Convert to dictionary representation."""

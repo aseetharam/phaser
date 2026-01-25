@@ -187,10 +187,10 @@ class ExpressionVizPrep:
         self.category_colors = {
             BiasCategory.SG1_DOMINANT: "#e41a1c",  # Red
             BiasCategory.SG2_DOMINANT: "#377eb8",  # Blue
-            BiasCategory.BALANCED: "#999999",      # Gray
-            BiasCategory.SG1_ONLY: "#ff7f00",      # Orange
-            BiasCategory.SG2_ONLY: "#984ea3",      # Purple
-            BiasCategory.SILENT: "#f0f0f0",        # Light gray
+            BiasCategory.BALANCED: "#999999",  # Gray
+            BiasCategory.SG1_ONLY: "#ff7f00",  # Orange
+            BiasCategory.SG2_ONLY: "#984ea3",  # Purple
+            BiasCategory.SILENT: "#f0f0f0",  # Light gray
         }
 
     def expression_scatter(
@@ -395,10 +395,7 @@ class ExpressionVizPrep:
         row_labels = [d.pair_id for d in sorted_diff]
         col_labels = [comparison.condition1, comparison.condition2]
 
-        values = np.array([
-            [d.log2_ratio_cond1, d.log2_ratio_cond2]
-            for d in sorted_diff
-        ])
+        values = np.array([[d.log2_ratio_cond1, d.log2_ratio_cond2] for d in sorted_diff])
 
         return HeatmapData(
             values=values,
@@ -428,10 +425,7 @@ class ExpressionVizPrep:
             Heatmap data.
         """
         # Sort by variance in ratio
-        pairs_with_var = [
-            (p, np.var(p.log2_ratio))
-            for p in homeolog_expr.pairs
-        ]
+        pairs_with_var = [(p, np.var(p.log2_ratio)) for p in homeolog_expr.pairs]
         sorted_pairs = sorted(pairs_with_var, key=lambda x: x[1], reverse=True)[:top_n]
 
         row_labels = [p.pair_id for p, _ in sorted_pairs]
@@ -489,16 +483,18 @@ def prepare_chromoplot_data(
         if chrom not in track_data:
             track_data[chrom] = []
 
-        track_data[chrom].append({
-            "start": start,
-            "end": end,
-            "value": bias.log2_ratio,
-            "color": category_colors.get(bias.category, "#999999"),
-            "name": bias.pair_id,
-            "gene1": bias.gene1_id,
-            "gene2": bias.gene2_id,
-            "category": bias.category.value,
-        })
+        track_data[chrom].append(
+            {
+                "start": start,
+                "end": end,
+                "value": bias.log2_ratio,
+                "color": category_colors.get(bias.category, "#999999"),
+                "name": bias.pair_id,
+                "gene1": bias.gene1_id,
+                "gene2": bias.gene2_id,
+                "category": bias.category.value,
+            }
+        )
 
     # Sort by position
     for chrom in track_data:

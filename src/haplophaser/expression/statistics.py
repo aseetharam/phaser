@@ -175,15 +175,17 @@ def differential_ratio_test(
     if method == "t_test":
         statistic, pvalue = stats.ttest_ind(ratios1, ratios2)
     elif method == "mann_whitney":
-        statistic, pvalue = stats.mannwhitneyu(ratios1, ratios2, alternative='two-sided')
+        statistic, pvalue = stats.mannwhitneyu(ratios1, ratios2, alternative="two-sided")
     else:
         raise ValueError(f"Unknown method: {method}")
 
     # Effect size (Cohen's d)
     pooled_std = np.sqrt(
-        (np.var(ratios1, ddof=1) * (len(ratios1) - 1) +
-         np.var(ratios2, ddof=1) * (len(ratios2) - 1)) /
-        (len(ratios1) + len(ratios2) - 2)
+        (
+            np.var(ratios1, ddof=1) * (len(ratios1) - 1)
+            + np.var(ratios2, ddof=1) * (len(ratios2) - 1)
+        )
+        / (len(ratios1) + len(ratios2) - 2)
     )
     effect_size = ratio_diff / pooled_std if pooled_std > 0 else 0.0
 
@@ -222,7 +224,7 @@ def variance_ratio_test(
 
     var1 = np.var(expr1, ddof=1)
     var2 = np.var(expr2, ddof=1)
-    variance_ratio = var1 / var2 if var2 > 0 else float('inf')
+    variance_ratio = var1 / var2 if var2 > 0 else float("inf")
 
     return StatisticalTestResult(
         test_name="variance_ratio_levene",

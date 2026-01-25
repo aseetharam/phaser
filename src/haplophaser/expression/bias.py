@@ -123,20 +123,22 @@ class ExpressionBiasCalculator:
         # Update biases with FDR
         corrected_biases = []
         for bias, fdr in zip(biases, fdrs, strict=False):
-            corrected_biases.append(ExpressionBias(
-                pair_id=bias.pair_id,
-                gene1_id=bias.gene1_id,
-                gene2_id=bias.gene2_id,
-                gene1_subgenome=bias.gene1_subgenome,
-                gene2_subgenome=bias.gene2_subgenome,
-                log2_ratio=bias.log2_ratio,
-                fold_change=bias.fold_change,
-                category=bias.category,
-                pvalue=bias.pvalue,
-                fdr=fdr,
-                mean_gene1=bias.mean_gene1,
-                mean_gene2=bias.mean_gene2,
-            ))
+            corrected_biases.append(
+                ExpressionBias(
+                    pair_id=bias.pair_id,
+                    gene1_id=bias.gene1_id,
+                    gene2_id=bias.gene2_id,
+                    gene1_subgenome=bias.gene1_subgenome,
+                    gene2_subgenome=bias.gene2_subgenome,
+                    log2_ratio=bias.log2_ratio,
+                    fold_change=bias.fold_change,
+                    category=bias.category,
+                    pvalue=bias.pvalue,
+                    fdr=fdr,
+                    mean_gene1=bias.mean_gene1,
+                    mean_gene2=bias.mean_gene2,
+                )
+            )
 
         # Update category based on FDR significance
         final_biases = []
@@ -147,24 +149,25 @@ class ExpressionBiasCalculator:
                 bias.mean_gene1,
                 bias.mean_gene2,
             )
-            final_biases.append(ExpressionBias(
-                pair_id=bias.pair_id,
-                gene1_id=bias.gene1_id,
-                gene2_id=bias.gene2_id,
-                gene1_subgenome=bias.gene1_subgenome,
-                gene2_subgenome=bias.gene2_subgenome,
-                log2_ratio=bias.log2_ratio,
-                fold_change=bias.fold_change,
-                category=category,
-                pvalue=bias.pvalue,
-                fdr=bias.fdr,
-                mean_gene1=bias.mean_gene1,
-                mean_gene2=bias.mean_gene2,
-            ))
+            final_biases.append(
+                ExpressionBias(
+                    pair_id=bias.pair_id,
+                    gene1_id=bias.gene1_id,
+                    gene2_id=bias.gene2_id,
+                    gene1_subgenome=bias.gene1_subgenome,
+                    gene2_subgenome=bias.gene2_subgenome,
+                    log2_ratio=bias.log2_ratio,
+                    fold_change=bias.fold_change,
+                    category=category,
+                    pvalue=bias.pvalue,
+                    fdr=bias.fdr,
+                    mean_gene1=bias.mean_gene1,
+                    mean_gene2=bias.mean_gene2,
+                )
+            )
 
         logger.info(
-            f"Found {sum(1 for b in final_biases if b.is_significant)} "
-            "significantly biased pairs"
+            f"Found {sum(1 for b in final_biases if b.is_significant)} significantly biased pairs"
         )
 
         return ExpressionBiasResult(
@@ -206,7 +209,7 @@ class ExpressionBiasCalculator:
         if mean2 > pc:
             fold_change = (mean1 + pc) / (mean2 + pc)
         else:
-            fold_change = float('inf') if mean1 > pc else 1.0
+            fold_change = float("inf") if mean1 > pc else 1.0
 
         # Statistical test
         pvalue = self._test_bias(expr1, expr2)
@@ -373,7 +376,7 @@ class ExpressionBiasCalculator:
     def _fdr_correction(
         self,
         pvalues: np.ndarray,
-        method: str = "bh",
+        _method: str = "bh",
     ) -> np.ndarray:
         """Apply FDR correction to p-values.
 
@@ -463,10 +466,19 @@ def write_expression_bias(
 
     with open(output, "w") as f:
         header = [
-            "pair_id", "gene1_id", "gene2_id",
-            "gene1_subgenome", "gene2_subgenome",
-            "mean_gene1", "mean_gene2", "log2_ratio", "fold_change",
-            "category", "pvalue", "fdr", "is_significant",
+            "pair_id",
+            "gene1_id",
+            "gene2_id",
+            "gene1_subgenome",
+            "gene2_subgenome",
+            "mean_gene1",
+            "mean_gene2",
+            "log2_ratio",
+            "fold_change",
+            "category",
+            "pvalue",
+            "fdr",
+            "is_significant",
         ]
         f.write("\t".join(header) + "\n")
 

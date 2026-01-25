@@ -390,9 +390,7 @@ class MaxMissingFilter(VariantFilter):
         if not variant.genotypes:
             return False
 
-        n_missing = sum(
-            1 for gt in variant.genotypes.values() if all(a == -1 for a in gt)
-        )
+        n_missing = sum(1 for gt in variant.genotypes.values() if all(a == -1 for a in gt))
         missing_rate = n_missing / len(variant.genotypes)
         return missing_rate <= self.max_missing
 
@@ -596,10 +594,9 @@ class InformativeFilter(VariantFilter):
         # Get founder genotypes as tuples for comparison
         founder_gts: list[tuple[int, ...]] = []
         for sample, gt in variant.genotypes.items():
-            if sample in self._founders:
+            if sample in self._founders and not all(a == -1 for a in gt):
                 # Skip samples with all missing
-                if not all(a == -1 for a in gt):
-                    founder_gts.append(tuple(sorted(gt)))
+                founder_gts.append(tuple(sorted(gt)))
 
         if len(founder_gts) < 2:
             return False
@@ -680,9 +677,11 @@ def create_default_filter_chain(
     if snps_only:
         filters.append(SNPFilter())
 
-    filters.extend([
-        MaxMissingFilter(max_missing=max_missing),
-        MAFFilter(min_maf=min_maf),
-    ])
+    filters.extend(
+        [
+            MaxMissingFilter(max_missing=max_missing),
+            MAFFilter(min_maf=min_maf),
+        ]
+    )
 
     return FilterChain(filters)

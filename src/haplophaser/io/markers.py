@@ -116,13 +116,21 @@ def export_markers_vcf(
             f.write(f"##reference={reference}\n")
 
         # INFO field definitions
-        f.write('##INFO=<ID=CLASSIFICATION,Number=1,Type=String,Description="Marker classification">\n')
-        f.write('##INFO=<ID=CONFIDENCE,Number=1,Type=Float,Description="Marker confidence score">\n')
-        f.write('##INFO=<ID=FOUNDER_ALLELES,Number=.,Type=String,Description="Founder=allele assignments">\n')
+        f.write(
+            '##INFO=<ID=CLASSIFICATION,Number=1,Type=String,Description="Marker classification">\n'
+        )
+        f.write(
+            '##INFO=<ID=CONFIDENCE,Number=1,Type=Float,Description="Marker confidence score">\n'
+        )
+        f.write(
+            '##INFO=<ID=FOUNDER_ALLELES,Number=.,Type=String,Description="Founder=allele assignments">\n'
+        )
 
         if founders:
             for founder in founders:
-                f.write(f'##INFO=<ID=AF_{founder},Number=A,Type=Float,Description="Alt allele frequency in {founder}">\n')
+                f.write(
+                    f'##INFO=<ID=AF_{founder},Number=A,Type=Float,Description="Alt allele frequency in {founder}">\n'
+                )
 
         # Column header
         f.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n")
@@ -146,10 +154,7 @@ def export_markers_vcf(
             ]
 
             # Founder alleles
-            founder_alleles = [
-                f"{f}={a}"
-                for f, a in marker.founder_alleles.items()
-            ]
+            founder_alleles = [f"{f}={a}" for f, a in marker.founder_alleles.items()]
             if founder_alleles:
                 info_parts.append(f"FOUNDER_ALLELES={','.join(founder_alleles)}")
 
@@ -228,7 +233,9 @@ def export_markers_tsv(
                 marker.alt,
                 marker.classification.value,
                 f"{marker.confidence:.4f}",
-                f"{marker.distinguishes[0]}:{marker.distinguishes[1]}" if marker.distinguishes else "",
+                f"{marker.distinguishes[0]}:{marker.distinguishes[1]}"
+                if marker.distinguishes
+                else "",
             ]
 
             if include_frequencies:
@@ -238,11 +245,13 @@ def export_markers_tsv(
                     alt_freq = freqs.get(marker.alt, 0)
                     allele = marker.founder_alleles.get(founder, "")
 
-                    row.extend([
-                        f"{ref_freq:.4f}",
-                        f"{alt_freq:.4f}",
-                        allele,
-                    ])
+                    row.extend(
+                        [
+                            f"{ref_freq:.4f}",
+                            f"{alt_freq:.4f}",
+                            allele,
+                        ]
+                    )
 
             f.write("\t".join(row) + "\n")
 

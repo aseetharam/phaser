@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import chromoplot as cp
 
 if TYPE_CHECKING:
+    from ..expression.bias import BiasResults
     from ..proportion.results import ProportionResults
 
 
@@ -99,10 +100,7 @@ def results_to_bed(
 
         for block in blocks:
             score = int(block.confidence * 1000) if hasattr(block, "confidence") else 1000
-            f.write(
-                f"{block.chrom}\t{block.start}\t{block.end}\t"
-                f"{block.founder}\t{score}\t.\n"
-            )
+            f.write(f"{block.chrom}\t{block.start}\t{block.end}\t{block.founder}\t{score}\t.\n")
 
     return output
 

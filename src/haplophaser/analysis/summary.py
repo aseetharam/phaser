@@ -58,9 +58,7 @@ class SampleSummary:
             "sample": self.sample,
             "genome_size": self.genome_size,
             "founder_proportions": self.founder_proportions.copy(),
-            "chromosome_proportions": {
-                k: v.copy() for k, v in self.chromosome_proportions.items()
-            },
+            "chromosome_proportions": {k: v.copy() for k, v in self.chromosome_proportions.items()},
             "n_blocks": self.n_blocks,
             "n_breakpoints": self.n_breakpoints,
             "mean_block_size": self.mean_block_size,
@@ -217,9 +215,7 @@ class GenomeSummary:
                     for block in sample_blocks.blocks:
                         founder = block.dominant_founder
                         if founder in max_block_size:
-                            max_block_size[founder] = max(
-                                max_block_size[founder], block.length
-                            )
+                            max_block_size[founder] = max(max_block_size[founder], block.length)
 
         # Breakpoint statistics
         n_breakpoints = 0
@@ -286,8 +282,7 @@ class GenomeSummary:
         mean_props = {f: np.mean(props) for f, props in founder_props.items()}
         std_props = {f: np.std(props) for f, props in founder_props.items()}
         range_props = {
-            f: (float(np.min(props)), float(np.max(props)))
-            for f, props in founder_props.items()
+            f: (float(np.min(props)), float(np.max(props))) for f, props in founder_props.items()
         }
 
         # Breakpoint density per chromosome
@@ -397,12 +392,20 @@ class GenomeSummary:
                     coverage[chrom]["n_samples"] += 1
 
         # Calculate averages
-        for chrom, stats in coverage.items():
+        for _chrom, stats in coverage.items():
             if stats["n_samples"] > 0:
                 stats["avg_length"] = stats["total_length"] / stats["n_samples"]
-                stats["avg_coverage"] = stats["covered_length"] / stats["total_length"] if stats["total_length"] > 0 else 0
+                stats["avg_coverage"] = (
+                    stats["covered_length"] / stats["total_length"]
+                    if stats["total_length"] > 0
+                    else 0
+                )
                 stats["avg_markers"] = stats["n_markers"] / stats["n_samples"]
-                stats["marker_density"] = stats["n_markers"] / (stats["total_length"] / 1_000_000) if stats["total_length"] > 0 else 0
+                stats["marker_density"] = (
+                    stats["n_markers"] / (stats["total_length"] / 1_000_000)
+                    if stats["total_length"] > 0
+                    else 0
+                )
 
         return coverage
 

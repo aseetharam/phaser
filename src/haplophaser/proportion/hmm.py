@@ -80,10 +80,9 @@ class HMMResult:
         idx = np.searchsorted(self.positions, pos)
         if idx >= len(self.positions):
             idx = len(self.positions) - 1
-        elif idx > 0:
+        elif idx > 0 and abs(self.positions[idx] - pos) > abs(self.positions[idx - 1] - pos):
             # Check which is closer
-            if abs(self.positions[idx] - pos) > abs(self.positions[idx - 1] - pos):
-                idx = idx - 1
+            idx = idx - 1
 
         return self.viterbi_path[idx]
 
@@ -105,9 +104,8 @@ class HMMResult:
         idx = np.searchsorted(self.positions, pos)
         if idx >= len(self.positions):
             idx = len(self.positions) - 1
-        elif idx > 0:
-            if abs(self.positions[idx] - pos) > abs(self.positions[idx - 1] - pos):
-                idx = idx - 1
+        elif idx > 0 and abs(self.positions[idx] - pos) > abs(self.positions[idx - 1] - pos):
+            idx = idx - 1
 
         # Return smoothed proportions (founder-level) if available
         if self.smoothed_proportions and idx < len(self.smoothed_proportions):
@@ -133,24 +131,28 @@ class HMMResult:
         for i in range(1, len(self.viterbi_path)):
             if self.viterbi_path[i] != current_state:
                 # End current segment
-                segments.append({
-                    "start": seg_start,
-                    "end": self.positions[i - 1],
-                    "state": current_state,
-                    "n_markers": i - seg_start_idx,
-                })
+                segments.append(
+                    {
+                        "start": seg_start,
+                        "end": self.positions[i - 1],
+                        "state": current_state,
+                        "n_markers": i - seg_start_idx,
+                    }
+                )
                 # Start new segment
                 current_state = self.viterbi_path[i]
                 seg_start = self.positions[i]
                 seg_start_idx = i
 
         # Add final segment
-        segments.append({
-            "start": seg_start,
-            "end": self.positions[-1],
-            "state": current_state,
-            "n_markers": len(self.viterbi_path) - seg_start_idx,
-        })
+        segments.append(
+            {
+                "start": seg_start,
+                "end": self.positions[-1],
+                "state": current_state,
+                "n_markers": len(self.viterbi_path) - seg_start_idx,
+            }
+        )
 
         return segments
 
@@ -178,21 +180,26 @@ class HMMResult:
             if self.viterbi_path[i] != current_state:
                 # End current block
                 if block_markers >= min_markers:
-                    mean_posterior = np.mean([p[self.states.index(current_state)]
-                                              for p in block_posteriors])
-                    blocks.append(HaplotypeBlock(
-                        chrom=self.chrom,
-                        start=block_start,
-                        end=self.positions[i - 1] + 1,
-                        dominant_founder=current_state,
-                        mean_proportion=float(mean_posterior),
-                        min_proportion=float(min(p[self.states.index(current_state)]
-                                                  for p in block_posteriors)),
-                        max_proportion=float(max(p[self.states.index(current_state)]
-                                                  for p in block_posteriors)),
-                        n_windows=block_markers,
-                        confidence=float(mean_posterior),
-                    ))
+                    mean_posterior = np.mean(
+                        [p[self.states.index(current_state)] for p in block_posteriors]
+                    )
+                    blocks.append(
+                        HaplotypeBlock(
+                            chrom=self.chrom,
+                            start=block_start,
+                            end=self.positions[i - 1] + 1,
+                            dominant_founder=current_state,
+                            mean_proportion=float(mean_posterior),
+                            min_proportion=float(
+                                min(p[self.states.index(current_state)] for p in block_posteriors)
+                            ),
+                            max_proportion=float(
+                                max(p[self.states.index(current_state)] for p in block_posteriors)
+                            ),
+                            n_windows=block_markers,
+                            confidence=float(mean_posterior),
+                        )
+                    )
 
                 # Start new block
                 current_state = self.viterbi_path[i]
@@ -205,21 +212,26 @@ class HMMResult:
 
         # Close final block
         if block_markers >= min_markers:
-            mean_posterior = np.mean([p[self.states.index(current_state)]
-                                      for p in block_posteriors])
-            blocks.append(HaplotypeBlock(
-                chrom=self.chrom,
-                start=block_start,
-                end=self.positions[-1] + 1,
-                dominant_founder=current_state,
-                mean_proportion=float(mean_posterior),
-                min_proportion=float(min(p[self.states.index(current_state)]
-                                          for p in block_posteriors)),
-                max_proportion=float(max(p[self.states.index(current_state)]
-                                          for p in block_posteriors)),
-                n_windows=block_markers,
-                confidence=float(mean_posterior),
-            ))
+            mean_posterior = np.mean(
+                [p[self.states.index(current_state)] for p in block_posteriors]
+            )
+            blocks.append(
+                HaplotypeBlock(
+                    chrom=self.chrom,
+                    start=block_start,
+                    end=self.positions[-1] + 1,
+                    dominant_founder=current_state,
+                    mean_proportion=float(mean_posterior),
+                    min_proportion=float(
+                        min(p[self.states.index(current_state)] for p in block_posteriors)
+                    ),
+                    max_proportion=float(
+                        max(p[self.states.index(current_state)] for p in block_posteriors)
+                    ),
+                    n_windows=block_markers,
+                    confidence=float(mean_posterior),
+                )
+            )
 
         return blocks
 
@@ -296,9 +308,7 @@ class HMMResults:
             "founders": self.founders,
             "states": self.states,
             "ploidy": self.ploidy,
-            "results": {
-                f"{s}:{c}": r.to_dict() for (s, c), r in self.results.items()
-            },
+            "results": {f"{s}:{c}": r.to_dict() for (s, c), r in self.results.items()},
         }
 
 
@@ -546,9 +556,7 @@ class HaplotypeHMM:
         # Forward pass
         for t in range(1, T):
             for j in range(self.n_states):
-                alpha[t, j] = emissions[t, j] * np.sum(
-                    alpha[t - 1] * transitions[t - 1, :, j]
-                )
+                alpha[t, j] = emissions[t, j] * np.sum(alpha[t - 1] * transitions[t - 1, :, j])
             scale[t] = alpha[t].sum()
             if scale[t] > 0:
                 alpha[t] /= scale[t]
@@ -583,9 +591,7 @@ class HaplotypeHMM:
         # Backward pass
         for t in range(T - 2, -1, -1):
             for i in range(self.n_states):
-                beta[t, i] = np.sum(
-                    transitions[t, i, :] * emissions[t + 1] * beta[t + 1]
-                )
+                beta[t, i] = np.sum(transitions[t, i, :] * emissions[t + 1] * beta[t + 1])
             if scale[t + 1] > 0:
                 beta[t] /= scale[t + 1]
 
@@ -674,9 +680,7 @@ class HaplotypeHMM:
 
             # Process each chromosome
             for chrom in genotypes.get_chromosomes():
-                chrom_result = self._process_chromosome(
-                    sample, chrom, genotypes, marker_by_id
-                )
+                chrom_result = self._process_chromosome(sample, chrom, genotypes, marker_by_id)
                 if chrom_result is not None:
                     results.add_result(chrom_result)
 
@@ -799,9 +803,7 @@ class HaplotypeHMM:
             HMMResult or None if insufficient data
         """
         marker_by_id = {m.variant_id: m for m in diagnostic_markers}
-        return self._process_chromosome(
-            genotypes.sample_name, chrom, genotypes, marker_by_id
-        )
+        return self._process_chromosome(genotypes.sample_name, chrom, genotypes, marker_by_id)
 
     def baum_welch(
         self,
@@ -855,7 +857,9 @@ class HaplotypeHMM:
                 if len(valid_genos) >= 2:
                     positions = [g.pos for g in valid_genos]
                     emissions = np.zeros((len(valid_genos), self.n_states))
-                    for i, (geno, marker) in enumerate(zip(valid_genos, valid_markers, strict=False)):
+                    for i, (geno, marker) in enumerate(
+                        zip(valid_genos, valid_markers, strict=False)
+                    ):
                         emissions[i] = self._compute_emission_probs(geno, marker)
                     all_data.append((emissions, positions, chrom))
 
@@ -944,9 +948,9 @@ class HaplotypeHMM:
                 # Average recombination probability
                 avg_recomb_prob = total_recombinations / (total_transitions * self.n_states)
                 # Convert back to per-bp rate (approximate)
-                avg_distance = np.mean([
-                    np.mean(np.diff(pos)) for _, pos, _ in all_data if len(pos) > 1
-                ])
+                avg_distance = np.mean(
+                    [np.mean(np.diff(pos)) for _, pos, _ in all_data if len(pos) > 1]
+                )
                 if avg_distance > 0 and avg_recomb_prob > 0 and avg_recomb_prob < 0.5:
                     # Inverse Haldane
                     new_rate = -np.log(1 - 2 * avg_recomb_prob) / (2 * avg_distance)

@@ -263,9 +263,7 @@ class TestGenomeSummary:
 class TestSampleComparison:
     """Tests for SampleComparison class."""
 
-    def test_pairwise_similarity_correlation(
-        self, sample_proportions: ProportionResults
-    ) -> None:
+    def test_pairwise_similarity_correlation(self, sample_proportions: ProportionResults) -> None:
         """Test correlation-based similarity."""
         from haplophaser.analysis.comparison import SampleComparison
 
@@ -276,9 +274,7 @@ class TestSampleComparison:
         # Diagonal should be 1
         np.testing.assert_array_almost_equal(np.diag(similarity), np.ones(3))
 
-    def test_pairwise_similarity_cosine(
-        self, sample_proportions: ProportionResults
-    ) -> None:
+    def test_pairwise_similarity_cosine(self, sample_proportions: ProportionResults) -> None:
         """Test cosine similarity."""
         from haplophaser.analysis.comparison import SampleComparison
 
@@ -302,9 +298,7 @@ class TestSampleComparison:
         assert clusters.n_clusters == 2
         assert len(clusters.labels) == 3
 
-    def test_most_similar_samples(
-        self, sample_proportions: ProportionResults
-    ) -> None:
+    def test_most_similar_samples(self, sample_proportions: ProportionResults) -> None:
         """Test finding most similar samples."""
         from haplophaser.analysis.comparison import SampleComparison
 
@@ -504,9 +498,7 @@ class TestResultsIntegrator:
 
         return results
 
-    def test_hmm_primary(
-        self, sample_proportions: ProportionResults, hmm_results
-    ) -> None:
+    def test_hmm_primary(self, sample_proportions: ProportionResults, hmm_results) -> None:
         """Test HMM primary integration strategy."""
         from haplophaser.proportion.integrate import ResultsIntegrator
 
@@ -515,9 +507,7 @@ class TestResultsIntegrator:
 
         assert integrated.n_samples >= 1
 
-    def test_weighted(
-        self, sample_proportions: ProportionResults, hmm_results
-    ) -> None:
+    def test_weighted(self, sample_proportions: ProportionResults, hmm_results) -> None:
         """Test weighted integration strategy."""
         from haplophaser.proportion.integrate import ResultsIntegrator
 
@@ -579,9 +569,7 @@ class TestAnalysisExports:
 
         assert path.exists()
 
-    def test_export_qc_report(
-        self, sample_proportions: ProportionResults, tmp_path: Path
-    ) -> None:
+    def test_export_qc_report(self, sample_proportions: ProportionResults, tmp_path: Path) -> None:
         """Test QC report export."""
         from haplophaser.analysis.qc import ProportionQC
         from haplophaser.io.exports import export_qc_report

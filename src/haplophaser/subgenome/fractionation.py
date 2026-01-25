@@ -84,10 +84,7 @@ class ChromosomeFractionation:
         total = self.total_genes + sum(self.singletons_by_subgenome.values())
         if total == 0:
             return {}
-        return {
-            sg: count / total
-            for sg, count in self.genes_by_subgenome.items()
-        }
+        return {sg: count / total for sg, count in self.genes_by_subgenome.items()}
 
 
 @dataclass
@@ -152,22 +149,26 @@ class FractionationReport:
             pct = 100 * count / self.total_genes if self.total_genes > 0 else 0
             lines.append(f"  {sg}: {count:,} ({pct:.1f}%)")
 
-        lines.extend([
-            "",
-            f"Retained homeolog pairs: {self.retained_pairs:,}",
-            f"Singleton genes: {self.singleton_genes:,}",
-            "",
-            "Retention rates by subgenome:",
-        ])
+        lines.extend(
+            [
+                "",
+                f"Retained homeolog pairs: {self.retained_pairs:,}",
+                f"Singleton genes: {self.singleton_genes:,}",
+                "",
+                "Retention rates by subgenome:",
+            ]
+        )
 
         for sg, rate in sorted(self.retention_by_subgenome.items()):
             lines.append(f"  {sg}: {rate:.1%}")
 
-        lines.extend([
-            "",
-            f"Fractionation bias (SG1/SG2): {self.fractionation_bias:.3f}",
-            f"Bias p-value: {self.bias_pvalue:.2e}",
-        ])
+        lines.extend(
+            [
+                "",
+                f"Fractionation bias (SG1/SG2): {self.fractionation_bias:.3f}",
+                f"Bias p-value: {self.bias_pvalue:.2e}",
+            ]
+        )
 
         if self.fractionation_bias > 1.0:
             dominant = max(self.genes_by_subgenome, key=self.genes_by_subgenome.get)
@@ -188,13 +189,15 @@ class FractionationReport:
         rows = []
         for chrom, chrom_data in self.fractionation_by_chromosome.items():
             for sg, count in chrom_data.genes_by_subgenome.items():
-                rows.append({
-                    "chromosome": chrom,
-                    "subgenome": sg,
-                    "gene_count": count,
-                    "singleton_count": chrom_data.singletons_by_subgenome.get(sg, 0),
-                    "pairs": chrom_data.pairs,
-                })
+                rows.append(
+                    {
+                        "chromosome": chrom,
+                        "subgenome": sg,
+                        "gene_count": count,
+                        "singleton_count": chrom_data.singletons_by_subgenome.get(sg, 0),
+                        "pairs": chrom_data.pairs,
+                    }
+                )
 
         return pd.DataFrame(rows)
 
@@ -233,7 +236,7 @@ class FractionationAnalyzer:
         genes: Path | str,
         subgenome_assignments: Path | str | list[SubgenomeAssignment],
         homeolog_pairs: Path | str | list[HomeologPair] | None = None,
-        outgroup_genes: Path | str | None = None,
+        _outgroup_genes: Path | str | None = None,
         go_annotations: Path | str | None = None,
     ) -> FractionationReport:
         """Analyze fractionation patterns.
@@ -335,12 +338,14 @@ class FractionationAnalyzer:
 
                 # Only add genes, not mRNAs of same genes
                 if feature_type == "gene" or not any(g.gene_id == gene_id for g in genes):
-                    genes.append(GeneInfo(
-                        gene_id=gene_id,
-                        chrom=chrom,
-                        start=start,
-                        end=end,
-                    ))
+                    genes.append(
+                        GeneInfo(
+                            gene_id=gene_id,
+                            chrom=chrom,
+                            start=start,
+                            end=end,
+                        )
+                    )
 
         return genes
 
@@ -378,14 +383,16 @@ class FractionationAnalyzer:
                 end = int(fields[2])
                 subgenome = fields[3].split("|")[0]  # Handle name|evidence format
 
-                assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=subgenome,
-                    confidence=1.0,
-                    evidence="loaded",
-                ))
+                assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=subgenome,
+                        confidence=1.0,
+                        evidence="loaded",
+                    )
+                )
 
         return assignments
 
@@ -485,7 +492,7 @@ class FractionationAnalyzer:
         self,
         genes: list[GeneInfo],
         homeologs: list[HomeologPair],
-        go_annotations: Path | str | None,
+        _go_annotations: Path | str | None,
     ) -> FractionationReport:
         """Calculate fractionation statistics.
 

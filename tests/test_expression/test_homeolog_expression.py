@@ -45,9 +45,7 @@ class TestHomeologExpressionExtractor:
         # pair_003 has very low gene5 expression
         assert result.n_pairs > 0
 
-    def test_extract_from_file(
-        self, expression_matrix, tmp_homeolog_pairs
-    ):
+    def test_extract_from_file(self, expression_matrix, tmp_homeolog_pairs):
         """Test extraction from homeolog pairs file."""
         extractor = HomeologExpressionExtractor()
         result = extractor.extract(expression_matrix, tmp_homeolog_pairs)
@@ -76,14 +74,10 @@ class TestHomeologExpressionExtractor:
         # Should only extract pairs with both genes present
         assert result.n_pairs == 4
 
-    def test_extract_for_condition(
-        self, expression_matrix, homeolog_result
-    ):
+    def test_extract_for_condition(self, expression_matrix, homeolog_result):
         """Test extraction for specific condition."""
         extractor = HomeologExpressionExtractor()
-        result = extractor.extract_for_condition(
-            expression_matrix, homeolog_result, "control"
-        )
+        result = extractor.extract_for_condition(expression_matrix, homeolog_result, "control")
 
         assert result.n_samples == 2  # Only control samples
 

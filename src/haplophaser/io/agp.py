@@ -348,9 +348,7 @@ class AGPWriter:
         agp = self.to_agp(orderings)
         return agp.write(path)
 
-    def to_agp(
-        self, orderings: dict[str, ScaffoldOrdering] | ScaffoldOrdering
-    ) -> AGP:
+    def to_agp(self, orderings: dict[str, ScaffoldOrdering] | ScaffoldOrdering) -> AGP:
         """Convert orderings to AGP object.
 
         Parameters
@@ -403,17 +401,19 @@ class AGPWriter:
                 part_number += 1
                 gap_end = current_pos + oc.gap_before - 1
 
-                records.append(AGPRecord(
-                    object_name=ordering.chromosome,
-                    object_start=current_pos,
-                    object_end=gap_end,
-                    part_number=part_number,
-                    component_type="N",
-                    gap_length=oc.gap_before,
-                    gap_type=self.gap_type,
-                    linkage="yes",
-                    linkage_evidence=self.linkage_evidence,
-                ))
+                records.append(
+                    AGPRecord(
+                        object_name=ordering.chromosome,
+                        object_start=current_pos,
+                        object_end=gap_end,
+                        part_number=part_number,
+                        component_type="N",
+                        gap_length=oc.gap_before,
+                        gap_type=self.gap_type,
+                        linkage="yes",
+                        linkage_evidence=self.linkage_evidence,
+                    )
+                )
                 current_pos = gap_end + 1
 
             # Add contig
@@ -421,17 +421,19 @@ class AGPWriter:
             contig_length = oc.end - oc.start
             contig_end = current_pos + contig_length - 1
 
-            records.append(AGPRecord(
-                object_name=ordering.chromosome,
-                object_start=current_pos,
-                object_end=contig_end,
-                part_number=part_number,
-                component_type=self.component_type,
-                component_id=oc.contig,
-                component_start=1,
-                component_end=contig_length,
-                orientation=oc.orientation,
-            ))
+            records.append(
+                AGPRecord(
+                    object_name=ordering.chromosome,
+                    object_start=current_pos,
+                    object_end=contig_end,
+                    part_number=part_number,
+                    component_type=self.component_type,
+                    component_id=oc.contig,
+                    component_start=1,
+                    component_end=contig_length,
+                    orientation=oc.orientation,
+                )
+            )
             current_pos = contig_end + 1
 
         return records
@@ -474,7 +476,7 @@ class AGPWriter:
 
                 f.write(f"{header}\n")
                 for i in range(0, len(sequence), line_width):
-                    f.write(sequence[i:i + line_width] + "\n")
+                    f.write(sequence[i : i + line_width] + "\n")
 
         return path
 
@@ -547,6 +549,7 @@ def compare_agp(
 
             # Calculate rank correlation
             from scipy import stats
+
             ranks1 = [order1[c] for c in sorted(shared_contigs)]
             ranks2 = [order2[c] for c in sorted(shared_contigs)]
 

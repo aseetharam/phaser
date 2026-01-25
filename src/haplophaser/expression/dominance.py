@@ -100,9 +100,7 @@ class SubgenomeDominanceAnalyzer:
 
         total_biased = sum(subgenome_counts.values())
 
-        logger.info(
-            f"Testing dominance: {total_biased} significantly biased pairs"
-        )
+        logger.info(f"Testing dominance: {total_biased} significantly biased pairs")
 
         if total_biased < self.params.min_significant:
             logger.warning(
@@ -175,10 +173,7 @@ class SubgenomeDominanceAnalyzer:
 
         for region_name, pair_ids in regions.items():
             # Create subset bias result
-            subset_biases = [
-                bias_dict[pid] for pid in pair_ids
-                if pid in bias_dict
-            ]
+            subset_biases = [bias_dict[pid] for pid in pair_ids if pid in bias_dict]
 
             if not subset_biases:
                 continue

@@ -294,24 +294,28 @@ class ProportionQC:
                 missing_rate = genos.missing_rate
 
                 if missing_rate > self.max_missing_rate:
-                    warnings.append(QCWarning(
-                        level="warning",
-                        category="missing_data",
-                        message=f"High missing rate: {missing_rate:.1%}",
-                        sample=sample.sample_name,
-                    ))
+                    warnings.append(
+                        QCWarning(
+                            level="warning",
+                            category="missing_data",
+                            message=f"High missing rate: {missing_rate:.1%}",
+                            sample=sample.sample_name,
+                        )
+                    )
 
         # Check proportion sum
         proportion_sum = sum(sample.genome_wide.values())
         expected_sum = 1.0  # For proportions (should always sum to 1)
 
         if abs(proportion_sum - expected_sum) > self.proportion_sum_tolerance:
-            warnings.append(QCWarning(
-                level="warning",
-                category="proportion_sum",
-                message=f"Proportions sum to {proportion_sum:.3f}, expected {expected_sum:.3f}",
-                sample=sample.sample_name,
-            ))
+            warnings.append(
+                QCWarning(
+                    level="warning",
+                    category="proportion_sum",
+                    message=f"Proportions sum to {proportion_sum:.3f}, expected {expected_sum:.3f}",
+                    sample=sample.sample_name,
+                )
+            )
 
         # Calculate confidence metrics
         confidences = []
@@ -329,12 +333,14 @@ class ProportionQC:
         low_confidence_rate = n_low_confidence / len(confidences) if confidences else 0.0
 
         if low_confidence_rate > self.max_low_confidence_rate:
-            warnings.append(QCWarning(
-                level="warning",
-                category="low_confidence",
-                message=f"High proportion of low-confidence calls: {low_confidence_rate:.1%}",
-                sample=sample.sample_name,
-            ))
+            warnings.append(
+                QCWarning(
+                    level="warning",
+                    category="low_confidence",
+                    message=f"High proportion of low-confidence calls: {low_confidence_rate:.1%}",
+                    sample=sample.sample_name,
+                )
+            )
 
         # Calculate heterozygosity
         n_mixed = sum(1 for w in sample.windows if w.is_mixed)
@@ -397,12 +403,14 @@ class ProportionQC:
         marker_density = n_markers / (length / 1_000_000) if length > 0 else 0
 
         if marker_density < self.min_marker_density:
-            warnings.append(QCWarning(
-                level="warning",
-                category="low_density",
-                message=f"Low marker density: {marker_density:.1f} per Mb",
-                chrom=chrom,
-            ))
+            warnings.append(
+                QCWarning(
+                    level="warning",
+                    category="low_density",
+                    message=f"Low marker density: {marker_density:.1f} per Mb",
+                    chrom=chrom,
+                )
+            )
 
         # Find gaps
         windows = sorted(data["windows"], key=lambda w: w.start)
@@ -416,12 +424,14 @@ class ProportionQC:
         max_gap = max(gaps) if gaps else 0
 
         if max_gap > self.max_gap_size:
-            warnings.append(QCWarning(
-                level="warning",
-                category="large_gap",
-                message=f"Large gap detected: {max_gap:,} bp",
-                chrom=chrom,
-            ))
+            warnings.append(
+                QCWarning(
+                    level="warning",
+                    category="large_gap",
+                    message=f"Large gap detected: {max_gap:,} bp",
+                    chrom=chrom,
+                )
+            )
 
         # Calculate mean confidence
         confidences = []
@@ -452,20 +462,24 @@ class ProportionQC:
         if self.diagnostic_markers is not None:
             n_markers = len(self.diagnostic_markers)
             if n_markers < 100:
-                report.global_warnings.append(QCWarning(
-                    level="warning",
-                    category="low_markers",
-                    message=f"Low number of diagnostic markers: {n_markers}",
-                ))
+                report.global_warnings.append(
+                    QCWarning(
+                        level="warning",
+                        category="low_markers",
+                        message=f"Low number of diagnostic markers: {n_markers}",
+                    )
+                )
 
             # Check marker classification distribution
             n_fully_diagnostic = len(self.diagnostic_markers.fully_diagnostic)
             if n_fully_diagnostic / n_markers < 0.5:
-                report.global_warnings.append(QCWarning(
-                    level="info",
-                    category="marker_quality",
-                    message=f"Only {n_fully_diagnostic / n_markers:.1%} of markers are fully diagnostic",
-                ))
+                report.global_warnings.append(
+                    QCWarning(
+                        level="info",
+                        category="marker_quality",
+                        message=f"Only {n_fully_diagnostic / n_markers:.1%} of markers are fully diagnostic",
+                    )
+                )
 
         # Check for samples with unusual patterns
         proportion_sums = [s.proportion_sum for s in report.samples.values()]
@@ -475,12 +489,14 @@ class ProportionQC:
 
             for sample_name, sample_qc in report.samples.items():
                 if std_sum > 0 and abs(sample_qc.proportion_sum - mean_sum) > 3 * std_sum:
-                    sample_qc.warnings.append(QCWarning(
-                        level="warning",
-                        category="outlier",
-                        message="Sample has unusual proportion distribution",
-                        sample=sample_name,
-                    ))
+                    sample_qc.warnings.append(
+                        QCWarning(
+                            level="warning",
+                            category="outlier",
+                            message="Sample has unusual proportion distribution",
+                            sample=sample_name,
+                        )
+                    )
 
     def _generate_summary(self, report: QCReport) -> dict:
         """Generate summary statistics.
@@ -540,8 +556,7 @@ class ProportionQC:
 
             # Check confidence
             n_low = sum(
-                1 for w in sample.windows
-                if max(w.proportions.values()) < self.min_confidence
+                1 for w in sample.windows if max(w.proportions.values()) < self.min_confidence
             )
             if len(sample.windows) > 0 and n_low / len(sample.windows) > max_low_confidence:
                 problematic.append(sample.sample_name)
@@ -575,8 +590,7 @@ class ProportionQC:
         # Check window coverage
         if len(sample.windows) < 10:
             recommendations.append(
-                "Very few windows with data - consider using smaller window size "
-                "or more markers"
+                "Very few windows with data - consider using smaller window size or more markers"
             )
 
         # Check confidence

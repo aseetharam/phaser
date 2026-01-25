@@ -159,17 +159,13 @@ class DiagnosticMarkerSet:
     def partially_diagnostic(self) -> list[DiagnosticMarker]:
         """Return partially diagnostic markers."""
         return [
-            m for m in self.markers
-            if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
+            m for m in self.markers if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
         ]
 
     @property
     def informative(self) -> list[DiagnosticMarker]:
         """Return informative markers."""
-        return [
-            m for m in self.markers
-            if m.classification == MarkerClassification.INFORMATIVE
-        ]
+        return [m for m in self.markers if m.classification == MarkerClassification.INFORMATIVE]
 
     def filter_by_classification(
         self,
@@ -190,10 +186,7 @@ class DiagnosticMarkerSet:
         """Return markers that distinguish a specific founder pair."""
         pair = (founder1, founder2)
         reverse_pair = (founder2, founder1)
-        return [
-            m for m in self.markers
-            if m.distinguishes in (pair, reverse_pair)
-        ]
+        return [m for m in self.markers if m.distinguishes in (pair, reverse_pair)]
 
     def get_chromosomes(self) -> list[str]:
         """Return sorted list of chromosomes with markers."""
@@ -202,10 +195,7 @@ class DiagnosticMarkerSet:
     def summary(self) -> dict:
         """Generate summary statistics."""
         total = len(self.markers)
-        by_class = {
-            cls: len(self.filter_by_classification(cls))
-            for cls in MarkerClassification
-        }
+        by_class = {cls: len(self.filter_by_classification(cls)) for cls in MarkerClassification}
         by_chrom = {}
         for m in self.markers:
             by_chrom[m.chrom] = by_chrom.get(m.chrom, 0) + 1
@@ -256,16 +246,14 @@ class DiagnosticMarkerSet:
                 end = start + window_size
 
                 # Count markers in window
-                window_markers = [
-                    m for m in markers
-                    if start <= m.pos < end
-                ]
+                window_markers = [m for m in markers if start <= m.pos < end]
 
                 if window_markers:
                     total = len(window_markers)
                     diag = sum(1 for m in window_markers if m.is_fully_diagnostic)
                     partial = sum(
-                        1 for m in window_markers
+                        1
+                        for m in window_markers
                         if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
                     )
                     result.append((chrom, start, end, total, diag, partial))
@@ -432,14 +420,10 @@ class DiagnosticMarkerFinder:
         best_pair: tuple[str, str] | None = None
 
         for i, f1 in enumerate(valid_founders):
-            for f2 in valid_founders[i + 1:]:
+            for f2 in valid_founders[i + 1 :]:
                 # Check frequency difference for both alleles
-                ref_diff = abs(
-                    founder_freqs[f1].get(ref, 0) - founder_freqs[f2].get(ref, 0)
-                )
-                alt_diff = abs(
-                    founder_freqs[f1].get(alt, 0) - founder_freqs[f2].get(alt, 0)
-                )
+                ref_diff = abs(founder_freqs[f1].get(ref, 0) - founder_freqs[f2].get(ref, 0))
+                alt_diff = abs(founder_freqs[f1].get(alt, 0) - founder_freqs[f2].get(alt, 0))
                 diff = max(ref_diff, alt_diff)
 
                 if diff > best_diff:
@@ -590,11 +574,7 @@ class DiagnosticMarkerFinder:
         completeness = total_samples / total_possible if total_possible > 0 else 0.0
 
         # Weighted combination
-        confidence = (
-            0.5 * freq_score +
-            0.3 * sample_score +
-            0.2 * completeness
-        )
+        confidence = 0.5 * freq_score + 0.3 * sample_score + 0.2 * completeness
 
         return round(confidence, 3)
 

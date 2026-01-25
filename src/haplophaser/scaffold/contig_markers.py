@@ -154,21 +154,24 @@ class ContigMarkerMap:
             mapped = []
             for hit in hits:
                 # Look up marker in genetic map
-                if hit.marker_chrom is not None and hit.marker_pos is not None:
-                    if self.genetic_map.has_chromosome(hit.marker_chrom):
-                        genetic_pos = self.genetic_map.physical_to_genetic(
-                            hit.marker_chrom, hit.marker_pos
-                        )
-                        mapped_marker = MappedMarker(
-                            marker_id=hit.marker_id,
-                            chrom_genetic=hit.marker_chrom,
-                            pos_genetic=genetic_pos,
-                            contig=contig_name,
-                            pos_physical=hit.position,
-                            strand=hit.strand,
-                            inferred_founder=hit.inferred_founder(),
-                        )
-                        mapped.append(mapped_marker)
+                if (
+                    hit.marker_chrom is not None
+                    and hit.marker_pos is not None
+                    and self.genetic_map.has_chromosome(hit.marker_chrom)
+                ):
+                    genetic_pos = self.genetic_map.physical_to_genetic(
+                        hit.marker_chrom, hit.marker_pos
+                    )
+                    mapped_marker = MappedMarker(
+                        marker_id=hit.marker_id,
+                        chrom_genetic=hit.marker_chrom,
+                        pos_genetic=genetic_pos,
+                        contig=contig_name,
+                        pos_physical=hit.position,
+                        strand=hit.strand,
+                        inferred_founder=hit.inferred_founder(),
+                    )
+                    mapped.append(mapped_marker)
 
             self._mapped_markers[contig_name] = mapped
 
@@ -214,9 +217,7 @@ class ContigMarkerMap:
         # Check for conflicts
         conflicts = None
         if conflict_rate > self.max_conflict_rate:
-            conflicts = [
-                m.marker_id for m in markers if m.chrom_genetic != majority_chrom
-            ]
+            conflicts = [m.marker_id for m in markers if m.chrom_genetic != majority_chrom]
 
         # Filter markers to majority chromosome
         chrom_markers = [m for m in markers if m.chrom_genetic == majority_chrom]
@@ -259,9 +260,7 @@ class ContigMarkerMap:
             marker_order_correlation=order_corr,
         )
 
-    def _infer_orientation(
-        self, markers: list[MappedMarker]
-    ) -> tuple[str | None, float | None]:
+    def _infer_orientation(self, markers: list[MappedMarker]) -> tuple[str | None, float | None]:
         """Infer contig orientation from marker order.
 
         Parameters
@@ -332,10 +331,7 @@ class ContigMarkerMap:
         conflict_score = 1.0 - conflict_rate
 
         # Order correlation component (if available)
-        if order_corr is not None:
-            order_score = abs(order_corr)
-        else:
-            order_score = 0.5  # Neutral if unknown
+        order_score = abs(order_corr) if order_corr is not None else 0.5  # Neutral if unknown
 
         # Weighted combination
         confidence = 0.4 * count_score + 0.3 * conflict_score + 0.3 * order_score
@@ -411,8 +407,7 @@ class ContigMarkerMap:
             Placements assigned to chromosome, sorted by genetic position.
         """
         placements = [
-            p for p in self._placements.values()
-            if p.chromosome == chromosome and p.is_placed
+            p for p in self._placements.values() if p.chromosome == chromosome and p.is_placed
         ]
         return sorted(placements, key=lambda p: p.genetic_start or 0.0)
 
@@ -517,20 +512,21 @@ def locate_markers(
     """
     mapped = []
     for hit in marker_hits:
-        if hit.marker_chrom is not None and hit.marker_pos is not None:
-            if genetic_map.has_chromosome(hit.marker_chrom):
-                genetic_pos = genetic_map.physical_to_genetic(
-                    hit.marker_chrom, hit.marker_pos
-                )
-                mapped_marker = MappedMarker(
-                    marker_id=hit.marker_id,
-                    chrom_genetic=hit.marker_chrom,
-                    pos_genetic=genetic_pos,
-                    contig=hit.contig,
-                    pos_physical=hit.position,
-                    strand=hit.strand,
-                    inferred_founder=hit.inferred_founder(),
-                )
-                mapped.append(mapped_marker)
+        if (
+            hit.marker_chrom is not None
+            and hit.marker_pos is not None
+            and genetic_map.has_chromosome(hit.marker_chrom)
+        ):
+            genetic_pos = genetic_map.physical_to_genetic(hit.marker_chrom, hit.marker_pos)
+            mapped_marker = MappedMarker(
+                marker_id=hit.marker_id,
+                chrom_genetic=hit.marker_chrom,
+                pos_genetic=genetic_pos,
+                contig=hit.contig,
+                pos_physical=hit.position,
+                strand=hit.strand,
+                inferred_founder=hit.inferred_founder(),
+            )
+            mapped.append(mapped_marker)
 
     return mapped

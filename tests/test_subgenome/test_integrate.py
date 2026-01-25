@@ -82,9 +82,7 @@ class TestSubgenomeIntegrator:
         assert result.n_assignments > 0
         assert result.method == "combined"
 
-    def test_integrate_multiple_sources(
-        self, synteny_result, ortholog_result, maize_config
-    ):
+    def test_integrate_multiple_sources(self, synteny_result, ortholog_result, maize_config):
         """Test integration with multiple evidence sources."""
         integrator = SubgenomeIntegrator()
 
@@ -100,9 +98,7 @@ class TestSubgenomeIntegrator:
         for assignment in result.assignments:
             assert "sources" in assignment.evidence_details
 
-    def test_weighted_vote_resolution(
-        self, synteny_result, ortholog_result, maize_config
-    ):
+    def test_weighted_vote_resolution(self, synteny_result, ortholog_result, maize_config):
         """Test weighted vote conflict resolution."""
         integrator = SubgenomeIntegrator(
             weights={"synteny": 1.0, "orthologs": 0.5},
@@ -120,9 +116,7 @@ class TestSubgenomeIntegrator:
         chr1_assigns = [a for a in result.assignments if a.chrom == "chr1"]
         assert len(chr1_assigns) > 0
 
-    def test_synteny_priority_resolution(
-        self, synteny_result, ortholog_result, maize_config
-    ):
+    def test_synteny_priority_resolution(self, synteny_result, ortholog_result, maize_config):
         """Test synteny priority conflict resolution."""
         integrator = SubgenomeIntegrator(
             conflict_resolution="synteny_priority",
@@ -152,7 +146,8 @@ class TestSubgenomeIntegrator:
 
         # There should be at least one assignment with conflict
         conflicts = [
-            a for a in result.assignments
+            a
+            for a in result.assignments
             if a.evidence_details and a.evidence_details.get("has_conflict")
         ]
         # At least the 1-2Mb region should have conflict

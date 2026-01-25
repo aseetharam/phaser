@@ -535,7 +535,7 @@ class GeneticMap:
                 chromosome_maps[chrom].positions.append(pos)
 
         # Sort and calculate rates if not provided
-        for chrom, chrom_map in chromosome_maps.items():
+        for _chrom, chrom_map in chromosome_maps.items():
             chrom_map.positions = sorted(chrom_map.positions, key=lambda p: p.physical_pos)
 
             # Calculate rates from positions
@@ -567,9 +567,7 @@ class GeneticMap:
     @property
     def total_genetic_length(self) -> float:
         """Get total genetic length across all chromosomes in cM."""
-        return sum(
-            chrom_map.genetic_length for chrom_map in self.chromosome_maps.values()
-        )
+        return sum(chrom_map.genetic_length for chrom_map in self.chromosome_maps.values())
 
     def has_chromosome(self, chrom: str) -> bool:
         """Check if map data exists for a chromosome."""
@@ -699,7 +697,9 @@ class GeneticMap:
             "n_markers": n_markers,
             "total_physical_length_mb": total_physical / 1_000_000,
             "total_genetic_length_cm": total_genetic,
-            "average_rate_cM_Mb": total_genetic / (total_physical / 1_000_000) if total_physical > 0 else self.default_rate,
+            "average_rate_cM_Mb": total_genetic / (total_physical / 1_000_000)
+            if total_physical > 0
+            else self.default_rate,
         }
 
 

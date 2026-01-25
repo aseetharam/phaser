@@ -95,9 +95,7 @@ def export_viterbi_path(
     output_path = Path(output_path)
     logger.info(f"Exporting Viterbi path to {output_path}")
 
-    lines = [
-        'track name="viterbi_path" description="HMM Viterbi path" itemRgb="On"'
-    ]
+    lines = ['track name="viterbi_path" description="HMM Viterbi path" itemRgb="On"']
 
     # Define colors for states
     state_colors = _get_state_colors(hmm_results.states)
@@ -131,17 +129,19 @@ def export_viterbi_path(
             name = f"{sample}:{state_name}"
 
             # BED format
-            line = "\t".join([
-                chrom,
-                str(start),
-                str(end + 1),  # BED is 0-based, half-open
-                name,
-                "1000",  # score
-                ".",  # strand
-                str(start),
-                str(end + 1),
-                color,
-            ])
+            line = "\t".join(
+                [
+                    chrom,
+                    str(start),
+                    str(end + 1),  # BED is 0-based, half-open
+                    name,
+                    "1000",  # score
+                    ".",  # strand
+                    str(start),
+                    str(end + 1),
+                    color,
+                ]
+            )
             lines.append(line)
 
     output_path.write_text("\n".join(lines) + "\n")
@@ -429,9 +429,7 @@ def export_painting_bed(
     output_path = Path(output_path)
     logger.info(f"Exporting painting to {output_path}")
 
-    lines = [
-        'track name="ancestry_painting" description="Ancestry painting" itemRgb="On"'
-    ]
+    lines = ['track name="ancestry_painting" description="Ancestry painting" itemRgb="On"']
 
     founder_colors = _get_founder_colors(painting.founders)
 
@@ -445,21 +443,27 @@ def export_painting_bed(
 
         for bin_idx, bin in enumerate(painting.bins):
             founder_idx = int(painting.matrix[sample_idx, bin_idx])
-            founder = painting.founders[founder_idx] if 0 <= founder_idx < len(painting.founders) else "Unknown"
+            founder = (
+                painting.founders[founder_idx]
+                if 0 <= founder_idx < len(painting.founders)
+                else "Unknown"
+            )
             color = founder_colors.get(founder, "128,128,128")
             name = f"{s}:{founder}"
 
-            line = "\t".join([
-                bin.chrom,
-                str(bin.start),
-                str(bin.end),
-                name,
-                "1000",
-                ".",
-                str(bin.start),
-                str(bin.end),
-                color,
-            ])
+            line = "\t".join(
+                [
+                    bin.chrom,
+                    str(bin.start),
+                    str(bin.end),
+                    name,
+                    "1000",
+                    ".",
+                    str(bin.start),
+                    str(bin.end),
+                    color,
+                ]
+            )
             lines.append(line)
 
     output_path.write_text("\n".join(lines) + "\n")
@@ -640,7 +644,9 @@ def _export_qc_tsv(qc: QCReport, output_path: Path) -> None:
         lines.append("# Warnings")
         lines.append("sample\tchrom\tlevel\tcategory\tmessage")
         for w in all_warnings:
-            lines.append(f"{w.sample or 'global'}\t{w.chrom or 'genome'}\t{w.level}\t{w.category}\t{w.message}")
+            lines.append(
+                f"{w.sample or 'global'}\t{w.chrom or 'genome'}\t{w.level}\t{w.category}\t{w.message}"
+            )
         lines.append("")
 
     # Sample-level QC
@@ -724,16 +730,16 @@ def _get_founder_colors(founders: list[str]) -> dict[str, str]:
         Dict mapping founder names to RGB color strings
     """
     colors = [
-        "230,25,75",   # red
-        "60,180,75",   # green
-        "0,130,200",   # blue
+        "230,25,75",  # red
+        "60,180,75",  # green
+        "0,130,200",  # blue
         "255,225,25",  # yellow
         "245,130,48",  # orange
         "145,30,180",  # purple
         "70,240,240",  # cyan
         "240,50,230",  # magenta
-        "128,128,0",   # olive
-        "0,128,128",   # teal
+        "128,128,0",  # olive
+        "0,128,128",  # teal
     ]
     return {f: colors[i % len(colors)] for i, f in enumerate(founders)}
 
@@ -748,21 +754,21 @@ def _get_state_colors(states: list[str]) -> dict[str, str]:
         Dict mapping state names to RGB color strings
     """
     colors = [
-        "230,25,75",   # red
-        "60,180,75",   # green
-        "0,130,200",   # blue
+        "230,25,75",  # red
+        "60,180,75",  # green
+        "0,130,200",  # blue
         "255,225,25",  # yellow
         "245,130,48",  # orange
         "145,30,180",  # purple
         "70,240,240",  # cyan
         "240,50,230",  # magenta
-        "128,128,0",   # olive
-        "0,128,128",   # teal
-        "220,190,255", # lavender
+        "128,128,0",  # olive
+        "0,128,128",  # teal
+        "220,190,255",  # lavender
         "170,110,40",  # brown
-        "255,250,200", # beige
-        "128,0,0",     # maroon
-        "170,255,195", # mint
+        "255,250,200",  # beige
+        "128,0,0",  # maroon
+        "170,255,195",  # mint
     ]
     return {s: colors[i % len(colors)] for i, s in enumerate(states)}
 
@@ -798,9 +804,7 @@ def export_all_analysis_formats(
         outputs["hmm_posteriors"] = export_hmm_posteriors(
             hmm_results, f"{output_prefix}_hmm_posteriors.tsv.gz"
         )
-        outputs["viterbi_path"] = export_viterbi_path(
-            hmm_results, f"{output_prefix}_viterbi.bed"
-        )
+        outputs["viterbi_path"] = export_viterbi_path(hmm_results, f"{output_prefix}_viterbi.bed")
         outputs["hmm_proportions"] = export_hmm_smoothed_proportions(
             hmm_results, f"{output_prefix}_hmm_proportions.tsv.gz"
         )
@@ -814,25 +818,22 @@ def export_all_analysis_formats(
         outputs["population_summary"] = export_population_summary(
             pop_summary, f"{output_prefix}_population_summary.tsv"
         )
-        outputs["summary_json"] = export_summary_json(
-            summary, f"{output_prefix}_summary.json"
-        )
+        outputs["summary_json"] = export_summary_json(summary, f"{output_prefix}_summary.json")
 
     # Painting exports
     if painting is not None:
         outputs["painting_tsv"] = export_painting_matrix(
             painting, f"{output_prefix}_painting.tsv.gz", format="tsv"
         )
-        outputs["painting_bed"] = export_painting_bed(
-            painting, f"{output_prefix}_painting.bed"
-        )
+        outputs["painting_bed"] = export_painting_bed(painting, f"{output_prefix}_painting.bed")
         # HDF5 only if h5py is available
-        try:
-            import h5py
+        import importlib.util
+
+        if importlib.util.find_spec("h5py") is not None:
             outputs["painting_hdf5"] = export_painting_matrix(
                 painting, f"{output_prefix}_painting.h5", format="hdf5"
             )
-        except ImportError:
+        else:
             logger.warning("h5py not available, skipping HDF5 export")
 
     # Comparison exports
@@ -843,11 +844,7 @@ def export_all_analysis_formats(
 
     # QC exports
     if qc is not None:
-        outputs["qc_report"] = export_qc_report(
-            qc, f"{output_prefix}_qc_report.tsv"
-        )
-        outputs["qc_warnings"] = export_qc_warnings(
-            qc, f"{output_prefix}_qc_warnings.tsv"
-        )
+        outputs["qc_report"] = export_qc_report(qc, f"{output_prefix}_qc_report.tsv")
+        outputs["qc_warnings"] = export_qc_warnings(qc, f"{output_prefix}_qc_warnings.tsv")
 
     return outputs

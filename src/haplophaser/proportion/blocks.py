@@ -210,8 +210,7 @@ class HaplotypeBlockCaller:
             BlockResults with called blocks for all samples
         """
         logger.info(
-            f"Calling haplotype blocks (min_prop={self.min_proportion}, "
-            f"merge_gap={self.merge_gap})"
+            f"Calling haplotype blocks (min_prop={self.min_proportion}, merge_gap={self.merge_gap})"
         )
 
         block_results = BlockResults(
@@ -271,7 +270,7 @@ class HaplotypeBlockCaller:
     def _call_chromosome_blocks(
         self,
         windows: list,
-        founders: list[str],
+        _founders: list[str],
     ) -> list[HaplotypeBlock]:
         """Call blocks for a single chromosome.
 
@@ -334,12 +333,8 @@ class HaplotypeBlockCaller:
                     # Extend current block
                     current_block.end = window.end
                     current_block.n_windows += 1
-                    current_block.min_proportion = min(
-                        current_block.min_proportion, proportion
-                    )
-                    current_block.max_proportion = max(
-                        current_block.max_proportion, proportion
-                    )
+                    current_block.min_proportion = min(current_block.min_proportion, proportion)
+                    current_block.max_proportion = max(current_block.max_proportion, proportion)
                     current_block.is_mixed = current_block.is_mixed or is_mixed
 
                     # Update mean proportion
@@ -352,9 +347,7 @@ class HaplotypeBlockCaller:
                     for f, p in window.proportions.items():
                         if f != dominant and p > 0.1:
                             old_p = current_block.secondary_founders.get(f, 0.0)
-                            current_block.secondary_founders[f] = (
-                                old_p * (n - 1) + p
-                            ) / n
+                            current_block.secondary_founders[f] = (old_p * (n - 1) + p) / n
 
             else:
                 # Below threshold - close current block
@@ -408,12 +401,8 @@ class HaplotypeBlockCaller:
                         + next_block.mean_proportion * next_block.n_windows
                     )
                     / total_windows,
-                    min_proportion=min(
-                        current.min_proportion, next_block.min_proportion
-                    ),
-                    max_proportion=max(
-                        current.max_proportion, next_block.max_proportion
-                    ),
+                    min_proportion=min(current.min_proportion, next_block.min_proportion),
+                    max_proportion=max(current.max_proportion, next_block.max_proportion),
                     n_windows=total_windows,
                     is_mixed=current.is_mixed or next_block.is_mixed,
                     secondary_founders={

@@ -63,14 +63,16 @@ class TestSubgenomePipeline:
         assignments = []
         for chrom, regions in assignments_dict.items():
             for start, end, sg in regions:
-                assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=sg,
-                    confidence=0.95,
-                    evidence="reference",
-                ))
+                assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=sg,
+                        confidence=0.95,
+                        evidence="reference",
+                    )
+                )
 
         result = SubgenomeAssignmentResult(
             query_name="test_assembly",
@@ -121,14 +123,16 @@ class TestSubgenomePipeline:
         assignments = []
         for chrom, regions in assignments_dict.items():
             for start, end, sg in regions:
-                assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=sg,
-                    confidence=0.95,
-                    evidence="synteny",
-                ))
+                assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=sg,
+                        confidence=0.95,
+                        evidence="synteny",
+                    )
+                )
 
         synteny_result = SubgenomeAssignmentResult(
             query_name="test",
@@ -158,14 +162,16 @@ class TestSubgenomePipeline:
         synteny_assignments = []
         for chrom, regions in assignments_dict.items():
             for start, end, sg in regions:
-                synteny_assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=sg,
-                    confidence=0.95,
-                    evidence="synteny",
-                ))
+                synteny_assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=sg,
+                        confidence=0.95,
+                        evidence="synteny",
+                    )
+                )
 
         synteny_result = SubgenomeAssignmentResult(
             query_name="test",
@@ -178,14 +184,16 @@ class TestSubgenomePipeline:
         ortholog_assignments = []
         for chrom, regions in assignments_dict.items():
             for start, end, sg in regions:
-                ortholog_assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=sg,  # Same for test
-                    confidence=0.85,
-                    evidence="orthologs",
-                ))
+                ortholog_assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=sg,  # Same for test
+                        confidence=0.85,
+                        evidence="orthologs",
+                    )
+                )
 
         ortholog_result = SubgenomeAssignmentResult(
             query_name="test",
@@ -218,14 +226,16 @@ class TestSubgenomePipeline:
         assignments = []
         for chrom, regions in assignments_dict.items():
             for start, end, sg in regions:
-                assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=sg,
-                    confidence=0.95,
-                    evidence="synteny",
-                ))
+                assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=sg,
+                        confidence=0.95,
+                        evidence="synteny",
+                    )
+                )
 
         result = SubgenomeAssignmentResult(
             query_name="test",

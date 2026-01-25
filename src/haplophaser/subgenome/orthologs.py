@@ -119,12 +119,12 @@ class OrthologSubgenomeAssigner:
     def assign(
         self,
         query_genes: Path | str,
-        query_proteins: Path | str | None = None,
+        _query_proteins: Path | str | None = None,
         orthofinder_dir: Path | str | None = None,
         orthogroups: Path | str | None = None,
         gene_trees_dir: Path | str | None = None,
         outgroup: str | None = None,
-        reference_species: str | None = None,
+        _reference_species: str | None = None,
         reference_assignments: Path | str | None = None,
     ) -> SubgenomeAssignmentResult:
         """Assign subgenomes using ortholog information.
@@ -158,9 +158,7 @@ class OrthologSubgenomeAssigner:
         logger.info(f"Loaded {len(genes)} genes from {query_genes}")
 
         # Load ortholog information
-        orthogroup_assignments = self._load_orthogroups(
-            orthofinder_dir, orthogroups
-        )
+        orthogroup_assignments = self._load_orthogroups(orthofinder_dir, orthogroups)
 
         # Get outgroup for rooting
         outgroup_species = outgroup or (
@@ -170,9 +168,7 @@ class OrthologSubgenomeAssigner:
         # Load reference gene assignments if provided
         ref_gene_assignments: dict[str, str] = {}
         if reference_assignments:
-            ref_gene_assignments = self._load_reference_gene_assignments(
-                reference_assignments
-            )
+            ref_gene_assignments = self._load_reference_gene_assignments(reference_assignments)
 
         # Assign each gene
         gene_calls = []
@@ -234,9 +230,7 @@ class OrthologSubgenomeAssigner:
 
         ref_gene_assignments: dict[str, str] = {}
         if reference_assignments:
-            ref_gene_assignments = self._load_reference_gene_assignments(
-                reference_assignments
-            )
+            ref_gene_assignments = self._load_reference_gene_assignments(reference_assignments)
 
         outgroup_species = outgroup or (
             self.config.outgroup_species[0] if self.config.outgroup_species else None
@@ -303,13 +297,15 @@ class OrthologSubgenomeAssigner:
                 if not gene_id:
                     continue
 
-                genes.append(GeneInfo(
-                    gene_id=gene_id,
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    strand=strand,
-                ))
+                genes.append(
+                    GeneInfo(
+                        gene_id=gene_id,
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        strand=strand,
+                    )
+                )
 
         return genes
 
@@ -405,7 +401,7 @@ class OrthologSubgenomeAssigner:
         gene: GeneInfo,
         orthogroup_assignments: dict[str, str],
         ref_gene_assignments: dict[str, str],
-        outgroup_species: str | None,
+        _outgroup_species: str | None,
         gene_trees_dir: Path | str | None,
     ) -> GeneSubgenomeCall:
         """Assign a single gene to a subgenome.
@@ -443,7 +439,8 @@ class OrthologSubgenomeAssigner:
 
         # Find reference genes in same orthogroup with known assignments
         og_ref_genes = [
-            (g, sg) for g, og2 in orthogroup_assignments.items()
+            (g, sg)
+            for g, og2 in orthogroup_assignments.items()
             if og2 == og and g in ref_gene_assignments
             for sg in [ref_gene_assignments[g]]
         ]
@@ -496,9 +493,9 @@ class OrthologSubgenomeAssigner:
 
     def _get_tree_support(
         self,
-        gene_id: str,
-        orthogroup: str,
-        gene_trees_dir: Path | str,
+        _gene_id: str,
+        _orthogroup: str,
+        _gene_trees_dir: Path | str,
     ) -> float | None:
         """Get bootstrap support from gene tree.
 
@@ -700,8 +697,14 @@ def write_gene_calls(
 
     with open(output, "w") as f:
         header = [
-            "gene_id", "chrom", "start", "end", "orthogroup",
-            "subgenome", "confidence", "tree_support",
+            "gene_id",
+            "chrom",
+            "start",
+            "end",
+            "orthogroup",
+            "subgenome",
+            "confidence",
+            "tree_support",
         ]
         f.write("\t".join(header) + "\n")
 

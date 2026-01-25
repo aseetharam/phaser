@@ -220,19 +220,20 @@ class AssemblyQCReport:
             lines.append("Per-Founder Breakdown:")
             for founder, stats in sorted(self.painting.by_founder.items()):
                 lines.append(
-                    f"  {founder}: {stats['n_contigs']:,} contigs, "
-                    f"{stats['total_bp']:,} bp"
+                    f"  {founder}: {stats['n_contigs']:,} contigs, {stats['total_bp']:,} bp"
                 )
             lines.append("")
 
         if self.chimera:
-            lines.extend([
-                "Chimera Detection:",
-                f"  Analyzed: {self.chimera.contigs_analyzed:,} contigs",
-                f"  Chimeric: {self.chimera.chimeric_contigs:,} ({self.chimera.chimera_rate:.1%})",
-                f"  Total switches: {self.chimera.total_switches:,}",
-                "",
-            ])
+            lines.extend(
+                [
+                    "Chimera Detection:",
+                    f"  Analyzed: {self.chimera.contigs_analyzed:,} contigs",
+                    f"  Chimeric: {self.chimera.chimeric_contigs:,} ({self.chimera.chimera_rate:.1%})",
+                    f"  Total switches: {self.chimera.total_switches:,}",
+                    "",
+                ]
+            )
 
         if self.warnings:
             lines.append("Warnings:")
@@ -287,7 +288,9 @@ class AssemblyQCReport:
                 "chimeric_contigs": self.chimera.chimeric_contigs if self.chimera else 0,
                 "total_switches": self.chimera.total_switches if self.chimera else 0,
                 "chimera_rate": self.chimera.chimera_rate if self.chimera else 0.0,
-            } if self.chimera else None,
+            }
+            if self.chimera
+            else None,
             "warnings": self.warnings,
             "errors": self.errors,
             "passed": self.passed,
@@ -409,42 +412,32 @@ class AssemblyQC:
         p = self.painting
 
         # Calculate bp totals
-        assigned_bp = sum(
-            c.length for c in p.contigs.values() if c.is_assigned
-        )
-        unassigned_bp = sum(
-            c.length for c in p.contigs.values() if not c.is_assigned
-        )
-        chimeric_bp = sum(
-            c.length for c in p.contigs.values() if c.is_chimeric
-        )
+        assigned_bp = sum(c.length for c in p.contigs.values() if c.is_assigned)
+        unassigned_bp = sum(c.length for c in p.contigs.values() if not c.is_assigned)
+        chimeric_bp = sum(c.length for c in p.contigs.values() if c.is_chimeric)
         total_bp = assigned_bp + unassigned_bp
 
         # Calculate mean confidence
-        confidences = [
-            c.confidence for c in p.contigs.values() if c.is_assigned
-        ]
+        confidences = [c.confidence for c in p.contigs.values() if c.is_assigned]
         mean_confidence = np.mean(confidences) if confidences else 0.0
 
         # Count low confidence assignments
         low_confidence = sum(
-            1 for c in p.contigs.values()
+            1
+            for c in p.contigs.values()
             if c.is_assigned and c.confidence < self.low_confidence_threshold
         )
 
         # Per-founder breakdown
         by_founder: dict[str, dict] = {}
         for founder in p.founders:
-            founder_contigs = [
-                c for c in p.contigs.values() if c.assigned_founder == founder
-            ]
+            founder_contigs = [c for c in p.contigs.values() if c.assigned_founder == founder]
             by_founder[founder] = {
                 "n_contigs": len(founder_contigs),
                 "total_bp": sum(c.length for c in founder_contigs),
                 "n_markers": sum(c.n_markers for c in founder_contigs),
                 "mean_confidence": (
-                    np.mean([c.confidence for c in founder_contigs])
-                    if founder_contigs else 0.0
+                    np.mean([c.confidence for c in founder_contigs]) if founder_contigs else 0.0
                 ),
             }
 
@@ -485,8 +478,7 @@ class AssemblyQC:
             total_switches=c.total_switches,
             chimera_rate=c.chimera_rate,
             mean_switches_per_chimera=(
-                c.total_switches / c.chimeric_contigs
-                if c.chimeric_contigs > 0 else 0.0
+                c.total_switches / c.chimeric_contigs if c.chimeric_contigs > 0 else 0.0
             ),
             switches_by_founder_pair=switches_by_pair,
         )
@@ -536,9 +528,7 @@ class AssemblyQC:
         # Chimera checks
         if report.chimera:
             if report.chimera.chimera_rate > 0.1:
-                report.warnings.append(
-                    f"High chimera rate: {report.chimera.chimera_rate:.1%}"
-                )
+                report.warnings.append(f"High chimera rate: {report.chimera.chimera_rate:.1%}")
             if report.chimera.total_switches > report.chimera.contigs_analyzed * 0.5:
                 report.warnings.append(
                     f"Many chimeric switches detected: {report.chimera.total_switches}"
@@ -548,26 +538,21 @@ class AssemblyQC:
         if self.painting and self.marker_mapping:
             # Check for contigs without markers
             contigs_without_markers = (
-                report.assembly_stats.get("n_contigs", 0) -
-                report.marker_mapping.contigs_with_markers
+                report.assembly_stats.get("n_contigs", 0)
+                - report.marker_mapping.contigs_with_markers
             )
             if contigs_without_markers > report.assembly_stats.get("n_contigs", 0) * 0.3:
-                report.warnings.append(
-                    f"Many contigs without markers: {contigs_without_markers}"
-                )
+                report.warnings.append(f"Many contigs without markers: {contigs_without_markers}")
 
         # Balance check for founders
         if report.painting.by_founder:
             founder_bps = [
-                stats.get("total_bp", 0)
-                for stats in report.painting.by_founder.values()
+                stats.get("total_bp", 0) for stats in report.painting.by_founder.values()
             ]
             if founder_bps and max(founder_bps) > 0:
                 imbalance = min(founder_bps) / max(founder_bps)
                 if imbalance < 0.3:
-                    report.warnings.append(
-                        f"Imbalanced founder assignments: ratio {imbalance:.2f}"
-                    )
+                    report.warnings.append(f"Imbalanced founder assignments: ratio {imbalance:.2f}")
 
 
 def generate_assembly_qc_report(

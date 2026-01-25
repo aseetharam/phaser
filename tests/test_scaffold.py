@@ -65,20 +65,32 @@ def test_genetic_map() -> GeneticMap:
     """Create a test genetic map with 2 chromosomes."""
     positions_chr1 = [
         MapPosition(chrom="chr1", physical_pos=0, genetic_pos=0.0, rate=1.0, marker_id="m1"),
-        MapPosition(chrom="chr1", physical_pos=1_000_000, genetic_pos=1.0, rate=1.0, marker_id="m2"),
-        MapPosition(chrom="chr1", physical_pos=5_000_000, genetic_pos=5.0, rate=1.0, marker_id="m3"),
-        MapPosition(chrom="chr1", physical_pos=10_000_000, genetic_pos=10.0, rate=1.0, marker_id="m4"),
+        MapPosition(
+            chrom="chr1", physical_pos=1_000_000, genetic_pos=1.0, rate=1.0, marker_id="m2"
+        ),
+        MapPosition(
+            chrom="chr1", physical_pos=5_000_000, genetic_pos=5.0, rate=1.0, marker_id="m3"
+        ),
+        MapPosition(
+            chrom="chr1", physical_pos=10_000_000, genetic_pos=10.0, rate=1.0, marker_id="m4"
+        ),
     ]
     positions_chr2 = [
         MapPosition(chrom="chr2", physical_pos=0, genetic_pos=0.0, rate=1.0, marker_id="m5"),
-        MapPosition(chrom="chr2", physical_pos=2_000_000, genetic_pos=2.0, rate=1.0, marker_id="m6"),
-        MapPosition(chrom="chr2", physical_pos=8_000_000, genetic_pos=8.0, rate=1.0, marker_id="m7"),
+        MapPosition(
+            chrom="chr2", physical_pos=2_000_000, genetic_pos=2.0, rate=1.0, marker_id="m6"
+        ),
+        MapPosition(
+            chrom="chr2", physical_pos=8_000_000, genetic_pos=8.0, rate=1.0, marker_id="m7"
+        ),
     ]
 
-    return GeneticMap(chromosome_maps={
-        "chr1": ChromosomeMap(chrom="chr1", positions=positions_chr1),
-        "chr2": ChromosomeMap(chrom="chr2", positions=positions_chr2),
-    })
+    return GeneticMap(
+        chromosome_maps={
+            "chr1": ChromosomeMap(chrom="chr1", positions=positions_chr1),
+            "chr2": ChromosomeMap(chrom="chr2", positions=positions_chr2),
+        }
+    )
 
 
 @pytest.fixture
@@ -98,19 +110,21 @@ def marker_hits_for_scaffolding() -> list[MarkerHit]:
         # Add multiple markers per contig at positions that increase with cM
         for j in range(5):
             local_pos = j * 10_000  # Position within contig
-            hits.append(MarkerHit(
-                marker_id=f"chr1_marker_{i}_{j}",
-                contig=contig_name,
-                position=local_pos,
-                strand="+",
-                identity=0.99,
-                founder_alleles={"B73": "A", "Mo17": "T"},
-                observed_allele="A" if i < 3 else "T",  # First 3 B73, last 2 Mo17
-                ref_allele="A",
-                alt_allele="T",
-                marker_chrom="chr1",
-                marker_pos=bp_pos + local_pos,
-            ))
+            hits.append(
+                MarkerHit(
+                    marker_id=f"chr1_marker_{i}_{j}",
+                    contig=contig_name,
+                    position=local_pos,
+                    strand="+",
+                    identity=0.99,
+                    founder_alleles={"B73": "A", "Mo17": "T"},
+                    observed_allele="A" if i < 3 else "T",  # First 3 B73, last 2 Mo17
+                    ref_allele="A",
+                    alt_allele="T",
+                    marker_chrom="chr1",
+                    marker_pos=bp_pos + local_pos,
+                )
+            )
 
     # chr2 markers
     for i, cm_pos in enumerate(chr2_positions):
@@ -119,19 +133,21 @@ def marker_hits_for_scaffolding() -> list[MarkerHit]:
 
         for j in range(5):
             local_pos = j * 10_000
-            hits.append(MarkerHit(
-                marker_id=f"chr2_marker_{i}_{j}",
-                contig=contig_name,
-                position=local_pos,
-                strand="+",
-                identity=0.99,
-                founder_alleles={"B73": "A", "Mo17": "T"},
-                observed_allele="A",  # All B73
-                ref_allele="A",
-                alt_allele="T",
-                marker_chrom="chr2",
-                marker_pos=bp_pos + local_pos,
-            ))
+            hits.append(
+                MarkerHit(
+                    marker_id=f"chr2_marker_{i}_{j}",
+                    contig=contig_name,
+                    position=local_pos,
+                    strand="+",
+                    identity=0.99,
+                    founder_alleles={"B73": "A", "Mo17": "T"},
+                    observed_allele="A",  # All B73
+                    ref_allele="A",
+                    alt_allele="T",
+                    marker_chrom="chr2",
+                    marker_pos=bp_pos + local_pos,
+                )
+            )
 
     return hits
 
@@ -149,8 +165,14 @@ def test_painting(test_assembly) -> AssemblyPainting:
             contig=contig_name,
             length=test_assembly.contigs[contig_name].length,
             n_markers=5,
-            founder_proportions={"B73": 0.9 if assigned == "B73" else 0.1, "Mo17": 0.1 if assigned == "B73" else 0.9},
-            founder_counts={"B73": 9 if assigned == "B73" else 1, "Mo17": 1 if assigned == "B73" else 9},
+            founder_proportions={
+                "B73": 0.9 if assigned == "B73" else 0.1,
+                "Mo17": 0.1 if assigned == "B73" else 0.9,
+            },
+            founder_counts={
+                "B73": 9 if assigned == "B73" else 1,
+                "Mo17": 1 if assigned == "B73" else 9,
+            },
             assigned_founder=assigned,
             confidence=0.9,
         )
@@ -166,9 +188,36 @@ def test_painting(test_assembly) -> AssemblyPainting:
 def simple_scaffold_ordering() -> ScaffoldOrdering:
     """Create a simple scaffold ordering for testing."""
     ordered_contigs = [
-        OrderedContig(contig="contig_000", start=0, end=100_000, orientation="+", gap_before=0, confidence=0.9, genetic_start=0.0, genetic_end=1.0),
-        OrderedContig(contig="contig_001", start=100_100, end=200_100, orientation="+", gap_before=100, confidence=0.8, genetic_start=1.5, genetic_end=2.5),
-        OrderedContig(contig="contig_002", start=200_200, end=350_200, orientation="-", gap_before=100, confidence=0.85, genetic_start=3.0, genetic_end=4.5),
+        OrderedContig(
+            contig="contig_000",
+            start=0,
+            end=100_000,
+            orientation="+",
+            gap_before=0,
+            confidence=0.9,
+            genetic_start=0.0,
+            genetic_end=1.0,
+        ),
+        OrderedContig(
+            contig="contig_001",
+            start=100_100,
+            end=200_100,
+            orientation="+",
+            gap_before=100,
+            confidence=0.8,
+            genetic_start=1.5,
+            genetic_end=2.5,
+        ),
+        OrderedContig(
+            contig="contig_002",
+            start=200_200,
+            end=350_200,
+            orientation="-",
+            gap_before=100,
+            confidence=0.85,
+            genetic_start=3.0,
+            genetic_end=4.5,
+        ),
     ]
     return ScaffoldOrdering(
         chromosome="chr1",
@@ -237,7 +286,9 @@ class TestContigPlacement:
 class TestContigMarkerMap:
     """Tests for ContigMarkerMap class."""
 
-    def test_build_contig_marker_map(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_build_contig_marker_map(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test building contig-marker map."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -256,7 +307,9 @@ class TestContigMarkerMap:
         if placement.is_placed:
             assert placement.chromosome == "chr1"
 
-    def test_placements_by_chromosome(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_placements_by_chromosome(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test getting placements by chromosome."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -348,7 +401,9 @@ class TestScaffoldOrdering:
 class TestScaffoldOrderer:
     """Tests for ScaffoldOrderer class."""
 
-    def test_order_by_genetic_map(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_order_by_genetic_map(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test ordering by genetic map."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -363,7 +418,9 @@ class TestScaffoldOrderer:
         assert isinstance(orderings, dict)
         # Should have orderings for chromosomes with placed contigs
 
-    def test_order_combined(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map, test_painting):
+    def test_order_combined(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map, test_painting
+    ):
         """Test combined ordering with haplotype continuity."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -381,7 +438,9 @@ class TestScaffoldOrderer:
 class TestOrderContigs:
     """Tests for order_contigs convenience function."""
 
-    def test_order_contigs_function(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_order_contigs_function(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test order_contigs convenience function."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -446,7 +505,9 @@ class TestContigOrienter:
 class TestInferOrientations:
     """Tests for infer_orientations convenience function."""
 
-    def test_infer_orientations_function(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_infer_orientations_function(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test infer_orientations function."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -692,7 +753,14 @@ class TestValidationReport:
 class TestScaffoldValidator:
     """Tests for ScaffoldValidator class."""
 
-    def test_validate_ordering(self, simple_scaffold_ordering, test_genetic_map, test_assembly, marker_hits_for_scaffolding, test_painting):
+    def test_validate_ordering(
+        self,
+        simple_scaffold_ordering,
+        test_genetic_map,
+        test_assembly,
+        marker_hits_for_scaffolding,
+        test_painting,
+    ):
         """Test validating an ordering."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -786,9 +854,36 @@ class TestAGP:
     def test_agp_creation(self):
         """Test AGP creation."""
         records = [
-            AGPRecord(object_name="chr1", object_start=1, object_end=100000, part_number=1, component_type="W", component_id="c1", component_start=1, component_end=100000, orientation="+"),
-            AGPRecord(object_name="chr1", object_start=100001, object_end=100100, part_number=2, component_type="N", gap_length=100),
-            AGPRecord(object_name="chr1", object_start=100101, object_end=200100, part_number=3, component_type="W", component_id="c2", component_start=1, component_end=100000, orientation="-"),
+            AGPRecord(
+                object_name="chr1",
+                object_start=1,
+                object_end=100000,
+                part_number=1,
+                component_type="W",
+                component_id="c1",
+                component_start=1,
+                component_end=100000,
+                orientation="+",
+            ),
+            AGPRecord(
+                object_name="chr1",
+                object_start=100001,
+                object_end=100100,
+                part_number=2,
+                component_type="N",
+                gap_length=100,
+            ),
+            AGPRecord(
+                object_name="chr1",
+                object_start=100101,
+                object_end=200100,
+                part_number=3,
+                component_type="W",
+                component_id="c2",
+                component_start=1,
+                component_end=100000,
+                orientation="-",
+            ),
         ]
 
         agp = AGP(records=records)
@@ -799,7 +894,17 @@ class TestAGP:
     def test_to_string(self):
         """Test AGP to string conversion."""
         records = [
-            AGPRecord(object_name="chr1", object_start=1, object_end=100000, part_number=1, component_type="W", component_id="c1", component_start=1, component_end=100000, orientation="+"),
+            AGPRecord(
+                object_name="chr1",
+                object_start=1,
+                object_end=100000,
+                part_number=1,
+                component_type="W",
+                component_id="c1",
+                component_start=1,
+                component_end=100000,
+                orientation="+",
+            ),
         ]
 
         agp = AGP(records=records)
@@ -811,7 +916,17 @@ class TestAGP:
     def test_write_and_read(self, tmp_path):
         """Test AGP write and read round-trip."""
         records = [
-            AGPRecord(object_name="chr1", object_start=1, object_end=100000, part_number=1, component_type="W", component_id="c1", component_start=1, component_end=100000, orientation="+"),
+            AGPRecord(
+                object_name="chr1",
+                object_start=1,
+                object_end=100000,
+                part_number=1,
+                component_type="W",
+                component_id="c1",
+                component_start=1,
+                component_end=100000,
+                orientation="+",
+            ),
         ]
 
         agp = AGP(records=records)
@@ -844,8 +959,28 @@ class TestCompareAGP:
     def test_compare_identical(self):
         """Test comparing identical AGPs."""
         records = [
-            AGPRecord(object_name="chr1", object_start=1, object_end=100000, part_number=1, component_type="W", component_id="c1", component_start=1, component_end=100000, orientation="+"),
-            AGPRecord(object_name="chr1", object_start=100101, object_end=200100, part_number=2, component_type="W", component_id="c2", component_start=1, component_end=100000, orientation="-"),
+            AGPRecord(
+                object_name="chr1",
+                object_start=1,
+                object_end=100000,
+                part_number=1,
+                component_type="W",
+                component_id="c1",
+                component_start=1,
+                component_end=100000,
+                orientation="+",
+            ),
+            AGPRecord(
+                object_name="chr1",
+                object_start=100101,
+                object_end=200100,
+                part_number=2,
+                component_type="W",
+                component_id="c2",
+                component_start=1,
+                component_end=100000,
+                orientation="-",
+            ),
         ]
 
         agp1 = AGP(records=records)
@@ -883,7 +1018,9 @@ class TestExportOrderingTSV:
 class TestScaffoldingPipeline:
     """Integration tests for the scaffolding pipeline."""
 
-    def test_full_scaffolding_pipeline(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map, test_painting, tmp_path):
+    def test_full_scaffolding_pipeline(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map, test_painting, tmp_path
+    ):
         """Test complete scaffolding pipeline."""
         # 1. Build contig-marker map
         contig_map = ContigMarkerMap(
@@ -898,13 +1035,15 @@ class TestScaffoldingPipeline:
         orderings = orderer.order(test_assembly, contig_map, test_painting)
 
         # 3. Estimate gaps
-        for chrom, ordering in orderings.items():
+        for _chrom, ordering in orderings.items():
             gap_estimator = GapEstimator(method="fixed", fixed_gap=100)
-            gaps = gap_estimator.estimate(ordering, test_genetic_map, contig_map)
+            _gaps = gap_estimator.estimate(ordering, test_genetic_map, contig_map)
 
         # 4. Validate
         validator = ScaffoldValidator()
-        validations = validator.validate_all(orderings, test_genetic_map, contig_map, test_painting)
+        _validations = validator.validate_all(
+            orderings, test_genetic_map, contig_map, test_painting
+        )
 
         # 5. Export
         writer = AGPWriter()
@@ -918,7 +1057,9 @@ class TestScaffoldingPipeline:
         assert agp_path.exists()
         assert ordering_path.exists()
 
-    def test_pipeline_with_shuffled_contigs(self, test_assembly, marker_hits_for_scaffolding, test_genetic_map):
+    def test_pipeline_with_shuffled_contigs(
+        self, test_assembly, marker_hits_for_scaffolding, test_genetic_map
+    ):
         """Test that correct order is recovered from shuffled input."""
         contig_map = ContigMarkerMap(
             assembly=test_assembly,
@@ -931,7 +1072,7 @@ class TestScaffoldingPipeline:
         orderings = orderer.order(test_assembly, contig_map)
 
         # Check that orderings are sorted by genetic position
-        for chrom, ordering in orderings.items():
+        for _chrom, ordering in orderings.items():
             if len(ordering.ordered_contigs) >= 2:
                 for i in range(len(ordering.ordered_contigs) - 1):
                     curr = ordering.ordered_contigs[i]
@@ -949,17 +1090,19 @@ class TestEdgeCases:
         # Create hits for only one contig
         hits = []
         for j in range(10):
-            hits.append(MarkerHit(
-                marker_id=f"marker_{j}",
-                contig="contig_000",
-                position=j * 5000,
-                strand="+",
-                identity=0.99,
-                founder_alleles={"B73": "A"},
-                observed_allele="A",
-                marker_chrom="chr1",
-                marker_pos=j * 50000,
-            ))
+            hits.append(
+                MarkerHit(
+                    marker_id=f"marker_{j}",
+                    contig="contig_000",
+                    position=j * 5000,
+                    strand="+",
+                    identity=0.99,
+                    founder_alleles={"B73": "A"},
+                    observed_allele="A",
+                    marker_chrom="chr1",
+                    marker_pos=j * 50000,
+                )
+            )
 
         contig_map = ContigMarkerMap(
             assembly=test_assembly,

@@ -132,6 +132,7 @@ class SubgenomeMarkerFinder:
         # Load synteny blocks if provided
         if synteny_blocks:
             from haplophaser.io.synteny import load_synteny
+
             blocks = load_synteny(synteny_blocks)
             self._index_synteny_blocks(blocks)
 
@@ -223,6 +224,7 @@ class SubgenomeMarkerFinder:
         # Load synteny if provided
         if synteny_blocks:
             from haplophaser.io.synteny import load_synteny
+
             blocks = load_synteny(synteny_blocks)
             self._index_synteny_blocks(blocks)
 
@@ -279,7 +281,7 @@ class SubgenomeMarkerFinder:
     def _evaluate_variant(
         self,
         variant: Variant,
-        ref_assignments: dict[str, list[tuple[int, int, str]]],
+        _ref_assignments: dict[str, list[tuple[int, int, str]]],
         samples_by_subgenome: dict[str, list[str]],
         outgroup_sample: str | None = None,
     ) -> SubgenomeMarker | None:
@@ -396,9 +398,9 @@ class SubgenomeMarkerFinder:
 
     def _calculate_local_divergence(
         self,
-        chrom: str,
-        pos: int,
-        samples_by_subgenome: dict[str, list[str]],
+        _chrom: str,
+        _pos: int,
+        _samples_by_subgenome: dict[str, list[str]],
     ) -> float:
         """Calculate local sequence divergence between subgenomes.
 
@@ -459,8 +461,8 @@ class SubgenomeMarkerFinder:
 
     def _find_markers_in_block(
         self,
-        block,
-        ref_assignments: dict[str, list[tuple[int, int, str]]],
+        _block,
+        _ref_assignments: dict[str, list[tuple[int, int, str]]],
     ) -> list[SubgenomeMarker]:
         """Find markers within a synteny block.
 
@@ -484,7 +486,7 @@ class SubgenomeMarkerFinder:
     def _infer_samples_by_subgenome(
         self,
         all_samples: list[str],
-        ref_assignments: dict[str, list[tuple[int, int, str]]],
+        _ref_assignments: dict[str, list[tuple[int, int, str]]],
     ) -> dict[str, list[str]]:
         """Infer sample-to-subgenome mapping from names.
 
@@ -538,9 +540,7 @@ def write_markers(
                 f.write(f"{m.chrom}\t{m.pos}\t{m.pos + 1}\t{name}\t{score}\t.\n")
         else:
             # TSV format
-            sg_names = sorted({
-                sg for m in markers for sg in m.subgenome_alleles
-            })
+            sg_names = sorted({sg for m in markers for sg in m.subgenome_alleles})
             header = ["marker_id", "chrom", "pos", "ref", "alt"]
             header.extend([f"{sg}_allele" for sg in sg_names])
             header.extend(["divergence", "synteny_block", "confidence"])
@@ -556,11 +556,13 @@ def write_markers(
                 ]
                 for sg in sg_names:
                     row.append(m.subgenome_alleles.get(sg, "."))
-                row.extend([
-                    f"{m.divergence:.4f}",
-                    m.synteny_block or ".",
-                    f"{m.confidence:.3f}",
-                ])
+                row.extend(
+                    [
+                        f"{m.divergence:.4f}",
+                        m.synteny_block or ".",
+                        f"{m.confidence:.3f}",
+                    ]
+                )
                 f.write("\t".join(row) + "\n")
 
     logger.info(f"Wrote {len(markers)} markers to {output}")

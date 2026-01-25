@@ -98,9 +98,7 @@ class TestExpressionPipeline:
         assert "n_significant" in summary
         assert "by_category" in summary
 
-    def test_subgenome_dominance(
-        self, maize_expression, maize_sample_metadata, maize_homeologs
-    ):
+    def test_subgenome_dominance(self, maize_expression, maize_sample_metadata, maize_homeologs):
         """Test subgenome dominance analysis."""
         # Load and process data
         metadata = parse_sample_metadata(maize_sample_metadata)
@@ -133,9 +131,7 @@ class TestExpressionPipeline:
         assert results["control"].n_pairs == 10
         assert results["drought"].n_pairs == 10
 
-    def test_condition_comparison(
-        self, maize_expression, maize_sample_metadata, maize_homeologs
-    ):
+    def test_condition_comparison(self, maize_expression, maize_sample_metadata, maize_homeologs):
         """Test comparing bias between conditions."""
         # Load data
         metadata = parse_sample_metadata(maize_sample_metadata)
@@ -143,9 +139,7 @@ class TestExpressionPipeline:
 
         # Compare conditions
         analyzer = ConditionBiasAnalyzer()
-        comparison = analyzer.compare_conditions(
-            expr_matrix, maize_homeologs, "control", "drought"
-        )
+        comparison = analyzer.compare_conditions(expr_matrix, maize_homeologs, "control", "drought")
 
         assert comparison.condition1 == "control"
         assert comparison.condition2 == "drought"
@@ -160,9 +154,7 @@ class TestExpressionPipeline:
         expr_matrix = load_expression_matrix(maize_expression, sample_metadata=metadata)
 
         # Extract homeolog expression
-        homeolog_expr = extract_homeolog_expression(
-            expr_matrix, maize_homeologs, min_mean_expr=0.5
-        )
+        homeolog_expr = extract_homeolog_expression(expr_matrix, maize_homeologs, min_mean_expr=0.5)
 
         # Calculate bias
         bias_result = calculate_expression_bias(
@@ -175,7 +167,7 @@ class TestExpressionPipeline:
         dominance_result = test_subgenome_dominance(bias_result, min_significant=1)
 
         # Generate report
-        report = generate_expression_report(
+        _report = generate_expression_report(
             homeolog_expr=homeolog_expr,
             bias_result=bias_result,
             output_dir=tmp_path,
@@ -205,9 +197,7 @@ class TestExpressionPipeline:
 class TestExpressionCLI:
     """Test expression CLI commands."""
 
-    def test_cli_expression_bias(
-        self, maize_expression, maize_homeologs, tmp_path
-    ):
+    def test_cli_expression_bias(self, maize_expression, maize_homeologs, tmp_path):
         """Test expression-bias CLI command."""
         from typer.testing import CliRunner
 
@@ -216,13 +206,18 @@ class TestExpressionCLI:
         runner = CliRunner()
         output_file = tmp_path / "bias_output.tsv"
 
-        result = runner.invoke(app, [
-            "expression-bias",
-            str(maize_expression),
-            str(maize_homeologs),
-            "--output", str(output_file),
-            "--min-expr", "0.5",
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "expression-bias",
+                str(maize_expression),
+                str(maize_homeologs),
+                "--output",
+                str(output_file),
+                "--min-expr",
+                "0.5",
+            ],
+        )
 
         # Should succeed or fail gracefully
         assert result.exit_code in [0, 1], f"CLI error: {result.output}"
@@ -230,9 +225,7 @@ class TestExpressionCLI:
         if result.exit_code == 0:
             assert output_file.exists()
 
-    def test_cli_expression_report(
-        self, maize_expression, maize_homeologs, tmp_path
-    ):
+    def test_cli_expression_report(self, maize_expression, maize_homeologs, tmp_path):
         """Test expression-report CLI command."""
         from typer.testing import CliRunner
 
@@ -241,12 +234,16 @@ class TestExpressionCLI:
         runner = CliRunner()
         output_dir = tmp_path / "report_output"
 
-        result = runner.invoke(app, [
-            "expression-report",
-            str(maize_expression),
-            str(maize_homeologs),
-            "--output-dir", str(output_dir),
-        ])
+        result = runner.invoke(
+            app,
+            [
+                "expression-report",
+                str(maize_expression),
+                str(maize_homeologs),
+                "--output-dir",
+                str(output_dir),
+            ],
+        )
 
         # Should succeed or fail gracefully
         assert result.exit_code in [0, 1], f"CLI error: {result.output}"

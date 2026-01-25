@@ -170,6 +170,7 @@ class HomeologFinder:
         if synteny_blocks:
             if isinstance(synteny_blocks, (str, Path)):
                 from haplophaser.io.synteny import load_synteny
+
                 blocks = load_synteny(synteny_blocks)
             else:
                 blocks = synteny_blocks
@@ -248,13 +249,15 @@ class HomeologFinder:
                     continue
 
                 seen_ids.add(gene_id)
-                genes.append(GeneInfo(
-                    gene_id=gene_id,
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    strand=strand,
-                ))
+                genes.append(
+                    GeneInfo(
+                        gene_id=gene_id,
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        strand=strand,
+                    )
+                )
 
         return genes
 
@@ -281,14 +284,16 @@ class HomeologFinder:
                 end = int(fields[2])
                 subgenome = fields[3].split("|")[0]
 
-                assignments.append(SubgenomeAssignment(
-                    chrom=chrom,
-                    start=start,
-                    end=end,
-                    subgenome=subgenome,
-                    confidence=1.0,
-                    evidence="loaded",
-                ))
+                assignments.append(
+                    SubgenomeAssignment(
+                        chrom=chrom,
+                        start=start,
+                        end=end,
+                        subgenome=subgenome,
+                        confidence=1.0,
+                        evidence="loaded",
+                    )
+                )
 
         return assignments
 
@@ -363,32 +368,28 @@ class HomeologFinder:
 
             # Find genes in each region
             query_region_genes = [
-                g for g in query_genes
-                if block.query_start <= g.start < block.query_end
+                g for g in query_genes if block.query_start <= g.start < block.query_end
             ]
-            ref_region_genes = [
-                g for g in ref_genes
-                if block.ref_start <= g.start < block.ref_end
-            ]
+            ref_region_genes = [g for g in ref_genes if block.ref_start <= g.start < block.ref_end]
 
             # Match genes by relative position
             if query_region_genes and ref_region_genes:
-                matched = self._match_genes_in_block(
-                    query_region_genes, ref_region_genes, block
-                )
+                matched = self._match_genes_in_block(query_region_genes, ref_region_genes, block)
                 for g1, g2 in matched:
                     # Only pair genes from different subgenomes
                     if g1.subgenome != g2.subgenome:
-                        pairs.append(HomeologPair(
-                            gene1_id=g1.gene_id,
-                            gene1_chrom=g1.chrom,
-                            gene1_subgenome=g1.subgenome or "",
-                            gene2_id=g2.gene_id,
-                            gene2_chrom=g2.chrom,
-                            gene2_subgenome=g2.subgenome or "",
-                            synteny_support=True,
-                            confidence=0.8,
-                        ))
+                        pairs.append(
+                            HomeologPair(
+                                gene1_id=g1.gene_id,
+                                gene1_chrom=g1.chrom,
+                                gene1_subgenome=g1.subgenome or "",
+                                gene2_id=g2.gene_id,
+                                gene2_chrom=g2.chrom,
+                                gene2_subgenome=g2.subgenome or "",
+                                synteny_support=True,
+                                confidence=0.8,
+                            )
+                        )
 
         # Remove duplicate pairs
         seen = set()
@@ -444,7 +445,7 @@ class HomeologFinder:
         for qg in query_genes:
             q_pos = normalize_query(qg)
             best_match = None
-            best_dist = float('inf')
+            best_dist = float("inf")
 
             for rg in ref_genes:
                 if rg.gene_id in used_ref:
@@ -506,19 +507,21 @@ class HomeologFinder:
                 # Pair genes from different subgenomes
                 sg_list = list(by_sg.keys())
                 for i, sg1 in enumerate(sg_list):
-                    for sg2 in sg_list[i + 1:]:
+                    for sg2 in sg_list[i + 1 :]:
                         for g1 in by_sg[sg1]:
                             for g2 in by_sg[sg2]:
-                                pairs.append(HomeologPair(
-                                    gene1_id=g1.gene_id,
-                                    gene1_chrom=g1.chrom,
-                                    gene1_subgenome=g1.subgenome,
-                                    gene2_id=g2.gene_id,
-                                    gene2_chrom=g2.chrom,
-                                    gene2_subgenome=g2.subgenome,
-                                    synteny_support=False,
-                                    confidence=0.6,
-                                ))
+                                pairs.append(
+                                    HomeologPair(
+                                        gene1_id=g1.gene_id,
+                                        gene1_chrom=g1.chrom,
+                                        gene1_subgenome=g1.subgenome,
+                                        gene2_id=g2.gene_id,
+                                        gene2_chrom=g2.chrom,
+                                        gene2_subgenome=g2.subgenome,
+                                        synteny_support=False,
+                                        confidence=0.6,
+                                    )
+                                )
 
         elif blast_results:
             pairs = self._parse_blast_pairs(blast_results, gene_dict)
@@ -615,17 +618,19 @@ class HomeologFinder:
                 if g1.subgenome == g2.subgenome:
                     continue
 
-                pairs.append(HomeologPair(
-                    gene1_id=g1.gene_id,
-                    gene1_chrom=g1.chrom,
-                    gene1_subgenome=g1.subgenome or "",
-                    gene2_id=g2.gene_id,
-                    gene2_chrom=g2.chrom,
-                    gene2_subgenome=g2.subgenome or "",
-                    sequence_identity=identity / 100,
-                    synteny_support=False,
-                    confidence=0.7,
-                ))
+                pairs.append(
+                    HomeologPair(
+                        gene1_id=g1.gene_id,
+                        gene1_chrom=g1.chrom,
+                        gene1_subgenome=g1.subgenome or "",
+                        gene2_id=g2.gene_id,
+                        gene2_chrom=g2.chrom,
+                        gene2_subgenome=g2.subgenome or "",
+                        sequence_identity=identity / 100,
+                        synteny_support=False,
+                        confidence=0.7,
+                    )
+                )
 
         return pairs
 
@@ -718,28 +723,29 @@ class HomeologFinder:
             ka = None
             identity = pair.sequence_identity
 
-            if seq1 and seq2:
+            if seq1 and seq2 and identity > 0:
                 # Simplified: estimate Ks from sequence divergence
                 # Real implementation would align CDSs and calculate properly
-                if identity > 0:
-                    # Very rough approximation
-                    divergence = 1 - identity
-                    ks = divergence * 3  # Rough scaling
-                    ka = divergence * 0.5
+                # Very rough approximation
+                divergence = 1 - identity
+                ks = divergence * 3  # Rough scaling
+                ka = divergence * 0.5
 
-            updated_pairs.append(HomeologPair(
-                gene1_id=pair.gene1_id,
-                gene1_chrom=pair.gene1_chrom,
-                gene1_subgenome=pair.gene1_subgenome,
-                gene2_id=pair.gene2_id,
-                gene2_chrom=pair.gene2_chrom,
-                gene2_subgenome=pair.gene2_subgenome,
-                ks=ks,
-                ka=ka,
-                synteny_support=pair.synteny_support,
-                sequence_identity=identity,
-                confidence=pair.confidence,
-            ))
+            updated_pairs.append(
+                HomeologPair(
+                    gene1_id=pair.gene1_id,
+                    gene1_chrom=pair.gene1_chrom,
+                    gene1_subgenome=pair.gene1_subgenome,
+                    gene2_id=pair.gene2_id,
+                    gene2_chrom=pair.gene2_chrom,
+                    gene2_subgenome=pair.gene2_subgenome,
+                    ks=ks,
+                    ka=ka,
+                    synteny_support=pair.synteny_support,
+                    sequence_identity=identity,
+                    confidence=pair.confidence,
+                )
+            )
 
         return updated_pairs
 
@@ -838,9 +844,17 @@ def write_homeolog_pairs(
 
     with open(output, "w") as f:
         header = [
-            "gene1_id", "gene1_chrom", "gene1_subgenome",
-            "gene2_id", "gene2_chrom", "gene2_subgenome",
-            "ks", "ka", "synteny_support", "sequence_identity", "confidence",
+            "gene1_id",
+            "gene1_chrom",
+            "gene1_subgenome",
+            "gene2_id",
+            "gene2_chrom",
+            "gene2_subgenome",
+            "ks",
+            "ka",
+            "synteny_support",
+            "sequence_identity",
+            "confidence",
         ]
         f.write("\t".join(header) + "\n")
 

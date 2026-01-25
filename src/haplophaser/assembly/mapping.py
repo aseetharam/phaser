@@ -414,9 +414,7 @@ class MarkerMapper:
         # Create marker sequences FASTA if not provided
         if marker_sequences is None:
             if reference_fasta is None:
-                raise ValueError(
-                    "Either marker_sequences or reference_fasta required"
-                )
+                raise ValueError("Either marker_sequences or reference_fasta required")
             marker_sequences = self._extract_marker_flanks(markers, reference_fasta)
             cleanup_marker_seqs = True
         else:
@@ -431,10 +429,12 @@ class MarkerMapper:
 
         cmd = [
             self.minimap2_path,
-            "-x", self.preset,
+            "-x",
+            self.preset,
             "-c",  # Output CIGAR
             "--secondary=yes" if self.max_hits != 1 else "--secondary=no",
-            "-o", paf_path,
+            "-o",
+            paf_path,
             str(assembly_fasta),
             str(marker_sequences),
         ]
@@ -745,9 +745,7 @@ class MarkerMapper:
             flanks[marker.variant_id] = flank_seq
 
         # Write to temp file
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".fa", delete=False
-        ) as tmp:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".fa", delete=False) as tmp:
             for marker_id, flank_seq in flanks.items():
                 tmp.write(f">{marker_id}\n{flank_seq}\n")
             return Path(tmp.name)
@@ -814,9 +812,13 @@ def load_marker_hits(path: Path | str) -> list[MarkerHit]:
                 identity=identity,
                 founder_alleles=founder_alleles,
                 observed_allele=observed_allele,
-                mapping_quality=int(fields[header.get("mapping_quality", 60)]) if "mapping_quality" in header else 60,
+                mapping_quality=int(fields[header.get("mapping_quality", 60)])
+                if "mapping_quality" in header
+                else 60,
                 n_hits=int(fields[header.get("n_hits", 1)]) if "n_hits" in header else 1,
-                is_unique=fields[header.get("is_unique", "true")].lower() == "true" if "is_unique" in header else True,
+                is_unique=fields[header.get("is_unique", "true")].lower() == "true"
+                if "is_unique" in header
+                else True,
                 ref_allele=fields[header.get("ref_allele", "")] if "ref_allele" in header else "",
                 alt_allele=fields[header.get("alt_allele", "")] if "alt_allele" in header else "",
             )
@@ -872,9 +874,7 @@ def export_marker_hits_tsv(
         f.write("\t".join(columns) + "\n")
 
         for hit in hits:
-            founder_alleles_str = ";".join(
-                f"{k}:{v}" for k, v in hit.founder_alleles.items()
-            )
+            founder_alleles_str = ";".join(f"{k}:{v}" for k, v in hit.founder_alleles.items())
             row = [
                 hit.marker_id,
                 hit.contig,

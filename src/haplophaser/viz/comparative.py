@@ -78,14 +78,16 @@ class SyntenyFigure:
         **style,
     ) -> SyntenyFigure:
         """Add reference gene track."""
-        self._ref_tracks.append((
-            "gene",
-            {
-                "path": path,
-                "label": label,
-                "style": style,
-            },
-        ))
+        self._ref_tracks.append(
+            (
+                "gene",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_query_genes(
@@ -95,14 +97,16 @@ class SyntenyFigure:
         **style,
     ) -> SyntenyFigure:
         """Add query gene track."""
-        self._query_tracks.append((
-            "gene",
-            {
-                "path": path,
-                "label": label,
-                "style": style,
-            },
-        ))
+        self._query_tracks.append(
+            (
+                "gene",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_ref_features(
@@ -112,14 +116,16 @@ class SyntenyFigure:
         **style,
     ) -> SyntenyFigure:
         """Add reference feature track."""
-        self._ref_tracks.append((
-            "feature",
-            {
-                "path": path,
-                "label": label or Path(path).stem,
-                "style": style,
-            },
-        ))
+        self._ref_tracks.append(
+            (
+                "feature",
+                {
+                    "path": path,
+                    "label": label or Path(path).stem,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_query_features(
@@ -129,14 +135,16 @@ class SyntenyFigure:
         **style,
     ) -> SyntenyFigure:
         """Add query feature track."""
-        self._query_tracks.append((
-            "feature",
-            {
-                "path": path,
-                "label": label or Path(path).stem,
-                "style": style,
-            },
-        ))
+        self._query_tracks.append(
+            (
+                "feature",
+                {
+                    "path": path,
+                    "label": label or Path(path).stem,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_synteny(

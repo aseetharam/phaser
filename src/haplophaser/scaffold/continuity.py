@@ -246,10 +246,10 @@ class HaplotypeContinuityScorer:
             if boundary == "left":
                 end_data = sorted_data[: self.use_end_markers]
             else:
-                end_data = sorted_data[-self.use_end_markers:]
+                end_data = sorted_data[-self.use_end_markers :]
         else:
             if boundary == "left":
-                end_data = sorted_data[-self.use_end_markers:]
+                end_data = sorted_data[-self.use_end_markers :]
             else:
                 end_data = sorted_data[: self.use_end_markers]
 

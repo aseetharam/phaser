@@ -430,7 +430,9 @@ class Assembly:
                     sequence=seq,
                 )
 
-        logger.info(f"Loaded {len(contigs)} contigs, total {sum(c.length for c in contigs.values()):,} bp")
+        logger.info(
+            f"Loaded {len(contigs)} contigs, total {sum(c.length for c in contigs.values()):,} bp"
+        )
 
         return cls(name=name, contigs=contigs)
 
@@ -564,9 +566,7 @@ class Assembly:
                 # Track scaffold length
                 if scaffold_name not in scaffold_lengths:
                     scaffold_lengths[scaffold_name] = 0
-                scaffold_lengths[scaffold_name] = max(
-                    scaffold_lengths[scaffold_name], scaffold_end
-                )
+                scaffold_lengths[scaffold_name] = max(scaffold_lengths[scaffold_name], scaffold_end)
 
         # Build contigs dict
         contigs: dict[str, Contig] = {}
@@ -592,9 +592,7 @@ class Assembly:
                 components=sorted(components, key=lambda c: c.scaffold_start),
             )
 
-        logger.info(
-            f"Loaded {len(contigs)} contigs in {len(scaffold_objs)} scaffolds from AGP"
-        )
+        logger.info(f"Loaded {len(contigs)} contigs in {len(scaffold_objs)} scaffolds from AGP")
 
         return cls(name=name, contigs=contigs, scaffolds=scaffold_objs)
 

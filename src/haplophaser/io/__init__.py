@@ -30,7 +30,6 @@ from haplophaser.io.exports import (
     export_cluster_results,
     export_hmm_posteriors,
     export_hmm_smoothed_proportions,
-    export_painting_bed,
     export_painting_matrix,
     export_population_summary,
     export_qc_report,

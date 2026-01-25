@@ -118,27 +118,24 @@ def export_painting_bed(
     # Default colors if not provided
     if color_by_founder is None:
         default_colors = [
-            "255,0,0",      # Red
-            "0,0,255",      # Blue
-            "0,255,0",      # Green
-            "255,165,0",    # Orange
-            "128,0,128",    # Purple
-            "0,128,128",    # Teal
+            "255,0,0",  # Red
+            "0,0,255",  # Blue
+            "0,255,0",  # Green
+            "255,165,0",  # Orange
+            "128,0,128",  # Purple
+            "0,128,128",  # Teal
             "255,192,203",  # Pink
-            "165,42,42",    # Brown
+            "165,42,42",  # Brown
         ]
         color_by_founder = {
-            f: default_colors[i % len(default_colors)]
-            for i, f in enumerate(painting.founders)
+            f: default_colors[i % len(default_colors)] for i, f in enumerate(painting.founders)
         }
     color_by_founder["unassigned"] = "128,128,128"  # Gray for unassigned
 
     with open(path, "w") as f:
         # Write track line
         f.write(
-            f'track name="{track_name}" '
-            f'description="Contig haplotype assignments" '
-            f'itemRgb="On"\n'
+            f'track name="{track_name}" description="Contig haplotype assignments" itemRgb="On"\n'
         )
 
         for contig_name in sorted(painting.contigs.keys()):
@@ -150,9 +147,7 @@ def export_painting_bed(
 
             # BED9 format with color
             f.write(
-                f"{contig_name}\t0\t{cp.length}\t"
-                f"{founder}\t{score}\t.\t"
-                f"0\t{cp.length}\t{color}\n"
+                f"{contig_name}\t0\t{cp.length}\t{founder}\t{score}\t.\t0\t{cp.length}\t{color}\n"
             )
 
     return path
@@ -185,10 +180,7 @@ def export_painting_json(
         "method": painting.method,
         "parameters": painting.parameters,
         "summary": painting.summary(),
-        "contigs": {
-            name: cp.to_dict()
-            for name, cp in painting.contigs.items()
-        },
+        "contigs": {name: cp.to_dict() for name, cp in painting.contigs.items()},
     }
 
     with open(path, "w") as f:
@@ -286,10 +278,7 @@ def export_chimeras_bed(
     logger.info(f"Exporting chimera breakpoints to BED: {path}")
 
     with open(path, "w") as f:
-        f.write(
-            f'track name="{track_name}" '
-            f'description="Chimera breakpoint regions"\n'
-        )
+        f.write(f'track name="{track_name}" description="Chimera breakpoint regions"\n')
 
         for switch in sorted(chimeras.switches, key=lambda s: (s.contig, s.switch_position)):
             f.write(switch.to_bed_breakpoint() + "\n")
@@ -429,11 +418,7 @@ def export_haplotype_fastas(
         if not contig_names:
             continue
 
-        group_seqs = [
-            (name, sequences[name])
-            for name in contig_names
-            if name in sequences
-        ]
+        group_seqs = [(name, sequences[name]) for name in contig_names if name in sequences]
 
         if not group_seqs:
             continue
@@ -622,37 +607,23 @@ def export_all_painting_formats(
     outputs: dict[str, Path] = {}
 
     if "tsv" in formats:
-        outputs["painting_tsv"] = export_painting_tsv(
-            painting, f"{output_prefix}_assignments.tsv"
-        )
+        outputs["painting_tsv"] = export_painting_tsv(painting, f"{output_prefix}_assignments.tsv")
 
     if "bed" in formats:
-        outputs["painting_bed"] = export_painting_bed(
-            painting, f"{output_prefix}_haplotypes.bed"
-        )
+        outputs["painting_bed"] = export_painting_bed(painting, f"{output_prefix}_haplotypes.bed")
 
     if "json" in formats:
-        outputs["painting_json"] = export_painting_json(
-            painting, f"{output_prefix}_painting.json"
-        )
+        outputs["painting_json"] = export_painting_json(painting, f"{output_prefix}_painting.json")
 
     if chimeras and chimeras.switches:
         if "tsv" in formats:
-            outputs["chimeras_tsv"] = export_chimeras_tsv(
-                chimeras, f"{output_prefix}_chimeras.tsv"
-            )
+            outputs["chimeras_tsv"] = export_chimeras_tsv(chimeras, f"{output_prefix}_chimeras.tsv")
         if "bed" in formats:
-            outputs["chimeras_bed"] = export_chimeras_bed(
-                chimeras, f"{output_prefix}_chimeras.bed"
-            )
+            outputs["chimeras_bed"] = export_chimeras_bed(chimeras, f"{output_prefix}_chimeras.bed")
 
     if qc_report:
-        outputs["qc_txt"] = export_qc_report_txt(
-            qc_report, f"{output_prefix}_qc_report.txt"
-        )
+        outputs["qc_txt"] = export_qc_report_txt(qc_report, f"{output_prefix}_qc_report.txt")
         if "json" in formats:
-            outputs["qc_json"] = export_qc_report_json(
-                qc_report, f"{output_prefix}_qc_report.json"
-            )
+            outputs["qc_json"] = export_qc_report_json(qc_report, f"{output_prefix}_qc_report.json")
 
     return outputs

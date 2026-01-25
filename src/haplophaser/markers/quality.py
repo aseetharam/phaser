@@ -276,8 +276,7 @@ class MarkerQualityAssessment:
 
         n_full = sum(1 for m in markers if m.is_fully_diagnostic)
         n_partial = sum(
-            1 for m in markers
-            if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
+            1 for m in markers if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
         )
 
         positions = [m.pos for m in markers]
@@ -336,35 +335,36 @@ class MarkerQualityAssessment:
                 end = min(start + window_size, chrom_size)
 
                 # Count markers in window
-                window_markers = [
-                    m for m in markers
-                    if start <= m.pos < end
-                ]
+                window_markers = [m for m in markers if start <= m.pos < end]
 
                 total = len(window_markers)
                 n_full = sum(1 for m in window_markers if m.is_fully_diagnostic)
                 n_partial = sum(
-                    1 for m in window_markers
+                    1
+                    for m in window_markers
                     if m.classification == MarkerClassification.PARTIALLY_DIAGNOSTIC
                 )
                 n_info = sum(
-                    1 for m in window_markers
+                    1
+                    for m in window_markers
                     if m.classification == MarkerClassification.INFORMATIVE
                 )
 
                 length_mb = (end - start) / 1_000_000
                 density = total / length_mb if length_mb > 0 else 0
 
-                result.append(MarkerDensity(
-                    chrom=c,
-                    start=start,
-                    end=end,
-                    total_markers=total,
-                    fully_diagnostic=n_full,
-                    partially_diagnostic=n_partial,
-                    informative=n_info,
-                    markers_per_mb=round(density, 2),
-                ))
+                result.append(
+                    MarkerDensity(
+                        chrom=c,
+                        start=start,
+                        end=end,
+                        total_markers=total,
+                        fully_diagnostic=n_full,
+                        partially_diagnostic=n_partial,
+                        informative=n_info,
+                        markers_per_mb=round(density, 2),
+                    )
+                )
 
         return result
 
@@ -405,13 +405,15 @@ class MarkerQualityAssessment:
                 gap_size = m2.pos - m1.pos
 
                 if gap_size >= threshold:
-                    result.append(MarkerGap(
-                        chrom=c,
-                        start=m1.pos,
-                        end=m2.pos,
-                        length=gap_size,
-                        flanking_markers=(m1, m2),
-                    ))
+                    result.append(
+                        MarkerGap(
+                            chrom=c,
+                            start=m1.pos,
+                            end=m2.pos,
+                            length=gap_size,
+                            flanking_markers=(m1, m2),
+                        )
+                    )
 
         return sorted(result, key=lambda g: -g.length)
 
@@ -452,14 +454,16 @@ class MarkerQualityAssessment:
 
             avg_density = total_density / len(chroms) if chroms else 0
 
-            result.append(FounderPairCoverage(
-                founder1=f1,
-                founder2=f2,
-                n_markers=len(markers),
-                n_fully_diagnostic=n_full,
-                chroms_covered=chroms,
-                avg_density=round(avg_density, 2),
-            ))
+            result.append(
+                FounderPairCoverage(
+                    founder1=f1,
+                    founder2=f2,
+                    n_markers=len(markers),
+                    n_fully_diagnostic=n_full,
+                    chroms_covered=chroms,
+                    avg_density=round(avg_density, 2),
+                )
+            )
 
         return sorted(result, key=lambda c: c.pair)
 
@@ -539,35 +543,39 @@ class MarkerQualityAssessment:
         # Gaps
         gaps = self.find_gaps()
         if gaps:
-            lines.extend([
-                "",
-                f"Gaps (>{self.gap_threshold // 1000}kb without markers):",
-                f"  Total gaps: {len(gaps)}",
-            ])
+            lines.extend(
+                [
+                    "",
+                    f"Gaps (>{self.gap_threshold // 1000}kb without markers):",
+                    f"  Total gaps: {len(gaps)}",
+                ]
+            )
             for gap in gaps[:5]:
-                lines.append(
-                    f"  {gap.chrom}:{gap.start:,}-{gap.end:,} ({gap.length // 1000}kb)"
-                )
+                lines.append(f"  {gap.chrom}:{gap.start:,}-{gap.end:,} ({gap.length // 1000}kb)")
             if len(gaps) > 5:
                 lines.append(f"  ... and {len(gaps) - 5} more")
 
         # Founder pair coverage
         coverage = self.founder_pair_coverage()
         if coverage:
-            lines.extend([
-                "",
-                "Founder Pair Coverage:",
-            ])
+            lines.extend(
+                [
+                    "",
+                    "Founder Pair Coverage:",
+                ]
+            )
             for cov in coverage[:10]:
                 lines.append(
                     f"  {cov.founder1} vs {cov.founder2}: "
                     f"{cov.n_markers:,} markers ({cov.n_fully_diagnostic:,} diagnostic)"
                 )
 
-        lines.extend([
-            "",
-            "=" * 60,
-        ])
+        lines.extend(
+            [
+                "",
+                "=" * 60,
+            ]
+        )
 
         return "\n".join(lines)
 
@@ -610,8 +618,7 @@ class MarkerQualityAssessment:
                 for g in self.find_gaps()
             ],
             "pair_coverage": {
-                f"{c.founder1}_vs_{c.founder2}": c.n_markers
-                for c in self.founder_pair_coverage()
+                f"{c.founder1}_vs_{c.founder2}": c.n_markers for c in self.founder_pair_coverage()
             },
         }
 

@@ -266,14 +266,11 @@ class ConditionBiasAnalyzer:
 
             # Subset to condition
             condition_samples = [
-                s.sample_id for s in expression_matrix.samples
-                if s.condition == condition
+                s.sample_id for s in expression_matrix.samples if s.condition == condition
             ]
 
             if len(condition_samples) < 2:
-                logger.warning(
-                    f"Skipping {condition}: only {len(condition_samples)} samples"
-                )
+                logger.warning(f"Skipping {condition}: only {len(condition_samples)} samples")
                 continue
 
             subset_matrix = expression_matrix.subset_samples(condition_samples)
@@ -317,12 +314,10 @@ class ConditionBiasAnalyzer:
 
         # Get samples for each condition
         cond1_samples = [
-            s.sample_id for s in expression_matrix.samples
-            if s.condition == condition1
+            s.sample_id for s in expression_matrix.samples if s.condition == condition1
         ]
         cond2_samples = [
-            s.sample_id for s in expression_matrix.samples
-            if s.condition == condition2
+            s.sample_id for s in expression_matrix.samples if s.condition == condition2
         ]
 
         if not cond1_samples:
@@ -342,9 +337,7 @@ class ConditionBiasAnalyzer:
         bias2 = self.bias_calculator.calculate(expr2)
 
         # Compare biases
-        differential = self._compare_biases(
-            expr1, expr2, bias1, bias2, condition1, condition2
-        )
+        differential = self._compare_biases(expr1, expr2, bias1, bias2, condition1, condition2)
 
         return ConditionComparisonResult(
             condition1=condition1,
@@ -416,20 +409,22 @@ class ConditionBiasAnalyzer:
 
             pvalues.append(pvalue)
 
-            differential.append(DifferentialBias(
-                pair_id=pair_id,
-                gene1_id=b1.gene1_id,
-                gene2_id=b1.gene2_id,
-                condition1=condition1,
-                condition2=condition2,
-                log2_ratio_cond1=b1.log2_ratio,
-                log2_ratio_cond2=b2.log2_ratio,
-                log2_ratio_diff=log2_diff,
-                category_cond1=b1.category,
-                category_cond2=b2.category,
-                pvalue=pvalue,
-                fdr=1.0,  # Will be updated
-            ))
+            differential.append(
+                DifferentialBias(
+                    pair_id=pair_id,
+                    gene1_id=b1.gene1_id,
+                    gene2_id=b1.gene2_id,
+                    condition1=condition1,
+                    condition2=condition2,
+                    log2_ratio_cond1=b1.log2_ratio,
+                    log2_ratio_cond2=b2.log2_ratio,
+                    log2_ratio_diff=log2_diff,
+                    category_cond1=b1.category,
+                    category_cond2=b2.category,
+                    pvalue=pvalue,
+                    fdr=1.0,  # Will be updated
+                )
+            )
 
         # FDR correction
         fdrs = self._fdr_correction(np.array(pvalues))
@@ -437,20 +432,22 @@ class ConditionBiasAnalyzer:
         # Update with FDR
         result = []
         for diff, fdr in zip(differential, fdrs, strict=False):
-            result.append(DifferentialBias(
-                pair_id=diff.pair_id,
-                gene1_id=diff.gene1_id,
-                gene2_id=diff.gene2_id,
-                condition1=diff.condition1,
-                condition2=diff.condition2,
-                log2_ratio_cond1=diff.log2_ratio_cond1,
-                log2_ratio_cond2=diff.log2_ratio_cond2,
-                log2_ratio_diff=diff.log2_ratio_diff,
-                category_cond1=diff.category_cond1,
-                category_cond2=diff.category_cond2,
-                pvalue=diff.pvalue,
-                fdr=fdr,
-            ))
+            result.append(
+                DifferentialBias(
+                    pair_id=diff.pair_id,
+                    gene1_id=diff.gene1_id,
+                    gene2_id=diff.gene2_id,
+                    condition1=diff.condition1,
+                    condition2=diff.condition2,
+                    log2_ratio_cond1=diff.log2_ratio_cond1,
+                    log2_ratio_cond2=diff.log2_ratio_cond2,
+                    log2_ratio_diff=diff.log2_ratio_diff,
+                    category_cond1=diff.category_cond1,
+                    category_cond2=diff.category_cond2,
+                    pvalue=diff.pvalue,
+                    fdr=fdr,
+                )
+            )
 
         return result
 
@@ -558,11 +555,20 @@ def write_condition_comparison(
 
     with open(output, "w") as f:
         header = [
-            "pair_id", "gene1_id", "gene2_id",
-            "condition1", "condition2",
-            "log2_ratio_cond1", "log2_ratio_cond2", "log2_ratio_diff",
-            "category_cond1", "category_cond2",
-            "pvalue", "fdr", "is_differential", "category_changed",
+            "pair_id",
+            "gene1_id",
+            "gene2_id",
+            "condition1",
+            "condition2",
+            "log2_ratio_cond1",
+            "log2_ratio_cond2",
+            "log2_ratio_diff",
+            "category_cond1",
+            "category_cond2",
+            "pvalue",
+            "fdr",
+            "is_differential",
+            "category_changed",
         ]
         f.write("\t".join(header) + "\n")
 

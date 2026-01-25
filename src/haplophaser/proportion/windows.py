@@ -131,9 +131,7 @@ class WindowProportionEstimator:
         # Estimate for each sample
         for sample_name, genotypes in sample_genotypes.items():
             logger.debug(f"Processing sample {sample_name}")
-            sample_props = self._estimate_sample(
-                sample_name, genotypes, markers, windows, founders
-            )
+            sample_props = self._estimate_sample(sample_name, genotypes, markers, windows, founders)
             results.add_sample(sample_props)
 
         return results
@@ -160,12 +158,8 @@ class WindowProportionEstimator:
             if marker.chrom not in chrom_extents:
                 chrom_extents[marker.chrom] = [marker.pos, marker.pos]
             else:
-                chrom_extents[marker.chrom][0] = min(
-                    chrom_extents[marker.chrom][0], marker.pos
-                )
-                chrom_extents[marker.chrom][1] = max(
-                    chrom_extents[marker.chrom][1], marker.pos
-                )
+                chrom_extents[marker.chrom][0] = min(chrom_extents[marker.chrom][0], marker.pos)
+                chrom_extents[marker.chrom][1] = max(chrom_extents[marker.chrom][1], marker.pos)
 
         # Generate windows for each chromosome
         for chrom in sorted(chrom_extents.keys()):
@@ -233,17 +227,11 @@ class WindowProportionEstimator:
 
             # Estimate proportions using selected method
             if self.method == EstimationMethod.FREQUENCY:
-                proportions = self._estimate_frequency(
-                    non_missing, window_markers, founders
-                )
+                proportions = self._estimate_frequency(non_missing, window_markers, founders)
             elif self.method == EstimationMethod.LIKELIHOOD:
-                proportions = self._estimate_likelihood(
-                    non_missing, window_markers, founders
-                )
+                proportions = self._estimate_likelihood(non_missing, window_markers, founders)
             else:  # BAYESIAN
-                proportions = self._estimate_bayesian(
-                    non_missing, window_markers, founders
-                )
+                proportions = self._estimate_bayesian(non_missing, window_markers, founders)
 
             # Create window proportion
             window_prop = WindowProportion(
@@ -306,9 +294,7 @@ class WindowProportionEstimator:
                 founder_alt = founder_freqs.get(marker.alt, 0.5)
 
                 # Similarity between sample and founder
-                similarity = 1.0 - 0.5 * (
-                    abs(ref_freq - founder_ref) + abs(alt_freq - founder_alt)
-                )
+                similarity = 1.0 - 0.5 * (abs(ref_freq - founder_ref) + abs(alt_freq - founder_alt))
 
                 founder_contributions[founder] += similarity * weight
                 total_weight += weight / len(founders)

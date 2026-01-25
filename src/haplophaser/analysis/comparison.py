@@ -98,7 +98,11 @@ class ClusterResult:
 
     def get_cluster_samples(self, cluster_id: int) -> list[str]:
         """Get samples in a specific cluster."""
-        return [s for s, l in zip(self.sample_names, self.labels, strict=False) if l == cluster_id]
+        return [
+            s
+            for s, label in zip(self.sample_names, self.labels, strict=False)
+            if label == cluster_id
+        ]
 
     def to_dict(self) -> dict:
         """Convert to dictionary."""
@@ -107,9 +111,7 @@ class ClusterResult:
             "labels": self.labels,
             "sample_names": self.sample_names,
             "method": self.method,
-            "clusters": {
-                i: self.get_cluster_samples(i) for i in range(self.n_clusters)
-            },
+            "clusters": {i: self.get_cluster_samples(i) for i in range(self.n_clusters)},
         }
 
 
@@ -325,7 +327,7 @@ class SampleComparison:
             if len(condensed) > 0:
                 Z = linkage(condensed, method="ward")
                 labels = fcluster(Z, n_clusters, criterion="maxclust")
-                labels = [int(l) - 1 for l in labels]  # 0-indexed
+                labels = [int(label) - 1 for label in labels]  # 0-indexed
             else:
                 labels = [0] * n
 
@@ -340,7 +342,7 @@ class SampleComparison:
             features = np.array(features)
             if len(features) >= n_clusters:
                 _, labels = kmeans2(features, n_clusters, minit="++")
-                labels = [int(l) for l in labels]
+                labels = [int(label) for label in labels]
             else:
                 labels = list(range(len(features)))
 
@@ -429,26 +431,30 @@ class SampleComparison:
                             break
 
                 if not placed:
-                    clusters.append({
-                        "range": (start, end),
-                        "samples": [sample],
-                        "proportions": [prop],
-                    })
+                    clusters.append(
+                        {
+                            "range": (start, end),
+                            "samples": [sample],
+                            "proportions": [prop],
+                        }
+                    )
 
             # Convert clusters to SharedBlock
             for cluster in clusters:
                 if len(cluster["samples"]) >= min_samples:
                     start, end = cluster["range"]
                     if end - start >= min_length:
-                        shared_blocks.append(SharedBlock(
-                            chrom=chrom,
-                            start=start,
-                            end=end,
-                            founder=founder,
-                            samples=cluster["samples"],
-                            mean_proportion=float(np.mean(cluster["proportions"])),
-                            overlap_fraction=min_overlap,
-                        ))
+                        shared_blocks.append(
+                            SharedBlock(
+                                chrom=chrom,
+                                start=start,
+                                end=end,
+                                founder=founder,
+                                samples=cluster["samples"],
+                                mean_proportion=float(np.mean(cluster["proportions"])),
+                                overlap_fraction=min_overlap,
+                            )
+                        )
 
         return shared_blocks
 
@@ -508,14 +514,16 @@ class SampleComparison:
                     break
 
             if is_private:
-                private_blocks.append({
-                    "chrom": block.chrom,
-                    "start": block.start,
-                    "end": block.end,
-                    "length": block.length,
-                    "founder": block.dominant_founder,
-                    "proportion": block.mean_proportion,
-                })
+                private_blocks.append(
+                    {
+                        "chrom": block.chrom,
+                        "start": block.start,
+                        "end": block.end,
+                        "length": block.length,
+                        "founder": block.dominant_founder,
+                        "proportion": block.mean_proportion,
+                    }
+                )
 
         return private_blocks
 

@@ -180,9 +180,7 @@ class TestSubgenomeFigure:
 
             from haplophaser.viz import SubgenomeFigure
 
-            fig = SubgenomeFigure(
-                test_fai, subgenomes=["maize1", "maize2"], organism="maize"
-            )
+            fig = SubgenomeFigure(test_fai, subgenomes=["maize1", "maize2"], organism="maize")
 
             assert fig.subgenomes == ["maize1", "maize2"]
             assert fig.organism == "maize"
@@ -218,7 +216,7 @@ class TestExpressionBiasFigure:
             mock_plt.subplots.return_value = (mock_fig, mock_ax)
             yield mock_plt, mock_fig, mock_ax
 
-    def test_creation(self, test_expression_bias: Path, mock_matplotlib):
+    def test_creation(self, test_expression_bias: Path):
         """Test expression figure creation."""
         from haplophaser.viz import ExpressionBiasFigure
 

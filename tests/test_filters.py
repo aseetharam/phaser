@@ -461,26 +461,55 @@ class TestFilterChain:
     def test_multiple_filters(self) -> None:
         """Test chain with multiple filters."""
         variants = [
-            Variant(chrom="chr1", pos=1000, ref="A", alt=["T"],
-                    genotypes={"s1": [0, 0], "s2": [1, 1]}, quality=99.0, filter_status="PASS"),
-            Variant(chrom="chr1", pos=2000, ref="G", alt=["C"],
-                    genotypes={"s1": [0, 0], "s2": [0, 0]}, quality=99.0, filter_status="PASS"),  # Low MAF
-            Variant(chrom="chr1", pos=3000, ref="T", alt=["A", "G"],
-                    genotypes={"s1": [0, 1], "s2": [1, 2]}, quality=99.0, filter_status="PASS"),  # Multiallelic
+            Variant(
+                chrom="chr1",
+                pos=1000,
+                ref="A",
+                alt=["T"],
+                genotypes={"s1": [0, 0], "s2": [1, 1]},
+                quality=99.0,
+                filter_status="PASS",
+            ),
+            Variant(
+                chrom="chr1",
+                pos=2000,
+                ref="G",
+                alt=["C"],
+                genotypes={"s1": [0, 0], "s2": [0, 0]},
+                quality=99.0,
+                filter_status="PASS",
+            ),  # Low MAF
+            Variant(
+                chrom="chr1",
+                pos=3000,
+                ref="T",
+                alt=["A", "G"],
+                genotypes={"s1": [0, 1], "s2": [1, 2]},
+                quality=99.0,
+                filter_status="PASS",
+            ),  # Multiallelic
         ]
 
-        chain = FilterChain([
-            BiallelicFilter(),
-            MAFFilter(min_maf=0.1),
-        ])
+        chain = FilterChain(
+            [
+                BiallelicFilter(),
+                MAFFilter(min_maf=0.1),
+            ]
+        )
         results = list(chain.apply(variants))
         assert len(results) == 1
 
     def test_chain_statistics(self) -> None:
         """Test that chain tracks statistics."""
         variants = [
-            Variant(chrom="chr1", pos=i * 1000, ref="A", alt=["T"],
-                    genotypes={"s1": [0, 0], "s2": [1, 1]}, quality=99.0 - i * 10)
+            Variant(
+                chrom="chr1",
+                pos=i * 1000,
+                ref="A",
+                alt=["T"],
+                genotypes={"s1": [0, 0], "s2": [1, 1]},
+                quality=99.0 - i * 10,
+            )
             for i in range(10)
         ]
 

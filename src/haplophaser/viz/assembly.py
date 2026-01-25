@@ -75,15 +75,17 @@ class AssemblyPaintingFigure:
         label : str
             Track label
         """
-        self._tracks.append((
-            "haplotype",
-            {
-                "path": path,
-                "label": label,
-                "founders": self.founders,
-                "style": style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "haplotype",
+                {
+                    "path": path,
+                    "label": label,
+                    "founders": self.founders,
+                    "style": style,
+                },
+            )
+        )
         return self
 
     def add_chimeras(
@@ -113,14 +115,16 @@ class AssemblyPaintingFigure:
         }
         default_style.update(style)
 
-        self._tracks.append((
-            "annotation",
-            {
-                "path": path,
-                "label": label,
-                "style": default_style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "annotation",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": default_style,
+                },
+            )
+        )
         return self
 
     def add_markers(
@@ -136,14 +140,16 @@ class AssemblyPaintingFigure:
         }
         default_style.update(style)
 
-        self._tracks.append((
-            "variant",
-            {
-                "path": path,
-                "label": label,
-                "style": default_style,
-            },
-        ))
+        self._tracks.append(
+            (
+                "variant",
+                {
+                    "path": path,
+                    "label": label,
+                    "style": default_style,
+                },
+            )
+        )
         return self
 
     def add_scale_bar(self, **style) -> AssemblyPaintingFigure:

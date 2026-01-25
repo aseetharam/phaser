@@ -10,13 +10,22 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
+
+if TYPE_CHECKING:
+    from haplophaser.markers import DiagnosticMarkerSet
+    from haplophaser.proportion.blocks import BlockResults
+    from haplophaser.proportion.breakpoints import BreakpointResults
+    from haplophaser.proportion.results import ProportionResults
 
 import typer
 from rich.console import Console
 from rich.table import Table
 
 from haplophaser import __version__
+
+# Import viz subcommand (must be imported before app.add_typer)
+from haplophaser.cli.viz import viz_app
 from haplophaser.core.config import (
     get_default_config,
     load_config_with_overrides,
@@ -52,7 +61,7 @@ def version_callback(value: bool) -> None:
 
 @app.callback()
 def main(
-    version: Annotated[
+    _version: Annotated[
         bool | None,
         typer.Option(
             "--version",
@@ -104,7 +113,9 @@ def proportion(
     ],
     markers: Annotated[
         Path,
-        typer.Option("--markers", "-m", help="Diagnostic markers file (TSV or BED from find-markers)."),
+        typer.Option(
+            "--markers", "-m", help="Diagnostic markers file (TSV or BED from find-markers)."
+        ),
     ],
     populations: Annotated[
         Path,
@@ -132,7 +143,9 @@ def proportion(
     ] = "frequency",
     confidence_method: Annotated[
         str | None,
-        typer.Option("--ci-method", help="Confidence interval method: bootstrap, binomial, likelihood_ratio."),
+        typer.Option(
+            "--ci-method", help="Confidence interval method: bootstrap, binomial, likelihood_ratio."
+        ),
     ] = None,
     confidence_level: Annotated[
         float,
@@ -152,15 +165,24 @@ def proportion(
     ] = False,
     breakpoint_method: Annotated[
         str,
-        typer.Option("--breakpoint-method", help="Breakpoint detection: changepoint, threshold, hmm."),
+        typer.Option(
+            "--breakpoint-method", help="Breakpoint detection: changepoint, threshold, hmm."
+        ),
     ] = "changepoint",
     output_formats: Annotated[
         str,
-        typer.Option("--output-formats", help="Comma-separated formats: tsv,json,genome_wide,blocks_bed,breakpoints_bed."),
+        typer.Option(
+            "--output-formats",
+            help="Comma-separated formats: tsv,json,genome_wide,blocks_bed,breakpoints_bed.",
+        ),
     ] = "tsv,genome_wide",
     samples: Annotated[
         str | None,
-        typer.Option("--samples", "-s", help="Comma-separated list of samples to analyze (default: all derived)."),
+        typer.Option(
+            "--samples",
+            "-s",
+            help="Comma-separated list of samples to analyze (default: all derived).",
+        ),
     ] = None,
     use_hmm: Annotated[
         bool,
@@ -184,7 +206,10 @@ def proportion(
     ] = False,
     integration_strategy: Annotated[
         str,
-        typer.Option("--integration-strategy", help="Integration strategy: hmm_primary, window_primary, consensus, weighted."),
+        typer.Option(
+            "--integration-strategy",
+            help="Integration strategy: hmm_primary, window_primary, consensus, weighted.",
+        ),
     ] = "hmm_primary",
 ) -> None:
     """Estimate haplotype proportions in derived samples.
@@ -321,7 +346,9 @@ def proportion(
             if integrate_results:
                 from haplophaser.proportion.integrate import ResultsIntegrator
 
-                task = progress.add_task(f"Integrating results ({integration_strategy})...", total=None)
+                task = progress.add_task(
+                    f"Integrating results ({integration_strategy})...", total=None
+                )
                 integrator = ResultsIntegrator(strategy=integration_strategy)
                 results = integrator.integrate(results, hmm_results)
                 progress.update(task, completed=True)
@@ -398,13 +425,16 @@ def proportion(
             export_hmm_smoothed_proportions,
             export_viterbi_path,
         )
+
         console.print()
         console.print("[bold]HMM output files:[/bold]")
         hmm_path = export_hmm_posteriors(hmm_results, f"{output_prefix}_hmm_posteriors.tsv.gz")
         console.print(f"  posteriors: {hmm_path}")
         vit_path = export_viterbi_path(hmm_results, f"{output_prefix}_viterbi.bed")
         console.print(f"  viterbi: {vit_path}")
-        smooth_path = export_hmm_smoothed_proportions(hmm_results, f"{output_prefix}_hmm_proportions.tsv.gz")
+        smooth_path = export_hmm_smoothed_proportions(
+            hmm_results, f"{output_prefix}_hmm_proportions.tsv.gz"
+        )
         console.print(f"  smoothed: {smooth_path}")
 
     console.print()
@@ -447,11 +477,10 @@ def _load_markers_from_file(
 
             fields = line.split("\t")
 
-            if header is None and suffix == ".tsv":
+            if header is None and suffix == ".tsv" and ("variant_id" in line or "chrom" in line):
                 # First non-comment line is header for TSV
-                if "variant_id" in line or "chrom" in line:
-                    header = {col: i for i, col in enumerate(fields)}
-                    continue
+                header = {col: i for i, col in enumerate(fields)}
+                continue
 
             # Parse as TSV with header
             if header:
@@ -459,9 +488,19 @@ def _load_markers_from_file(
                 pos = int(fields[header.get("pos", 1)])
                 ref = fields[header.get("ref", 2)]
                 alt = fields[header.get("alt", 3)]
-                variant_id = fields[header.get("variant_id", 0)] if "variant_id" in header else f"{chrom}:{pos}:{ref}:{alt}"
-                confidence = float(fields[header.get("confidence", 5)]) if "confidence" in header else 0.9
-                classification_str = fields[header.get("classification", 4)] if "classification" in header else "FULLY_DIAGNOSTIC"
+                variant_id = (
+                    fields[header.get("variant_id", 0)]
+                    if "variant_id" in header
+                    else f"{chrom}:{pos}:{ref}:{alt}"
+                )
+                confidence = (
+                    float(fields[header.get("confidence", 5)]) if "confidence" in header else 0.9
+                )
+                classification_str = (
+                    fields[header.get("classification", 4)]
+                    if "classification" in header
+                    else "FULLY_DIAGNOSTIC"
+                )
             else:
                 # Parse as BED (0-based start)
                 chrom = fields[0]
@@ -672,7 +711,11 @@ def compare(
     ] = None,
     similarity_method: Annotated[
         str,
-        typer.Option("--similarity", "-s", help="Similarity method: correlation, ibs, jaccard, cosine, euclidean."),
+        typer.Option(
+            "--similarity",
+            "-s",
+            help="Similarity method: correlation, ibs, jaccard, cosine, euclidean.",
+        ),
     ] = "correlation",
     cluster: Annotated[
         bool,
@@ -694,7 +737,7 @@ def compare(
         int,
         typer.Option("--min-shared-samples", help="Minimum samples for shared blocks."),
     ] = 2,
-    output_formats: Annotated[
+    _output_formats: Annotated[
         str,
         typer.Option("--output-formats", help="Comma-separated formats: tsv,json."),
     ] = "tsv",
@@ -787,6 +830,7 @@ def compare(
     stat_table.add_row("Similarity method", similarity_method)
 
     import numpy as np
+
     # Mean off-diagonal similarity
     mask = ~np.eye(len(proportions.sample_names), dtype=bool)
     mean_sim = np.mean(similarity[mask])
@@ -805,7 +849,9 @@ def compare(
     console.print("[bold]Exporting files:[/bold]")
     outputs = {}
 
-    sim_path = export_similarity_matrix(comparison, f"{output_prefix}_similarity.tsv", similarity_method)
+    sim_path = export_similarity_matrix(
+        comparison, f"{output_prefix}_similarity.tsv", similarity_method
+    )
     outputs["similarity"] = sim_path
     console.print(f"  similarity: {sim_path}")
 
@@ -836,6 +882,7 @@ def _load_proportions_from_file(path: Path) -> ProportionResults:
 
     if suffix == ".json":
         import json
+
         data = json.loads(path.read_text())
         return ProportionResults.from_dict(data)
 
@@ -855,7 +902,11 @@ def _load_proportions_from_file(path: Path) -> ProportionResults:
                 header = {col: i for i, col in enumerate(fields)}
                 # Extract founders from header
                 for col in fields:
-                    if col.endswith("_proportion") and not col.endswith("_ci_lower") and not col.endswith("_ci_upper"):
+                    if (
+                        col.endswith("_proportion")
+                        and not col.endswith("_ci_lower")
+                        and not col.endswith("_ci_upper")
+                    ):
                         founder = col.replace("_proportion", "")
                         founders.add(founder)
                 continue
@@ -865,7 +916,9 @@ def _load_proportions_from_file(path: Path) -> ProportionResults:
             start = int(fields[header["start"]])
             end = int(fields[header["end"]])
             n_markers = int(fields[header.get("n_markers", 0)]) if "n_markers" in header else 0
-            method = fields[header.get("method", "frequency")] if "method" in header else "frequency"
+            method = (
+                fields[header.get("method", "frequency")] if "method" in header else "frequency"
+            )
 
             proportions = {}
             for f in founders:
@@ -1040,7 +1093,7 @@ def paint(
         str | None,
         typer.Option("--sample", "-s", help="Paint only this sample."),
     ] = None,
-    chromosome: Annotated[
+    _chromosome: Annotated[
         str | None,
         typer.Option("--chromosome", "--chrom", help="Paint only this chromosome."),
     ] = None,
@@ -1081,7 +1134,7 @@ def paint(
         prop_results = load_proportions(proportions)
     except Exception as e:
         console.print(f"[red]Error loading proportions:[/red] {e}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     # Filter by sample if specified
     if sample and sample not in prop_results.samples:
@@ -1141,7 +1194,7 @@ def scaffold(
         Path,
         typer.Option("--populations", "-p", help="Population assignment file."),
     ],
-    output: Annotated[
+    _output: Annotated[
         Path,
         typer.Option("--output", "-o", help="Output directory."),
     ] = Path("phaser_output"),
@@ -1194,7 +1247,7 @@ def qc(
         Path,
         typer.Argument(help="Input proportions file (from 'phaser proportion' command)."),
     ],
-    markers: Annotated[
+    _markers: Annotated[
         Path | None,
         typer.Option("--markers", "-m", help="Diagnostic markers file (for additional QC)."),
     ] = None,
@@ -1253,7 +1306,7 @@ def qc(
         prop_results = load_proportions(proportions)
     except Exception as e:
         console.print(f"[red]Error loading proportions:[/red] {e}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     console.print(f"  Found {len(prop_results.samples)} samples")
     console.print()
@@ -1393,7 +1446,7 @@ def check_input(
 
     except Exception as e:
         console.print(f"[red]Error reading VCF:[/red] {e}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     # Load and validate populations
     console.print(f"[cyan]Population file:[/cyan] {populations}")
@@ -1438,21 +1491,25 @@ def check_input(
 
     except Exception as e:
         console.print(f"[red]Error reading population file:[/red] {e}")
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=1) from None
 
     # Validate populations against VCF
     console.print("[bold]Cross-validation:[/bold]")
     result = validate_populations_against_vcf(pops, vcf_samples, strict=strict)
 
     if result.missing_samples:
-        console.print(f"  [yellow]Warning:[/yellow] {len(result.missing_samples)} samples not in VCF:")
+        console.print(
+            f"  [yellow]Warning:[/yellow] {len(result.missing_samples)} samples not in VCF:"
+        )
         for sample in result.missing_samples[:5]:
             console.print(f"    - {sample}")
         if len(result.missing_samples) > 5:
             console.print(f"    ... and {len(result.missing_samples) - 5} more")
 
     if result.extra_vcf_samples:
-        console.print(f"  [dim]Info:[/dim] {len(result.extra_vcf_samples)} VCF samples not in population file")
+        console.print(
+            f"  [dim]Info:[/dim] {len(result.extra_vcf_samples)} VCF samples not in population file"
+        )
 
     if result.warnings:
         for warning in result.warnings:
@@ -1498,7 +1555,9 @@ def find_markers(
     ] = Path("diagnostic_markers"),
     min_freq_diff: Annotated[
         float,
-        typer.Option("--min-freq-diff", help="Minimum allele frequency difference between founders."),
+        typer.Option(
+            "--min-freq-diff", help="Minimum allele frequency difference between founders."
+        ),
     ] = 0.7,
     max_minor_freq: Annotated[
         float,
@@ -1510,11 +1569,15 @@ def find_markers(
     ] = 2,
     output_formats: Annotated[
         str,
-        typer.Option("--output-formats", help="Comma-separated output formats: bed,tsv,vcf,summary."),
+        typer.Option(
+            "--output-formats", help="Comma-separated output formats: bed,tsv,vcf,summary."
+        ),
     ] = "bed,tsv,vcf",
     founders_only: Annotated[
         bool,
-        typer.Option("--founders-only", help="Only use founder populations for frequency calculation."),
+        typer.Option(
+            "--founders-only", help="Only use founder populations for frequency calculation."
+        ),
     ] = True,
 ) -> None:
     """Find diagnostic markers that distinguish founder populations.
@@ -1577,10 +1640,12 @@ def find_markers(
         console.print(f"Using {len(pops)} populations: {', '.join(founder_names)}")
 
         # Set up filters for biallelic, PASS variants
-        filters = FilterChain([
-            PassFilter(),
-            BiallelicFilter(),
-        ])
+        filters = FilterChain(
+            [
+                PassFilter(),
+                BiallelicFilter(),
+            ]
+        )
 
         # Load and filter variants
         task = progress.add_task("Loading variants...", total=None)
@@ -1666,6 +1731,7 @@ def find_markers(
     # Export summary if requested
     if "summary" in formats:
         from haplophaser.io.markers import export_quality_report
+
         summary_path = Path(str(output_prefix) + "_summary.txt")
         export_quality_report(assessment, summary_path)
         outputs["summary"] = summary_path
@@ -1731,7 +1797,9 @@ def show_config(
 
     # Window settings
     table.add_row("window", "size", f"{cfg.window.size:,} bp")
-    table.add_row("window", "step", f"{cfg.window.step:,} bp" if cfg.window.step else "same as size")
+    table.add_row(
+        "window", "step", f"{cfg.window.step:,} bp" if cfg.window.step else "same as size"
+    )
     table.add_row("window", "min_variants", str(cfg.window.min_variants))
 
     # Filter settings
@@ -1775,18 +1843,21 @@ def info() -> None:
     # Check dependencies
     try:
         import numpy
+
         table.add_row("NumPy", numpy.__version__)
     except ImportError:
         table.add_row("NumPy", "[red]not installed[/red]")
 
     try:
         import pydantic
+
         table.add_row("Pydantic", pydantic.__version__)
     except ImportError:
         table.add_row("Pydantic", "[red]not installed[/red]")
 
     try:
         import cyvcf2
+
         table.add_row("cyvcf2", cyvcf2.__version__)
     except ImportError:
         table.add_row("cyvcf2", "[yellow]not installed[/yellow]")
@@ -1815,7 +1886,9 @@ def map_markers(
     ] = Path("marker_hits.tsv"),
     vcf: Annotated[
         Path | None,
-        typer.Option("--vcf", "-v", help="VCF file called against assembly (alternative to mapping)."),
+        typer.Option(
+            "--vcf", "-v", help="VCF file called against assembly (alternative to mapping)."
+        ),
     ] = None,
     marker_sequences: Annotated[
         Path | None,
@@ -1835,7 +1908,9 @@ def map_markers(
     ] = 0.95,
     populations: Annotated[
         Path | None,
-        typer.Option("--populations", "-p", help="Population file for loading marker founder info."),
+        typer.Option(
+            "--populations", "-p", help="Population file for loading marker founder info."
+        ),
     ] = None,
 ) -> None:
     """Map diagnostic markers to assembly coordinates.
@@ -1878,7 +1953,11 @@ def map_markers(
         if assembly.suffix == ".fai":
             asm = Assembly.from_fai(assembly)
         else:
-            asm = Assembly.from_fai(Path(str(assembly) + ".fai")) if Path(str(assembly) + ".fai").exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(Path(str(assembly) + ".fai"))
+                if Path(str(assembly) + ".fai").exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
         console.print(f"Loaded assembly: {asm.n_contigs:,} contigs, {asm.total_size:,} bp")
 
@@ -2023,7 +2102,11 @@ def paint_assembly_cmd(
             asm = Assembly.from_fai(assembly)
         else:
             fai_path = Path(str(assembly) + ".fai")
-            asm = Assembly.from_fai(fai_path) if fai_path.exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(fai_path)
+                if fai_path.exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
         console.print(f"Loaded assembly: {asm.n_contigs:,} contigs")
 
@@ -2057,9 +2140,7 @@ def paint_assembly_cmd(
 
         # Generate QC report
         task = progress.add_task("Generating QC report...", total=None)
-        qc_report = generate_assembly_qc_report(
-            asm, painting=painting, chimeras=None
-        )
+        qc_report = generate_assembly_qc_report(asm, painting=painting, chimeras=None)
         progress.update(task, completed=True)
 
     # Report results
@@ -2074,8 +2155,13 @@ def paint_assembly_cmd(
     results_table.add_column("Label", style="dim")
     results_table.add_column("Value")
 
-    results_table.add_row("  Assigned:", f"{summary['n_assigned']:,} / {summary['n_contigs']:,} contigs ({summary['assignment_rate_contigs']:.1%})")
-    results_table.add_row("  Assigned bp:", f"{summary['total_assigned_bp']:,} ({summary['assignment_rate_bp']:.1%})")
+    results_table.add_row(
+        "  Assigned:",
+        f"{summary['n_assigned']:,} / {summary['n_contigs']:,} contigs ({summary['assignment_rate_contigs']:.1%})",
+    )
+    results_table.add_row(
+        "  Assigned bp:", f"{summary['total_assigned_bp']:,} ({summary['assignment_rate_bp']:.1%})"
+    )
     results_table.add_row("  Chimeric:", f"{summary['n_chimeric']:,}")
     results_table.add_row("  Unassigned:", f"{summary['n_unassigned']:,}")
 
@@ -2083,14 +2169,14 @@ def paint_assembly_cmd(
     console.print()
 
     # Per-founder breakdown
-    if summary['by_founder']:
+    if summary["by_founder"]:
         founder_table = RichTable(title="Per-Founder Breakdown")
         founder_table.add_column("Founder", style="cyan")
         founder_table.add_column("Contigs", justify="right")
         founder_table.add_column("Total bp", justify="right")
         founder_table.add_column("Markers", justify="right")
 
-        for founder, stats in sorted(summary['by_founder'].items()):
+        for founder, stats in sorted(summary["by_founder"].items()):
             founder_table.add_row(
                 founder,
                 f"{stats['n_contigs']:,}",
@@ -2188,7 +2274,11 @@ def detect_chimeras_cmd(
             asm = Assembly.from_fai(assembly)
         else:
             fai_path = Path(str(assembly) + ".fai")
-            asm = Assembly.from_fai(fai_path) if fai_path.exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(fai_path)
+                if fai_path.exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
 
         # Load marker hits
@@ -2268,7 +2358,10 @@ def assign_subgenomes_cmd(
     ] = None,
     subgenome_representatives: Annotated[
         str | None,
-        typer.Option("--subgenome-reps", help="Subgenome:species mappings (e.g., 'A:Triticum_urartu,B:Aegilops_speltoides')."),
+        typer.Option(
+            "--subgenome-reps",
+            help="Subgenome:species mappings (e.g., 'A:Triticum_urartu,B:Aegilops_speltoides').",
+        ),
     ] = None,
     min_markers: Annotated[
         int,
@@ -2324,7 +2417,11 @@ def assign_subgenomes_cmd(
             asm = Assembly.from_fai(assembly)
         else:
             fai_path = Path(str(assembly) + ".fai")
-            asm = Assembly.from_fai(fai_path) if fai_path.exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(fai_path)
+                if fai_path.exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
 
         # Load marker hits
@@ -2379,7 +2476,9 @@ def assign_subgenomes_cmd(
     console.print("[bold]Subgenome Assignment Results:[/bold]")
 
     summary = assignments.summary()
-    console.print(f"  Assigned: {summary['n_assigned']:,} / {summary['n_contigs']:,} ({summary['assignment_rate']:.1%})")
+    console.print(
+        f"  Assigned: {summary['n_assigned']:,} / {summary['n_contigs']:,} ({summary['assignment_rate']:.1%})"
+    )
     console.print()
 
     from rich.table import Table as RichTable
@@ -2390,7 +2489,7 @@ def assign_subgenomes_cmd(
     sg_table.add_column("Total bp", justify="right")
     sg_table.add_column("Mean confidence", justify="right")
 
-    for sg, stats in sorted(summary['by_subgenome'].items()):
+    for sg, stats in sorted(summary["by_subgenome"].items()):
         sg_table.add_row(
             sg,
             f"{stats['n_contigs']:,}",
@@ -2464,7 +2563,11 @@ def map_to_genetic_cmd(
     console.print()
 
     # Validate inputs
-    for path, name in [(assembly, "Assembly"), (marker_hits, "Marker hits"), (genetic_map, "Genetic map")]:
+    for path, name in [
+        (assembly, "Assembly"),
+        (marker_hits, "Marker hits"),
+        (genetic_map, "Genetic map"),
+    ]:
         if not path.exists():
             console.print(f"[red]Error:[/red] {name} file not found: {path}")
             raise typer.Exit(code=1)
@@ -2480,7 +2583,11 @@ def map_to_genetic_cmd(
             asm = Assembly.from_fai(assembly)
         else:
             fai_path = Path(str(assembly) + ".fai")
-            asm = Assembly.from_fai(fai_path) if fai_path.exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(fai_path)
+                if fai_path.exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
         console.print(f"Loaded assembly: {asm.n_contigs:,} contigs")
 
@@ -2511,15 +2618,28 @@ def map_to_genetic_cmd(
     summary = contig_map.summary()
     console.print()
     console.print("[bold]Mapping Results:[/bold]")
-    console.print(f"  Placed contigs: {summary['n_placed']:,} / {summary['n_contigs']:,} ({summary['placement_rate']:.1%})")
-    console.print(f"  Placed bp: {summary['placed_bp']:,} / {summary['total_bp']:,} ({summary['placed_bp_rate']:.1%})")
+    console.print(
+        f"  Placed contigs: {summary['n_placed']:,} / {summary['n_contigs']:,} ({summary['placement_rate']:.1%})"
+    )
+    console.print(
+        f"  Placed bp: {summary['placed_bp']:,} / {summary['total_bp']:,} ({summary['placed_bp_rate']:.1%})"
+    )
     console.print(f"  Conflicting: {summary['n_conflicting']:,}")
     console.print(f"  Chromosomes: {summary['n_chromosomes']}")
     console.print()
 
     # Export placements
     with open(output, "w") as f:
-        columns = ["contig", "chromosome", "genetic_start", "genetic_end", "orientation", "n_markers", "confidence", "has_conflicts"]
+        columns = [
+            "contig",
+            "chromosome",
+            "genetic_start",
+            "genetic_end",
+            "orientation",
+            "n_markers",
+            "confidence",
+            "has_conflicts",
+        ]
         f.write("\t".join(columns) + "\n")
 
         for contig_name, placement in sorted(contig_map.all_placements().items()):
@@ -2637,7 +2757,11 @@ def scaffold_cmd(
             asm = Assembly.from_fai(assembly)
         else:
             fai_path = Path(str(assembly) + ".fai")
-            asm = Assembly.from_fai(fai_path) if fai_path.exists() else Assembly.from_fasta(assembly, load_sequences=False)
+            asm = (
+                Assembly.from_fai(fai_path)
+                if fai_path.exists()
+                else Assembly.from_fasta(assembly, load_sequences=False)
+            )
         progress.update(task, completed=True)
         console.print(f"Loaded assembly: {asm.n_contigs:,} contigs")
 
@@ -2679,11 +2803,14 @@ def scaffold_cmd(
         if gap_method != "fixed" and gmap:
             task = progress.add_task("Estimating gap sizes...", total=None)
             gap_estimator = GapEstimator(method=gap_method, fixed_gap=fixed_gap)
-            for chrom, ordering in orderings.items():
+            for _chrom, ordering in orderings.items():
                 gaps = gap_estimator.estimate(ordering, gmap, contig_map)
                 # Update ordering with gap estimates
                 for oc in ordering.ordered_contigs[1:]:
-                    key = (ordering.ordered_contigs[ordering.ordered_contigs.index(oc) - 1].contig, oc.contig)
+                    key = (
+                        ordering.ordered_contigs[ordering.ordered_contigs.index(oc) - 1].contig,
+                        oc.contig,
+                    )
                     if key in gaps:
                         oc.gap_before = gaps[key].estimated_size
             progress.update(task, completed=True)
@@ -2741,7 +2868,7 @@ def scaffold_cmd(
     console.print(f"[green]Written:[/green] {ordering_path}")
 
     with open(validation_path, "w") as f:
-        for chrom, validation in sorted(validations.items()):
+        for _chrom, validation in sorted(validations.items()):
             f.write(validation.summary() + "\n\n")
     console.print(f"[green]Written:[/green] {validation_path}")
 
@@ -2758,11 +2885,11 @@ def validate_scaffold_cmd(
         Path | None,
         typer.Option("--genetic-map", "-g", help="Genetic map file."),
     ] = None,
-    marker_hits: Annotated[
+    _marker_hits: Annotated[
         Path | None,
         typer.Option("--marker-hits", "-h", help="Marker hits TSV."),
     ] = None,
-    painting: Annotated[
+    _painting: Annotated[
         Path | None,
         typer.Option("--painting", "-p", help="Assembly painting TSV."),
     ] = None,
@@ -2791,7 +2918,9 @@ def validate_scaffold_cmd(
 
     # Load AGP
     existing_agp = AGP.from_file(agp)
-    console.print(f"Loaded AGP: {len(existing_agp.objects())} objects, {len(existing_agp.contig_ids())} contigs")
+    console.print(
+        f"Loaded AGP: {len(existing_agp.objects())} objects, {len(existing_agp.contig_ids())} contigs"
+    )
 
     # Load genetic map if provided
     gmap = None
@@ -2817,7 +2946,9 @@ def validate_scaffold_cmd(
         # Check for overlapping coordinates
         for i in range(len(records) - 1):
             if records[i].object_end >= records[i + 1].object_start:
-                errors.append(f"{obj}: Overlapping coordinates at parts {records[i].part_number}-{records[i + 1].part_number}")
+                errors.append(
+                    f"{obj}: Overlapping coordinates at parts {records[i].part_number}-{records[i + 1].part_number}"
+                )
 
     if errors:
         console.print("[red]Errors found:[/red]")
@@ -2894,8 +3025,12 @@ def compare_scaffolds_cmd(
     existing_agp1 = AGP.from_file(agp1)
     existing_agp2 = AGP.from_file(agp2)
 
-    console.print(f"AGP1: {len(existing_agp1.objects())} objects, {len(existing_agp1.contig_ids())} contigs")
-    console.print(f"AGP2: {len(existing_agp2.objects())} objects, {len(existing_agp2.contig_ids())} contigs")
+    console.print(
+        f"AGP1: {len(existing_agp1.objects())} objects, {len(existing_agp1.contig_ids())} contigs"
+    )
+    console.print(
+        f"AGP2: {len(existing_agp2.objects())} objects, {len(existing_agp2.contig_ids())} contigs"
+    )
     console.print()
 
     # Compare
@@ -2911,13 +3046,13 @@ def compare_scaffolds_cmd(
     # Write comparison
     with open(output, "w") as f:
         f.write("object\tconcordance\tstatus\n")
-        for obj in comparison['shared_objects']:
-            conc = comparison['order_concordance'].get(obj)
+        for obj in comparison["shared_objects"]:
+            conc = comparison["order_concordance"].get(obj)
             conc_str = f"{conc:.3f}" if conc is not None else "N/A"
             f.write(f"{obj}\t{conc_str}\tshared\n")
-        for obj in comparison['only_in_1']:
+        for obj in comparison["only_in_1"]:
             f.write(f"{obj}\tN/A\tonly_in_agp1\n")
-        for obj in comparison['only_in_2']:
+        for obj in comparison["only_in_2"]:
             f.write(f"{obj}\tN/A\tonly_in_agp2\n")
 
     console.print(f"[green]Written:[/green] {output}")
@@ -2937,7 +3072,9 @@ def subgenome_markers(
     ],
     reference_assignments: Annotated[
         Path,
-        typer.Option("--reference-assignments", "-r", help="BED file with known subgenome assignments."),
+        typer.Option(
+            "--reference-assignments", "-r", help="BED file with known subgenome assignments."
+        ),
     ],
     output: Annotated[
         Path,
@@ -3109,7 +3246,9 @@ def subgenome_assign(
     # Validate method-specific requirements
     if method == "synteny":
         if not synteny or not reference_assignments:
-            console.print("[red]Error:[/red] Synteny method requires --synteny and --reference-assignments")
+            console.print(
+                "[red]Error:[/red] Synteny method requires --synteny and --reference-assignments"
+            )
             raise typer.Exit(code=1)
     elif method == "orthologs":
         if not genes:
@@ -3425,7 +3564,7 @@ def subgenome_pipeline(
         Path | None,
         typer.Option("--reference", help="Reference assembly FASTA."),
     ] = None,
-    reference_genes: Annotated[
+    _reference_genes: Annotated[
         Path | None,
         typer.Option("--reference-genes", help="Reference gene annotations."),
     ] = None,
@@ -3519,11 +3658,14 @@ def subgenome_pipeline(
             try:
                 cmd = [
                     "minimap2",
-                    "-x", "asm5",
-                    "-t", str(threads),
+                    "-x",
+                    "asm5",
+                    "-t",
+                    str(threads),
                     str(reference),
                     str(assembly),
-                    "-o", str(paf_path),
+                    "-o",
+                    str(paf_path),
                 ]
                 subprocess.run(cmd, check=True, capture_output=True)
 
@@ -3628,7 +3770,7 @@ def subgenome_pipeline(
 # ============================================================================
 
 
-def _load_contig_placements(path: Path, assembly) -> dict:
+def _load_contig_placements(path: Path, _assembly) -> dict:
     """Load contig placements from TSV file."""
     from haplophaser.scaffold.contig_markers import ContigPlacement
 
@@ -3648,11 +3790,21 @@ def _load_contig_placements(path: Path, assembly) -> dict:
 
             contig = fields[header["contig"]]
             chromosome = fields[header.get("chromosome", 1)] or None
-            genetic_start = float(fields[header["genetic_start"]]) if fields[header.get("genetic_start", 2)] else None
-            genetic_end = float(fields[header["genetic_end"]]) if fields[header.get("genetic_end", 3)] else None
+            genetic_start = (
+                float(fields[header["genetic_start"]])
+                if fields[header.get("genetic_start", 2)]
+                else None
+            )
+            genetic_end = (
+                float(fields[header["genetic_end"]])
+                if fields[header.get("genetic_end", 3)]
+                else None
+            )
             orientation = fields[header.get("orientation", 4)] or None
             n_markers = int(fields[header.get("n_markers", 5)]) if header.get("n_markers") else 0
-            confidence = float(fields[header.get("confidence", 6)]) if header.get("confidence") else 0.0
+            confidence = (
+                float(fields[header.get("confidence", 6)]) if header.get("confidence") else 0.0
+            )
 
             placements[contig] = ContigPlacement(
                 contig=contig,
@@ -3686,7 +3838,7 @@ def _build_contig_map_from_placements(assembly, placements, genetic_map_path, ma
                 if placement.genetic_end:
                     chrom_lengths[placement.chromosome] = max(
                         chrom_lengths[placement.chromosome],
-                        int(placement.genetic_end * 1_000_000)  # Rough bp estimate
+                        int(placement.genetic_end * 1_000_000),  # Rough bp estimate
                     )
         gmap = create_uniform_map(chrom_lengths) if chrom_lengths else GeneticMap()
 
@@ -3732,7 +3884,9 @@ def _load_painting(path: Path, assembly):
             if assigned and assigned != "unassigned":
                 founders.add(assigned)
 
-            confidence = float(fields[header.get("confidence", 2)]) if header.get("confidence") else 0.0
+            confidence = (
+                float(fields[header.get("confidence", 2)]) if header.get("confidence") else 0.0
+            )
             n_markers = int(fields[header.get("n_markers", 3)]) if header.get("n_markers") else 0
             length = assembly.contigs[contig].length if contig in assembly.contigs else 0
 
@@ -3775,14 +3929,16 @@ def expression_bias(
     output: Annotated[
         Path,
         typer.Option(
-            "--output", "-o",
+            "--output",
+            "-o",
             help="Output file path for bias results.",
         ),
     ] = Path("expression_bias.tsv"),
     metadata: Annotated[
         Path | None,
         typer.Option(
-            "--metadata", "-m",
+            "--metadata",
+            "-m",
             help="Sample metadata TSV with condition, tissue columns.",
         ),
     ] = None,
@@ -3872,7 +4028,9 @@ def expression_bias(
     summary = bias_result.summary()
     console.print("[bold]Summary:[/bold]")
     console.print(f"  Pairs analyzed: {summary['n_pairs']}")
-    console.print(f"  Significantly biased: {summary['n_significant']} ({summary['n_significant']/max(summary['n_pairs'],1)*100:.1f}%)")
+    console.print(
+        f"  Significantly biased: {summary['n_significant']} ({summary['n_significant'] / max(summary['n_pairs'], 1) * 100:.1f}%)"
+    )
     console.print(f"  Subgenome 1 dominant: {summary['n_sg1_dominant']}")
     console.print(f"  Subgenome 2 dominant: {summary['n_sg2_dominant']}")
     console.print(f"  Balanced: {summary['n_balanced']}")
@@ -3894,7 +4052,8 @@ def expression_dominance(
     output: Annotated[
         Path,
         typer.Option(
-            "--output", "-o",
+            "--output",
+            "-o",
             help="Output file path for dominance results.",
         ),
     ] = Path("dominance_result.txt"),
@@ -3934,20 +4093,22 @@ def expression_dominance(
             except ValueError:
                 category = BiasCategory.BALANCED
 
-            biases.append(ExpressionBias(
-                pair_id=fields[cols.get("pair_id", 0)],
-                gene1_id=fields[cols.get("gene1_id", 1)],
-                gene2_id=fields[cols.get("gene2_id", 2)],
-                gene1_subgenome=fields[cols.get("gene1_subgenome", 3)],
-                gene2_subgenome=fields[cols.get("gene2_subgenome", 4)],
-                mean_gene1=float(fields[cols.get("mean_gene1", 5)]),
-                mean_gene2=float(fields[cols.get("mean_gene2", 6)]),
-                log2_ratio=float(fields[cols.get("log2_ratio", 7)]),
-                fold_change=float(fields[cols.get("fold_change", 8)]),
-                category=category,
-                pvalue=float(fields[cols.get("pvalue", 10)]),
-                fdr=float(fields[cols.get("fdr", 11)]),
-            ))
+            biases.append(
+                ExpressionBias(
+                    pair_id=fields[cols.get("pair_id", 0)],
+                    gene1_id=fields[cols.get("gene1_id", 1)],
+                    gene2_id=fields[cols.get("gene2_id", 2)],
+                    gene1_subgenome=fields[cols.get("gene1_subgenome", 3)],
+                    gene2_subgenome=fields[cols.get("gene2_subgenome", 4)],
+                    mean_gene1=float(fields[cols.get("mean_gene1", 5)]),
+                    mean_gene2=float(fields[cols.get("mean_gene2", 6)]),
+                    log2_ratio=float(fields[cols.get("log2_ratio", 7)]),
+                    fold_change=float(fields[cols.get("fold_change", 8)]),
+                    category=category,
+                    pvalue=float(fields[cols.get("pvalue", 10)]),
+                    fdr=float(fields[cols.get("fdr", 11)]),
+                )
+            )
 
     bias_result = ExpressionBiasResult(biases=biases)
     console.print(f"Loaded {len(biases)} bias results")
@@ -4005,21 +4166,24 @@ def expression_condition(
     output_dir: Annotated[
         Path,
         typer.Option(
-            "--output-dir", "-o",
+            "--output-dir",
+            "-o",
             help="Output directory.",
         ),
     ] = Path("condition_bias"),
     condition1: Annotated[
         str | None,
         typer.Option(
-            "--condition1", "-c1",
+            "--condition1",
+            "-c1",
             help="First condition for comparison (optional).",
         ),
     ] = None,
     condition2: Annotated[
         str | None,
         typer.Option(
-            "--condition2", "-c2",
+            "--condition2",
+            "-c2",
             help="Second condition for comparison (optional).",
         ),
     ] = None,
@@ -4073,9 +4237,7 @@ def expression_condition(
         if condition1 and condition2:
             # Compare two conditions
             task = progress.add_task(f"Comparing {condition1} vs {condition2}...", total=None)
-            result = analyzer.compare_conditions(
-                expr_matrix, homeologs, condition1, condition2
-            )
+            result = analyzer.compare_conditions(expr_matrix, homeologs, condition1, condition2)
             progress.update(task, completed=True)
 
             # Write results
@@ -4129,14 +4291,16 @@ def expression_report_cmd(
     output_dir: Annotated[
         Path,
         typer.Option(
-            "--output-dir", "-o",
+            "--output-dir",
+            "-o",
             help="Output directory for reports.",
         ),
     ] = Path("expression_report"),
     metadata: Annotated[
         Path | None,
         typer.Option(
-            "--metadata", "-m",
+            "--metadata",
+            "-m",
             help="Sample metadata TSV.",
         ),
     ] = None,
@@ -4232,8 +4396,6 @@ def expression_report_cmd(
 
 
 # Register visualization subcommands
-from haplophaser.cli.viz import viz_app
-
 app.add_typer(viz_app, name="viz")
 
 

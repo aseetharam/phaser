@@ -147,16 +147,18 @@ class HomeologExpressionExtractor:
             # Create pair ID
             pair_id = f"pair_{i:06d}"
 
-            extracted.append(HomeologExpression(
-                pair_id=pair_id,
-                gene1_id=pair.gene1_id,
-                gene2_id=pair.gene2_id,
-                gene1_subgenome=pair.gene1_subgenome,
-                gene2_subgenome=pair.gene2_subgenome,
-                gene1_expr=expr1.copy(),
-                gene2_expr=expr2.copy(),
-                sample_ids=expression_matrix.sample_ids,
-            ))
+            extracted.append(
+                HomeologExpression(
+                    pair_id=pair_id,
+                    gene1_id=pair.gene1_id,
+                    gene2_id=pair.gene2_id,
+                    gene1_subgenome=pair.gene1_subgenome,
+                    gene2_subgenome=pair.gene2_subgenome,
+                    gene1_expr=expr1.copy(),
+                    gene2_expr=expr2.copy(),
+                    sample_ids=expression_matrix.sample_ids,
+                )
+            )
 
         if missing_genes:
             logger.warning(
@@ -164,9 +166,7 @@ class HomeologExpressionExtractor:
             )
 
         if low_expr_pairs:
-            logger.info(
-                f"Filtered {low_expr_pairs} pairs below expression threshold"
-            )
+            logger.info(f"Filtered {low_expr_pairs} pairs below expression threshold")
 
         logger.info(f"Extracted expression for {len(extracted)} homeolog pairs")
 
@@ -203,8 +203,7 @@ class HomeologExpressionExtractor:
         """
         # Subset matrix to condition samples
         condition_samples = [
-            s.sample_id for s in expression_matrix.samples
-            if s.condition == condition
+            s.sample_id for s in expression_matrix.samples if s.condition == condition
         ]
 
         if not condition_samples:
@@ -304,9 +303,14 @@ def write_homeolog_expression(
     with open(output, "w") as f:
         # Write header
         header = [
-            "pair_id", "gene1_id", "gene2_id",
-            "gene1_subgenome", "gene2_subgenome",
-            "mean_gene1", "mean_gene2", "mean_log2_ratio",
+            "pair_id",
+            "gene1_id",
+            "gene2_id",
+            "gene1_subgenome",
+            "gene2_subgenome",
+            "mean_gene1",
+            "mean_gene2",
+            "mean_log2_ratio",
         ]
         f.write("\t".join(header) + "\n")
 

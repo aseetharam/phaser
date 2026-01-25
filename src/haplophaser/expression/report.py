@@ -184,38 +184,44 @@ class ReportGenerator:
 
         # Homeolog expression summary
         hs = report.homeolog_summary
-        lines.extend([
-            "### Homeolog Expression",
-            "",
-            f"- **Total homeolog pairs:** {hs.get('n_pairs', 0)}",
-            f"- **Samples analyzed:** {hs.get('n_samples', 0)}",
-        ])
+        lines.extend(
+            [
+                "### Homeolog Expression",
+                "",
+                f"- **Total homeolog pairs:** {hs.get('n_pairs', 0)}",
+                f"- **Samples analyzed:** {hs.get('n_samples', 0)}",
+            ]
+        )
 
-        if hs.get('mean_total_expression') is not None:
-            lines.extend([
-                f"- **Mean total expression:** {hs['mean_total_expression']:.2f} TPM",
-                f"- **Mean log2 ratio:** {hs['mean_log2_ratio']:.3f}",
-            ])
+        if hs.get("mean_total_expression") is not None:
+            lines.extend(
+                [
+                    f"- **Mean total expression:** {hs['mean_total_expression']:.2f} TPM",
+                    f"- **Mean log2 ratio:** {hs['mean_log2_ratio']:.3f}",
+                ]
+            )
 
         lines.append("")
 
         # Bias summary
         bs = report.bias_summary
-        lines.extend([
-            "### Expression Bias",
-            "",
-            f"- **Pairs analyzed:** {bs.get('n_pairs', 0)}",
-            f"- **Significantly biased:** {bs.get('n_significant', 0)} "
-            f"({bs.get('n_significant', 0) / max(bs.get('n_pairs', 1), 1) * 100:.1f}%)",
-            "",
-            "#### Bias Categories",
-            "",
-            "| Category | Count | Percentage |",
-            "|----------|------:|------------|",
-        ])
+        lines.extend(
+            [
+                "### Expression Bias",
+                "",
+                f"- **Pairs analyzed:** {bs.get('n_pairs', 0)}",
+                f"- **Significantly biased:** {bs.get('n_significant', 0)} "
+                f"({bs.get('n_significant', 0) / max(bs.get('n_pairs', 1), 1) * 100:.1f}%)",
+                "",
+                "#### Bias Categories",
+                "",
+                "| Category | Count | Percentage |",
+                "|----------|------:|------------|",
+            ]
+        )
 
-        by_cat = bs.get('by_category', {})
-        total = bs.get('n_pairs', 1) or 1
+        by_cat = bs.get("by_category", {})
+        total = bs.get("n_pairs", 1) or 1
         for cat, count in by_cat.items():
             pct = count / total * 100
             lines.append(f"| {cat} | {count} | {pct:.1f}% |")
@@ -225,15 +231,17 @@ class ReportGenerator:
         # Dominance summary
         if report.dominance_summary:
             ds = report.dominance_summary
-            lines.extend([
-                "### Subgenome Dominance",
-                "",
-                f"- **Test statistic (χ²):** {ds.get('chi2_statistic', 0):.2f}",
-                f"- **P-value:** {ds.get('pvalue', 1):.2e}",
-                f"- **Effect size:** {ds.get('effect_size', 0):.3f}",
-            ])
+            lines.extend(
+                [
+                    "### Subgenome Dominance",
+                    "",
+                    f"- **Test statistic (χ²):** {ds.get('chi2_statistic', 0):.2f}",
+                    f"- **P-value:** {ds.get('pvalue', 1):.2e}",
+                    f"- **Effect size:** {ds.get('effect_size', 0):.3f}",
+                ]
+            )
 
-            if ds.get('dominant_subgenome'):
+            if ds.get("dominant_subgenome"):
                 lines.append(f"- **Dominant subgenome:** {ds['dominant_subgenome']}")
 
             lines.append("")
@@ -242,8 +250,8 @@ class ReportGenerator:
             lines.append("| Subgenome | Dominant Pairs | Proportion |")
             lines.append("|-----------|---------------:|------------|")
 
-            props = ds.get('proportions', {})
-            for sg, count in ds.get('subgenome_counts', {}).items():
+            props = ds.get("proportions", {})
+            for sg, count in ds.get("subgenome_counts", {}).items():
                 prop = props.get(sg, 0)
                 lines.append(f"| {sg} | {count} | {prop:.1%} |")
 
@@ -251,28 +259,34 @@ class ReportGenerator:
 
         # Condition comparisons
         if report.condition_comparisons:
-            lines.extend([
-                "### Condition Comparisons",
-                "",
-            ])
+            lines.extend(
+                [
+                    "### Condition Comparisons",
+                    "",
+                ]
+            )
 
             for comp in report.condition_comparisons:
-                lines.extend([
-                    f"#### {comp['condition1']} vs {comp['condition2']}",
-                    "",
-                    f"- **Pairs compared:** {comp.get('n_pairs', 0)}",
-                    f"- **Differentially biased:** {comp.get('n_differential', 0)}",
-                    f"- **Category changed:** {comp.get('n_category_changed', 0)}",
-                    "",
-                ])
+                lines.extend(
+                    [
+                        f"#### {comp['condition1']} vs {comp['condition2']}",
+                        "",
+                        f"- **Pairs compared:** {comp.get('n_pairs', 0)}",
+                        f"- **Differentially biased:** {comp.get('n_differential', 0)}",
+                        f"- **Category changed:** {comp.get('n_category_changed', 0)}",
+                        "",
+                    ]
+                )
 
         # Parameters
         if report.parameters:
-            lines.extend([
-                "## Analysis Parameters",
-                "",
-                "```",
-            ])
+            lines.extend(
+                [
+                    "## Analysis Parameters",
+                    "",
+                    "```",
+                ]
+            )
             for key, value in report.parameters.items():
                 lines.append(f"{key}: {value}")
             lines.extend(["```", ""])

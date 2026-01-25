@@ -251,7 +251,7 @@ class TestConvenienceFunctions:
     def test_read_vcf_iterator(self, diploid_vcf_path: Path) -> None:
         """Test read_vcf generator function."""
         count = 0
-        for variant in read_vcf(diploid_vcf_path):
+        for _variant in read_vcf(diploid_vcf_path):
             count += 1
         assert count == 12
 
@@ -342,13 +342,15 @@ class TestVCFWithFilters:
 
     def test_combined_filters(self, diploid_vcf_path: Path) -> None:
         """Test combining multiple filters."""
-        filters = FilterChain([
-            PassFilter(),
-            BiallelicFilter(),
-            MAFFilter(min_maf=0.1),
-        ])
+        filters = FilterChain(
+            [
+                PassFilter(),
+                BiallelicFilter(),
+                MAFFilter(min_maf=0.1),
+            ]
+        )
 
-        variants = load_vcf(diploid_vcf_path, filters=filters)
+        _variants = load_vcf(diploid_vcf_path, filters=filters)
 
         # Check filter stats
         stats = filters.stats

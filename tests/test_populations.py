@@ -275,7 +275,7 @@ class TestWritePopulationsTsv:
         reloaded = load_populations_tsv(output_path)
 
         assert len(reloaded) == len(original)
-        for orig_pop, reload_pop in zip(original, reloaded):
+        for orig_pop, reload_pop in zip(original, reloaded, strict=True):
             assert orig_pop.name == reload_pop.name
             assert len(orig_pop.samples) == len(reload_pop.samples)
 
@@ -314,7 +314,7 @@ class TestWritePopulationsYaml:
         reloaded = load_populations_yaml(output_path)
 
         assert len(reloaded) == len(original)
-        for orig_pop, reload_pop in zip(original, reloaded):
+        for orig_pop, reload_pop in zip(original, reloaded, strict=True):
             assert orig_pop.name == reload_pop.name
             assert len(orig_pop.samples) == len(reload_pop.samples)
 

@@ -75,71 +75,81 @@ def marker_hits_list() -> list[MarkerHit]:
 
     # Contig 0: 8 markers, all B73
     for i in range(8):
-        hits.append(MarkerHit(
-            marker_id=f"marker_{i}",
-            contig="contig_0",
-            position=i * 10_000,
-            strand="+",
-            identity=0.99,
-            founder_alleles={"B73": "A", "Mo17": "T"},
-            observed_allele="A",
-            ref_allele="A",
-            alt_allele="T",
-        ))
+        hits.append(
+            MarkerHit(
+                marker_id=f"marker_{i}",
+                contig="contig_0",
+                position=i * 10_000,
+                strand="+",
+                identity=0.99,
+                founder_alleles={"B73": "A", "Mo17": "T"},
+                observed_allele="A",
+                ref_allele="A",
+                alt_allele="T",
+            )
+        )
 
     # Contig 1: 6 markers, all Mo17
     for i in range(6):
-        hits.append(MarkerHit(
-            marker_id=f"marker_{8 + i}",
-            contig="contig_1",
-            position=i * 20_000,
-            strand="+",
-            identity=0.98,
-            founder_alleles={"B73": "A", "Mo17": "T"},
-            observed_allele="T",
-            ref_allele="A",
-            alt_allele="T",
-        ))
+        hits.append(
+            MarkerHit(
+                marker_id=f"marker_{8 + i}",
+                contig="contig_1",
+                position=i * 20_000,
+                strand="+",
+                identity=0.98,
+                founder_alleles={"B73": "A", "Mo17": "T"},
+                observed_allele="T",
+                ref_allele="A",
+                alt_allele="T",
+            )
+        )
 
     # Contig 2: 10 markers, mixed (chimeric pattern: first 5 B73, last 5 Mo17)
     for i in range(5):
-        hits.append(MarkerHit(
-            marker_id=f"marker_{14 + i}",
-            contig="contig_2",
-            position=i * 20_000,  # 0 to 80kb
-            strand="+",
-            identity=0.99,
-            founder_alleles={"B73": "A", "Mo17": "T"},
-            observed_allele="A",
-            ref_allele="A",
-            alt_allele="T",
-        ))
+        hits.append(
+            MarkerHit(
+                marker_id=f"marker_{14 + i}",
+                contig="contig_2",
+                position=i * 20_000,  # 0 to 80kb
+                strand="+",
+                identity=0.99,
+                founder_alleles={"B73": "A", "Mo17": "T"},
+                observed_allele="A",
+                ref_allele="A",
+                alt_allele="T",
+            )
+        )
     for i in range(5):
-        hits.append(MarkerHit(
-            marker_id=f"marker_{19 + i}",
-            contig="contig_2",
-            position=100_000 + i * 20_000,  # 100kb to 180kb
-            strand="+",
-            identity=0.99,
-            founder_alleles={"B73": "A", "Mo17": "T"},
-            observed_allele="T",
-            ref_allele="A",
-            alt_allele="T",
-        ))
+        hits.append(
+            MarkerHit(
+                marker_id=f"marker_{19 + i}",
+                contig="contig_2",
+                position=100_000 + i * 20_000,  # 100kb to 180kb
+                strand="+",
+                identity=0.99,
+                founder_alleles={"B73": "A", "Mo17": "T"},
+                observed_allele="T",
+                ref_allele="A",
+                alt_allele="T",
+            )
+        )
 
     # Contig 3: 2 markers (insufficient for assignment)
     for i in range(2):
-        hits.append(MarkerHit(
-            marker_id=f"marker_{24 + i}",
-            contig="contig_3",
-            position=i * 50_000,
-            strand="+",
-            identity=0.99,
-            founder_alleles={"B73": "A", "Mo17": "T"},
-            observed_allele="A",
-            ref_allele="A",
-            alt_allele="T",
-        ))
+        hits.append(
+            MarkerHit(
+                marker_id=f"marker_{24 + i}",
+                contig="contig_3",
+                position=i * 50_000,
+                strand="+",
+                identity=0.99,
+                founder_alleles={"B73": "A", "Mo17": "T"},
+                observed_allele="A",
+                ref_allele="A",
+                alt_allele="T",
+            )
+        )
 
     return hits
 
@@ -533,7 +543,7 @@ class TestAssemblyQC:
         assert report.painting.total_contigs == 10
         assert report.marker_mapping.total_markers == 30
 
-    def test_qc_report_summary(self, simple_assembly, marker_hits_list, marker_mapping_result):
+    def test_qc_report_summary(self, simple_assembly, marker_hits_list):
         """Test QC report summary text."""
         painting = paint_assembly(simple_assembly, marker_hits_list)
         report = generate_assembly_qc_report(simple_assembly, painting=painting)

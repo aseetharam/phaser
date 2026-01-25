@@ -234,9 +234,7 @@ class ScaffoldValidator:
 
         # Check marker order concordance
         if self.check_marker_order and contig_map:
-            concordance, n_markers = self._check_marker_order(
-                ordering, contig_map
-            )
+            concordance, n_markers = self._check_marker_order(ordering, contig_map)
             report.marker_order_concordance = concordance
             report.n_markers = n_markers
 
@@ -245,9 +243,7 @@ class ScaffoldValidator:
             inversions = self._detect_inversions(ordering, contig_map)
             report.inversions_detected = inversions
             if inversions:
-                report.warnings.append(
-                    f"Detected {len(inversions)} potential inversions"
-                )
+                report.warnings.append(f"Detected {len(inversions)} potential inversions")
 
         # Check haplotype continuity
         if self.check_haplotype_continuity and painting:
@@ -259,9 +255,7 @@ class ScaffoldValidator:
             report.expected_switches = len(expected_breakpoints) if expected_breakpoints else 0
 
             if len(unexpected) > 0:
-                report.warnings.append(
-                    f"{len(unexpected)} unexpected haplotype switches"
-                )
+                report.warnings.append(f"{len(unexpected)} unexpected haplotype switches")
 
         # Calculate coverage
         if genetic_map and contig_map:
@@ -465,8 +459,8 @@ class ScaffoldValidator:
 
     def _diagnose_switch_causes(
         self,
-        left,
-        right,
+        _left,
+        _right,
         left_painting,
         right_painting,
     ) -> list[str]:

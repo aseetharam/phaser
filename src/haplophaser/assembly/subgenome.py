@@ -156,10 +156,7 @@ class SubgenomeAssignmentResult:
         list[str]
             Contig names assigned to subgenome.
         """
-        return [
-            name for name, a in self.assignments.items()
-            if a.subgenome == subgenome
-        ]
+        return [name for name, a in self.assignments.items() if a.subgenome == subgenome]
 
     def unassigned(self) -> list[str]:
         """Return list of unassigned contig names.
@@ -188,8 +185,7 @@ class SubgenomeAssignmentResult:
                 "n_contigs": len(sg_contigs),
                 "total_bp": sum(a.length for a in sg_contigs),
                 "mean_confidence": (
-                    sum(a.confidence for a in sg_contigs) / len(sg_contigs)
-                    if sg_contigs else 0.0
+                    sum(a.confidence for a in sg_contigs) / len(sg_contigs) if sg_contigs else 0.0
                 ),
             }
 
@@ -361,9 +357,7 @@ class SubgenomeAssigner:
             },
         )
 
-        logger.info(
-            f"Assigned {result.n_assigned}/{result.n_contigs} contigs to subgenomes"
-        )
+        logger.info(f"Assigned {result.n_assigned}/{result.n_contigs} contigs to subgenomes")
 
         return result
 
@@ -533,9 +527,7 @@ class SubgenomeAssigner:
 
         if self.method == AssignmentMethod.MARKERS:
             if total_markers >= self.min_markers:
-                assigned_sg, confidence = self._assign_by_proportion(
-                    marker_props, total_markers
-                )
+                assigned_sg, confidence = self._assign_by_proportion(marker_props, total_markers)
             evidence_type = EvidenceType.MARKERS
 
         elif self.method == AssignmentMethod.ORTHOLOGS:
@@ -547,8 +539,10 @@ class SubgenomeAssigner:
 
         elif self.method == AssignmentMethod.COMBINED:
             assigned_sg, confidence, evidence_type = self._assign_combined(
-                marker_props, ortholog_props,
-                total_markers, total_orthologs,
+                marker_props,
+                ortholog_props,
+                total_markers,
+                total_orthologs,
             )
 
         return SubgenomeAssignment(
@@ -593,6 +587,7 @@ class SubgenomeAssigner:
         if majority_prop >= self.min_proportion:
             # Calculate confidence
             import numpy as np
+
             size_factor = 1 / (1 + np.exp(-(n_evidence - self.min_markers) / 2))
             confidence = 0.6 * majority_prop + 0.4 * size_factor
             return majority_sg, round(min(confidence, 1.0), 3)
@@ -635,10 +630,9 @@ class SubgenomeAssigner:
 
         if has_markers and has_orthologs:
             for sg in self.subgenomes:
-                combined_props[sg] = (
-                    self.marker_weight * marker_props.get(sg, 0.0) +
-                    (1 - self.marker_weight) * ortholog_props.get(sg, 0.0)
-                )
+                combined_props[sg] = self.marker_weight * marker_props.get(sg, 0.0) + (
+                    1 - self.marker_weight
+                ) * ortholog_props.get(sg, 0.0)
             evidence_type = EvidenceType.BOTH
         elif has_markers:
             combined_props = marker_props
@@ -654,6 +648,7 @@ class SubgenomeAssigner:
         if majority_prop >= self.min_proportion:
             # Confidence based on both evidence types
             import numpy as np
+
             n_evidence = n_markers + n_orthologs
             size_factor = 1 / (1 + np.exp(-(n_evidence - self.min_markers) / 3))
             confidence = 0.5 * majority_prop + 0.3 * size_factor

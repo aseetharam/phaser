@@ -133,11 +133,13 @@ def load_regions_from_bed(path: Path | str) -> list[Region]:
                 continue
             fields = line.split("\t")
             if len(fields) >= 3:
-                regions.append(Region(
-                    chrom=fields[0],
-                    start=int(fields[1]),
-                    end=int(fields[2]),
-                ))
+                regions.append(
+                    Region(
+                        chrom=fields[0],
+                        start=int(fields[1]),
+                        end=int(fields[2]),
+                    )
+                )
 
     logger.info(f"Loaded {len(regions)} regions from {path}")
     return regions

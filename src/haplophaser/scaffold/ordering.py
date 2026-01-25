@@ -161,11 +161,7 @@ class ScaffoldOrdering:
 
             # Get contig sequence
             contig = assembly.get_contig(oc.contig)
-            if contig and contig.sequence:
-                seq = contig.sequence
-            else:
-                # Placeholder if sequence not loaded
-                seq = "N" * (oc.end - oc.start)
+            seq = contig.sequence if contig and contig.sequence else "N" * (oc.end - oc.start)
 
             # Reverse complement if negative orientation
             if oc.orientation == "-":
@@ -330,7 +326,8 @@ class ScaffoldOrderer:
 
         # Filter by minimum confidence
         placements = [
-            p for p in placements
+            p
+            for p in placements
             if p.confidence >= self.min_confidence and p.n_markers >= self.min_markers
         ]
 
@@ -352,9 +349,7 @@ class ScaffoldOrderer:
 
         # Refine with haplotype continuity if combined method
         if self.method == "combined" and painting is not None:
-            ordered_placements = self._refine_with_haplotype(
-                ordered_placements, painting
-            )
+            ordered_placements = self._refine_with_haplotype(ordered_placements, painting)
 
         # Build ordered contigs with positions
         ordered_contigs = []
@@ -408,14 +403,9 @@ class ScaffoldOrderer:
         # Find unplaced contigs for this chromosome
         placed_names = {oc.contig for oc in ordered_contigs}
         all_placements = contig_map.placements_by_chromosome(chromosome)
-        unplaced = [
-            p.contig for p in all_placements
-            if p.contig not in placed_names
-        ]
+        unplaced = [p.contig for p in all_placements if p.contig not in placed_names]
         total_unplaced_bp = sum(
-            assembly.contigs[name].length
-            for name in unplaced
-            if name in assembly.contigs
+            assembly.contigs[name].length for name in unplaced if name in assembly.contigs
         )
 
         return ScaffoldOrdering(
@@ -429,9 +419,7 @@ class ScaffoldOrderer:
             parameters=self._get_parameters(),
         )
 
-    def _order_by_genetic_map(
-        self, placements: list[ContigPlacement]
-    ) -> list[ContigPlacement]:
+    def _order_by_genetic_map(self, placements: list[ContigPlacement]) -> list[ContigPlacement]:
         """Order placements by genetic map position.
 
         Parameters
@@ -484,9 +472,7 @@ class ScaffoldOrderer:
             best_score = -1
 
             for i, candidate in enumerate(remaining):
-                candidate_haplotype = self._get_contig_haplotype(
-                    candidate.contig, painting
-                )
+                candidate_haplotype = self._get_contig_haplotype(candidate.contig, painting)
                 score = 1.0 if candidate_haplotype == current_haplotype else 0.0
 
                 # Use genetic position as tiebreaker
@@ -621,22 +607,26 @@ class ScaffoldOrderer:
         if index > 0:
             prev_end = placements[index - 1].genetic_end
             curr_start = placements[index].genetic_start
-            if prev_end is not None and curr_start is not None:
-                if curr_start < prev_end - max_violation:
-                    return True
+            if (
+                prev_end is not None
+                and curr_start is not None
+                and curr_start < prev_end - max_violation
+            ):
+                return True
 
         if index < len(placements) - 1:
             curr_end = placements[index].genetic_end
             next_start = placements[index + 1].genetic_start
-            if curr_end is not None and next_start is not None:
-                if next_start < curr_end - max_violation:
-                    return True
+            if (
+                curr_end is not None
+                and next_start is not None
+                and next_start < curr_end - max_violation
+            ):
+                return True
 
         return False
 
-    def _get_contig_haplotype(
-        self, contig: str, painting: AssemblyPainting
-    ) -> str | None:
+    def _get_contig_haplotype(self, contig: str, painting: AssemblyPainting) -> str | None:
         """Get assigned haplotype for a contig.
 
         Parameters
